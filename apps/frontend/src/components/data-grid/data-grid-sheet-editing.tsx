@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type ElementType,
   type ReactNode,
 } from "react";
 import { Input } from "@/components/ui/input";
@@ -41,10 +42,22 @@ import {
 } from "./data-grid-sheet-range";
 
 type Edit = CellPosition & { value: string; error?: string };
+type CellOptions = {
+  /**
+   * Opens the cell's editor on a single click instead of a double click, for cells whose
+   * editor is a picker. Dragging over cells, Shift/Ctrl/⌘ clicks, and a click that closes
+   * an open editor still only select.
+   */
+  openOnClick?: boolean;
+};
 type CellEditingContext = {
   selection: CellRange | null;
   editing: Edit | null;
-  getCellProps: (cell: CellPosition, label: string) => ComponentProps<"td">;
+  getCellProps: (
+    cell: CellPosition,
+    label: string,
+    options?: CellOptions,
+  ) => ComponentProps<"td">;
   changeDraft: (value: string) => void;
   finish: (cancel?: boolean, next?: CellPosition) => boolean;
   nextCell: (
@@ -65,6 +78,28 @@ type CellEditingContext = {
 };
 const CellEditingContext = createContext<CellEditingContext | null>(null);
 
+/** An element that takes typed text, where copy and paste belong to the text. */
+const isTextEntry = (target: EventTarget) =>
+  target instanceof HTMLElement &&
+  Boolean(target.closest("input,textarea,[contenteditable=true]"));
+
+function MaybeContextMenu({
+  content,
+  children,
+}: {
+  content: ReactNode;
+  children: ReactNode;
+}) {
+  return content ? (
+    <ContextMenu>
+      {children}
+      {content}
+    </ContextMenu>
+  ) : (
+    <>{children}</>
+  );
+}
+
 export function useDataGridSheetEditing() {
   const context = useContext(CellEditingContext);
   if (!context) throw new Error("Cell editing requires DataGridSheetEditing.");
@@ -81,6 +116,8 @@ export function DataGridSheetEditing({
   onRedo,
   children,
   rowMenu,
+  contextMenu = true,
+  footer,
   viewKey,
 }: {
   rowCount: number;
@@ -91,6 +128,13 @@ export function DataGridSheetEditing({
   onRedo: () => void;
   children: ReactNode;
   rowMenu?: (cell: CellPosition) => ReactNode;
+  /**
+   * Right-click menu. `true` (default): edit, copy, paste, clear, plus `rowMenu`. `"row"`: only
+   * `rowMenu` (the feature's own row actions). `false`: no menu.
+   */
+  contextMenu?: boolean | "row";
+  /** Controls at the right of the status line under the table, e.g. undo and redo. Rendered inside the editing context. */
+  footer?: ReactNode;
   viewKey?: string;
 }) {
   const first = { row: 0, column: 0 };
@@ -101,6 +145,7 @@ export function DataGridSheetEditing({
   const selectionRef = useRef(selection);
   const editRef = useRef<Edit | null>(null);
   const drag = useRef<{ source: CellRange; fill: boolean } | null>(null);
+  const pressClosedEditor = useRef(false);
   const errorId = useId();
   const [menuCell, setMenuCell] = useState<CellPosition>(first);
   const [previousViewKey, setPreviousViewKey] = useState(viewKey);
@@ -276,6 +321,7 @@ export function DataGridSheetEditing({
   function getCellProps(
     cell: CellPosition,
     label: string,
+    options: CellOptions = {},
   ): ComponentProps<"td"> {
     const selected = isCellInRange(cell, selection);
     const bounds = selection ? getCellRange(selection) : null;
@@ -291,7 +337,9 @@ export function DataGridSheetEditing({
         active || (!selection && cell.row === 0 && cell.column === 0) ? 0 : -1,
       ...{ "data-edit-cell": `${cell.row}:${cell.column}` },
       className: cn(
-        "relative cursor-text select-none p-0 outline-none",
+        // A hand over cells that open a picker on click, a text cursor over cells that are typed into.
+        "relative select-none p-0 outline-none",
+        options.openOnClick ? "cursor-pointer" : "cursor-text",
         selected &&
           "bg-primary/10 after:pointer-events-none after:absolute after:inset-0 after:border-primary",
         selected && cell.row === bounds?.top && "after:border-t-2",
@@ -310,10 +358,17 @@ export function DataGridSheetEditing({
       onPointerDown: (event) => {
         if (
           event.button !== 0 ||
+          // React events from a popup rendered in a portal (a picker's options) bubble to
+          // the cell, but the popup is not part of it: pressing there must not end the edit.
+          !event.currentTarget.contains(event.target as Node) ||
           (event.target as HTMLElement).closest("input,select,button")
         )
           return;
         event.preventDefault();
+        // A press that closes this cell's own editor must not reopen it on the click.
+        pressClosedEditor.current =
+          editRef.current?.row === cell.row &&
+          editRef.current.column === cell.column;
         if (!finish()) return;
         const range = {
           anchor: event.shiftKey
@@ -343,8 +398,31 @@ export function DataGridSheetEditing({
           });
         } else select({ anchor: current.source.anchor, focus: cell });
       },
+      onClick: (event) => {
+        if (
+          !options.openOnClick ||
+          event.shiftKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          !event.currentTarget.contains(event.target as Node) ||
+          (event.target as HTMLElement).closest("input,select,button")
+        )
+          return;
+        const closed = pressClosedEditor.current;
+        pressClosedEditor.current = false;
+        const range = selectionRef.current;
+        const single =
+          range !== null &&
+          isCellInRange(cell, range) &&
+          range.anchor.row === range.focus.row &&
+          range.anchor.column === range.focus.column;
+        if (!closed && single) begin(cell);
+      },
       onDoubleClick: (event) => {
-        if (!(event.target as HTMLElement).closest("input,select,button"))
+        if (
+          event.currentTarget.contains(event.target as Node) &&
+          !(event.target as HTMLElement).closest("input,select,button")
+        )
           begin(cell);
       },
       onKeyDown: (event) => {
@@ -414,6 +492,8 @@ export function DataGridSheetEditing({
     };
   }
 
+  // Without the menu the table is a plain container, with it the right-click trigger.
+  const Root: ElementType = contextMenu ? ContextMenuTrigger : "div";
   const bounds = selection ? getCellRange(selection) : null;
   const selectedCellCount =
     rowCount && bounds
@@ -447,8 +527,38 @@ export function DataGridSheetEditing({
         errorId,
       }}
     >
-      <ContextMenu>
-        <ContextMenuTrigger
+      <MaybeContextMenu
+        content={
+          contextMenu === "row" ? (
+            <ContextMenuContent finalFocus={false}>
+              {rowMenu?.(menuCell)}
+            </ContextMenuContent>
+          ) : contextMenu ? (
+            <ContextMenuContent finalFocus={false}>
+              <ContextMenuGroup>
+                <ContextMenuLabel>Cell</ContextMenuLabel>
+                <ContextMenuItem onClick={() => begin(menuCell)}>
+                  Edit Cell
+                </ContextMenuItem>
+                <ContextMenuItem onClick={() => void copy()}>
+                  Copy
+                </ContextMenuItem>
+                <ContextMenuItem onClick={() => void paste()}>
+                  Paste
+                </ContextMenuItem>
+                <ContextMenuItem onClick={clear}>Clear</ContextMenuItem>
+              </ContextMenuGroup>
+              {rowMenu && (
+                <>
+                  <ContextMenuSeparator />
+                  {rowMenu(menuCell)}
+                </>
+              )}
+            </ContextMenuContent>
+          ) : null
+        }
+      >
+        <Root
           ref={root}
           className="flex flex-col gap-3"
           onContextMenuCapture={(event) => {
@@ -470,8 +580,9 @@ export function DataGridSheetEditing({
           onCopy={(event) => {
             if (
               !selectionRef.current ||
-              editRef.current ||
-              !(event.target as HTMLElement).closest("[data-edit-cell]")
+              (editRef.current && isTextEntry(event.target)) ||
+              (!editRef.current &&
+                !(event.target as HTMLElement).closest("[data-edit-cell]"))
             )
               return;
             event.preventDefault();
@@ -482,10 +593,16 @@ export function DataGridSheetEditing({
             setMessage("Selected cells copied.");
           }}
           onPaste={(event) => {
-            if (
-              editRef.current ||
-              !(event.target as HTMLElement).closest("[data-edit-cell]")
-            )
+            if (editRef.current) {
+              // Typing into an editor (text or a search box) pastes there. A picker without
+              // a text box (a calendar) is closed and the paste goes to the selected cells.
+              if (isTextEntry(event.target)) return;
+              event.preventDefault();
+              finish(true, selectionRef.current?.focus);
+              pasteText(event.clipboardData.getData("text/plain"));
+              return;
+            }
+            if (!(event.target as HTMLElement).closest("[data-edit-cell]"))
               return;
             event.preventDefault();
             pasteText(event.clipboardData.getData("text/plain"));
@@ -543,32 +660,16 @@ export function DataGridSheetEditing({
           }}
         >
           {children}
-          <p role="status" className="min-h-5 text-sm text-muted-foreground">
-            {selectedCellCount} cell{selectedCellCount === 1 ? "" : "s"}{" "}
-            selected
-            {message && ` · ${message}`}
-          </p>
-        </ContextMenuTrigger>
-        <ContextMenuContent finalFocus={false}>
-          <ContextMenuGroup>
-            <ContextMenuLabel>Cell</ContextMenuLabel>
-            <ContextMenuItem onClick={() => begin(menuCell)}>
-              Edit Cell
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => void copy()}>Copy</ContextMenuItem>
-            <ContextMenuItem onClick={() => void paste()}>
-              Paste
-            </ContextMenuItem>
-            <ContextMenuItem onClick={clear}>Clear</ContextMenuItem>
-          </ContextMenuGroup>
-          {rowMenu && (
-            <>
-              <ContextMenuSeparator />
-              {rowMenu(menuCell)}
-            </>
-          )}
-        </ContextMenuContent>
-      </ContextMenu>
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p role="status" className="min-h-5 text-sm text-muted-foreground">
+              {selectedCellCount} cell{selectedCellCount === 1 ? "" : "s"}{" "}
+              selected
+              {message && ` · ${message}`}
+            </p>
+            {footer}
+          </div>
+        </Root>
+      </MaybeContextMenu>
     </CellEditingContext.Provider>
   );
 }
@@ -580,6 +681,7 @@ export function DataGridCellEditor({
   type = "text",
   options,
   renderOption,
+  renderEditor,
   dirty,
   children,
 }: {
@@ -589,6 +691,16 @@ export function DataGridCellEditor({
   type?: "text" | "email" | "date";
   options?: readonly string[];
   renderOption?: (value: string) => ReactNode;
+  /**
+   * Replaces the built-in editor, e.g. with a searchable picker or a calendar. The feature
+   * writes the value itself and then calls `close`. `draft` is the text the edit started
+   * with: the cell value, or the character typed to open the editor.
+   */
+  renderEditor?: (editor: {
+    draft: string;
+    /** Ends the edit and puts the focus back on the cell. */
+    close: () => void;
+  }) => ReactNode;
   dirty?: boolean;
   children?: ReactNode;
 }) {
@@ -632,15 +744,15 @@ export function DataGridCellEditor({
     },
   };
   return (
-    <div
-      className={cn(
-        "relative min-w-0",
-        dirty && "bg-yellow-100/70 dark:bg-yellow-400/10",
-      )}
-    >
+    <div className={cn("relative min-w-0", dirty && "bg-yellow-100/70 dark:bg-yellow-400/10")}>
       {active ? (
         <div className="[&_[data-cell-editor]]:h-12 [&_[data-cell-editor]]:rounded-none [&_[data-cell-editor]]:border-0 [&_[data-cell-editor]]:bg-transparent! [&_[data-cell-editor]]:px-3 [&_[data-cell-editor]]:py-2 [&_[data-cell-editor]]:shadow-none [&_[data-cell-editor]]:ring-0!">
-          {options ? (
+          {renderEditor ? (
+            renderEditor({
+              draft: editing.value,
+              close: () => finish(true, cell),
+            })
+          ) : options ? (
             <Select
               defaultOpen
               value={options.includes(editing.value) ? editing.value : value}

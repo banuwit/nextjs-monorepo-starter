@@ -41,6 +41,9 @@ apps/frontend/src/
 │   ├── app-logo.tsx            # Wajib. Logo aplikasi
 │   ├── page-heading.tsx        # Wajib. Breadcrumb + <h1>
 │   ├── navigation-breadcrumb.tsx   # Wajib
+│   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
+│   ├── person-avatar.tsx       # Saat dibutuhkan. PersonAvatar (inisial + tint gender)
+│   ├── form/                   # Saat dibutuhkan. FormSelect, FormCombobox, FormDatePicker, RequiredMark
 │   ├── crud/                   # Saat dibutuhkan. Empat pola CRUD global
 │   ├── data-grid/              # Saat dibutuhkan. DataGridClient / DataGridServer
 │   ├── filter/                 # Saat dibutuhkan. Filter toolbar, advanced/, group/

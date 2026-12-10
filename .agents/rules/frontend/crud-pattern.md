@@ -47,7 +47,7 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
 - `onSave`/`onDelete` mengembalikan `true` bila berhasil. Bila `false`, panel tetap terbuka dan pesan diambil dari `error`.
 - `expectedUpdatedAt` dipakai untuk deteksi konflik (data berubah di tab lain).
 - `form` menerima `CrudFormProps<T>` (`layout`, `heading`, `record`, `onSave`, `onCancel`, `onDirty`, `error`). Teruskan semuanya ke `CrudForm` agar perilaku dirty/discard dan layout panel tetap bekerja.
-- `CrudForm` menerima `schema`, `fields` (`text`, `email`, `number`, `textarea`, `select`, `boolean`), dan `defaults` tanpa `id`/`createdAt`/`updatedAt`. Bila form butuh UI yang tidak tercakup `fields`, buat form fitur sendiri yang tetap memenuhi `CrudFormProps<T>`.
+- `CrudForm` menerima `schema`, `fields` (`text`, `email`, `password`, `number`, `date`, `textarea`, `select`, `multiselect`, `boolean`), dan `defaults` tanpa `id`/`createdAt`/`updatedAt`. Opsi field: `dependsOn` (select bertingkat lewat `parent` opsi), `showIf`, `readOnly`, `wide` (lebar penuh di grid `fieldsClassName`), `format: "hex-color"`, `allowCustom` (multiselect). `select` memakai `FormSelect`, `date` memakai `FormDatePicker`, `multiselect` memakai `CrudSortableOptions` (disimpan sebagai string dipisah koma). Layout `sheet`/`dialog` (diteruskan `CrudResource`) menjaga footer tetap terlihat; `CrudDialog` menerima `wide` (`true`/`"xl"`) dan `fixedFrame`. Bila form butuh UI yang tidak tercakup `fields`, buat form fitur sendiri yang tetap memenuhi `CrudFormProps<T>`.
 
 ## Struktur file contoh
 

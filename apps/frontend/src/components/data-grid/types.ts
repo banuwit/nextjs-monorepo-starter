@@ -69,6 +69,12 @@ export interface ToolbarConfig {
   facets?: FacetConfig[]
   dropdowns?: DropdownConfig[]
   comboboxes?: ComboboxConfig[]
+  /**
+   * Filters in a section of their own below the toolbar. A filter icon button
+   * left of the search shows and hides it; it starts open when one of these
+   * filters is already applied.
+   */
+  more?: Pick<ToolbarConfig, "dropdowns" | "comboboxes">
 }
 
 export function getSorted(
@@ -82,4 +88,9 @@ export function getSorted(
   }
 
   return entry.desc ? "desc" : "asc"
+}
+
+/** Halaman dari API untuk `DataGridServer`: baris + meta, atau pesan error aman; plus filter aktif dari URL. */
+export type DataGridServerResult<T> = ({ data: T[]; meta: DataGridPageMeta } | { error: string }) & {
+  filters: DataGridFilters
 }

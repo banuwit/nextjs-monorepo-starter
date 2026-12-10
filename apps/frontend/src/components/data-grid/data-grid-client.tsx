@@ -39,7 +39,11 @@ import { DataGridPaginationSimple } from "./data-grid-pagination-simple"
 import { getPinnedCellProps, useColumnPinOffsets } from "./data-grid-pinning"
 import { DataGridSearchInput } from "./data-grid-search-input"
 import {
+  DataGridMoreFiltersToggle,
   DataGridToolbarFilters,
+  hasCollapsibleMoreFilters,
+  hasInlineMoreFilters,
+  getMoreFilterKeys,
   getToolbarFilterKeys,
 } from "./data-grid-toolbar-filters"
 import { getDataGridBodyState } from "./data-grid-state"
@@ -68,6 +72,8 @@ interface DataGridClientBaseProps<TData extends RowData> {
   rowGrouping?: {
     getKey: (row: TData) => string
     renderHeader: (context: { key: string; rows: TData[] }) => React.ReactNode
+    /** Full-width row after the rows of an expanded group, e.g. an "add row" control. */
+    renderFooter?: (context: { key: string; rows: TData[] }) => React.ReactNode
     isCollapsed?: (key: string) => boolean
   }
   defaultPageSize?: number
@@ -92,6 +98,8 @@ interface DataGridClientBaseProps<TData extends RowData> {
   defaultSorting?: SortingState
   /** Extra buttons rendered to the right of the visibility toggle. */
   actions?: React.ReactNode
+  /** Extra filter controls (e.g. `DateRangeFilter`), rendered after the toolbar filters. */
+  filterSlot?: React.ReactNode
   /** Hide the toolbar's column visibility toggle. Default: true. */
   showVisibilityToggle?: boolean
   /** Use compact row spacing. Default: true. */
@@ -104,6 +112,8 @@ interface DataGridClientBaseProps<TData extends RowData> {
   bordered?: boolean
   /** Keep the header visible in a scroll viewport. Defaults to true for virtual scroll, false otherwise. */
   stickyHeader?: boolean
+  /** Height of the scroll area when `stickyHeader` scrolls (default `min(35rem, 65vh)`); any CSS height, e.g. `var(--fill-height)`. */
+  scrollHeight?: string
   /**
    * Show the "View columns" submenu inside every `DataGridHeaderDropdown`.
    * Default: true. A column can still override it per header.
@@ -185,12 +195,14 @@ export function DataGridClient<TData extends RowData>({
   renderToolbar,
   defaultSorting = [],
   actions,
+  filterSlot,
   showVisibilityToggle = true,
   compact = true,
   striped = false,
   columnLines = false,
   bordered = true,
   stickyHeader,
+  scrollHeight,
   showHeaderVisibilityToggle = true,
   enableColumnPinning = false,
   enableColumnOrdering = false,
@@ -322,6 +334,15 @@ export function DataGridClient<TData extends RowData>({
     resetPage()
   }
 
+  // The `toolbar.more` section starts open when one of its filters is already applied.
+  const moreKeys = getMoreFilterKeys(toolbar)
+  const moreActive = moreKeys.filter((key) => getFacetValues(key).length > 0).length
+  const [moreOpen, setMoreOpen] = React.useState(moreActive > 0)
+  const moreId = React.useId()
+  // Up to three extra filters sit beside the search; more than that hide behind the filter button.
+  const moreInline = hasInlineMoreFilters(toolbar)
+  const moreCollapsible = hasCollapsibleMoreFilters(toolbar)
+
   // `getRowModel()` returns the paginated slice; when pagination is off,
   // read the pre-pagination (filtered + sorted) rows instead so every row
   // renders.
@@ -389,9 +410,17 @@ export function DataGridClient<TData extends RowData>({
 
   const content = (
     <div className="flex flex-col gap-3">
-      {renderToolbar ? renderToolbar(table) : (toolbar || showVisibilityToggle || actions) && (
+      {renderToolbar ? renderToolbar(table) : (toolbar || showVisibilityToggle || actions || filterSlot) && (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-wrap items-center gap-2">
+            {moreCollapsible && (
+              <DataGridMoreFiltersToggle
+                open={moreOpen}
+                onToggle={() => setMoreOpen((open) => !open)}
+                activeCount={moreActive}
+                controlsId={moreId}
+              />
+            )}
             {searchConfigs.map((search) => (
               <DataGridSearchInput
                 key={search.key}
@@ -400,6 +429,13 @@ export function DataGridClient<TData extends RowData>({
                 onChange={(value) => handleSearch(search.key, value)}
               />
             ))}
+            {moreInline && (
+              <DataGridToolbarFilters
+                toolbar={toolbar?.more}
+                getValues={getFacetValues}
+                onChange={applyFacet}
+              />
+            )}
             {facets.map((facet) => (
               <FacetedFilter
                 key={facet.key}
@@ -416,6 +452,7 @@ export function DataGridClient<TData extends RowData>({
               getValues={getFacetValues}
               onChange={applyFacet}
             />
+            {filterSlot}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {showVisibilityToggle && (
@@ -429,13 +466,23 @@ export function DataGridClient<TData extends RowData>({
         </div>
       )}
 
+      {!renderToolbar && moreCollapsible && moreOpen && (
+        <div id={moreId} className="flex flex-wrap items-center gap-2">
+          <DataGridToolbarFilters
+            toolbar={toolbar?.more}
+            getValues={getFacetValues}
+            onChange={applyFacet}
+          />
+        </div>
+      )}
+
       <div className={cn("overflow-hidden", bordered && "rounded-md border")}>
         <Table {...tableProps} className={cn(columnLines && "[&_th:not(:last-child)]:border-r [&_td:not(:last-child)]:border-r", tableProps?.className)} aria-rowcount={useVirtualRows ? virtualScroll!.totalCount + 1 : tableProps?.["aria-rowcount"]}
           renderContainer={useVirtualRows || useStickyHeader ? (children) => (
             <DataGridScrollArea
               scrollRef={scrollRef}
               label={virtualScroll?.label ?? tableProps?.["aria-label"] ?? "Scrollable data grid"}
-              height={virtualScroll?.height ?? "min(35rem, 65vh)"}
+              height={virtualScroll?.height ?? scrollHeight ?? "min(35rem, 65vh)"}
               stickyHeader={useStickyHeader}
             >
               {children}
@@ -511,6 +558,13 @@ export function DataGridClient<TData extends RowData>({
                     </TableCell>
                   </TableRow>
                   {!rowGrouping.isCollapsed?.(group.key) && group.rows.map((row) => renderRow(row))}
+                  {!rowGrouping.isCollapsed?.(group.key) && rowGrouping.renderFooter && (
+                    <TableRow data-row-group-footer={group.key} className="hover:bg-transparent">
+                      <TableCell colSpan={table.getVisibleLeafColumns().length} className="p-0">
+                        {rowGrouping.renderFooter({ key: group.key, rows: group.rows.map((row) => row.original) })}
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </React.Fragment>
               )) : rows.map((row) => renderRow(row))
             ) : (

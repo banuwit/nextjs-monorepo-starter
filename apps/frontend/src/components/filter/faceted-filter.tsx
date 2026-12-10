@@ -10,8 +10,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
+
+import {
+  FILTER_COUNT_BADGE,
+  FILTER_TRIGGER_ACTIVE,
+  FILTER_TRIGGER_EMPTY,
+} from "./trigger-styles"
 
 import type { FilterOption, FilterSelectionVariant } from "./types"
 
@@ -221,22 +226,23 @@ export function FacetedFilter({
             id={id}
             variant="outline"
             disabled={disabled}
-            className={cn("font-normal", className)}
+            className={cn(
+              "min-w-32 justify-between font-normal",
+              appliedSet.size > 0
+                ? FILTER_TRIGGER_ACTIVE
+                : FILTER_TRIGGER_EMPTY,
+              className,
+            )}
           />
         }
       >
-        {title}
-        <ChevronDown className="ml-2 h-4 w-4" />
+        <span className="truncate">{title}</span>
         {appliedSet.size > 0 && (
-          <>
-            <Separator orientation="vertical" className="mx-2 h-8" />
-            <span className="flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground tabular-nums">
-              {appliedSet.size}
-            </span>
-          </>
+          <span className={FILTER_COUNT_BADGE}>{appliedSet.size}</span>
         )}
+        <ChevronDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent className="w-[200px] gap-0 p-0" align={align}>
+      <PopoverContent className="w-max max-w-80 min-w-[200px] gap-0 p-0" align={align}>
         {showHeader && (
           <div className="flex items-center justify-between border-b px-3 py-2">
             <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">

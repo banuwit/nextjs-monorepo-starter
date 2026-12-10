@@ -136,7 +136,14 @@ export function DataGridSortableRow({
   );
 }
 
-export function DataGridRowDragHandle({ label }: { label: string }) {
+export function DataGridRowDragHandle({
+  label,
+  className,
+}: {
+  label: string;
+  /** Extra classes for the button, e.g. to size it or hide it until the row is hovered. */
+  className?: string;
+}) {
   const context = useContext(DragHandleContext);
   if (!context)
     throw new Error("DataGridRowDragHandle requires a sortable row.");
@@ -147,7 +154,10 @@ export function DataGridRowDragHandle({ label }: { label: string }) {
       ref={setHandleNode}
       variant="ghost"
       size="icon-sm"
-      className="touch-none cursor-grab text-muted-foreground active:cursor-grabbing"
+      className={cn(
+        "touch-none cursor-grab text-muted-foreground active:cursor-grabbing",
+        className,
+      )}
       {...attributes}
       {...listeners}
       aria-label={label}

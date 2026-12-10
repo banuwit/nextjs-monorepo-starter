@@ -24,6 +24,9 @@ src/components/filter/
 ├── select-filter.tsx        # SelectFilter
 ├── combobox-filter.tsx      # ComboboxFilter (input/popup × single/multiple)
 ├── faceted-filter.tsx       # FacetedFilter
+├── date-range-filter.tsx    # DateRangeFilter (rentang tanggal + preset), dipasang lewat `filterSlot` Data Grid
+├── combobox-remote.tsx      # helper opsi server untuk ComboboxFilter/FormCombobox (`ComboboxRemote`)
+├── trigger-styles.ts        # kelas trigger bersama (kosong/aktif, badge jumlah)
 ├── advanced/                # helper filter chip ReUI (/filter/advance)
 │   ├── filter-query.ts      # matchesFilterNode, isFilterRuleIncomplete, FilterFieldReader
 │   ├── date-editor.tsx      # createDateField
@@ -62,6 +65,8 @@ Ada dua tipe `FilterOption` yang berbeda; jangan tertukar.
 | `keywords`                          | tidak           | ya (ikut dicari) |
 | `disabled`                          | ya              | ya               |
 | `color`, `emoji`, `avatar`, `badge` | tidak           | tidak            |
+
+`ComboboxFilter` juga merender `tone` (sebagai `StatusBadge`), `avatar` (dengan `gender`), dan `chipClassName`, serta menerima `onCreate`/`createLabel` (tombol buat opsi baru), `footer`, `defaultOpen`, `autoFocus`, `defaultQuery`, dan `remote: ComboboxRemote` (pencarian ke server + muat lebih banyak saat digulir).
 
 Jika butuh tampilan yang belum dirender, perluas komponennya di `components/filter/`, bukan membuat salinan di fitur.
 

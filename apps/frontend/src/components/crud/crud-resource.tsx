@@ -122,7 +122,14 @@ export function CrudResource<T extends CrudRecord>({
       </div>
     ) : panel ? (
       form({
-        layout: pattern === "inline" ? "panel" : "default",
+        layout:
+          pattern === "inline"
+            ? "panel"
+            : pattern === "sheet"
+              ? "sheet"
+              : pattern === "dialog"
+                ? "dialog"
+                : "default",
         heading: panelTitle,
         record: panel.mode === "edit" ? panel.record : undefined,
         onSave: (record, original) => {
@@ -232,8 +239,15 @@ export function CrudResource<T extends CrudRecord>({
           title={panelTitle}
           description={panelDescription}
           finalFocus={returnFocus}
+          // Form menjaga footer tetap terlihat; detail bergulir sebagai satu body.
+          fixedFrame={panel?.mode !== "view"}
         >
           <div
+            className={
+              panel?.mode === "view"
+                ? undefined
+                : "flex min-h-0 flex-1 flex-col"
+            }
             key={
               panel?.mode +
               (panel && "record" in panel ? panel.record.id : "new")
@@ -254,7 +268,11 @@ export function CrudResource<T extends CrudRecord>({
           finalFocus={returnFocus}
         >
           <div
-            className="overflow-y-auto p-6"
+            className={
+              panel?.mode === "view"
+                ? "overflow-y-auto p-6"
+                : "flex min-h-0 flex-1 flex-col"
+            }
             key={
               panel?.mode +
               (panel && "record" in panel ? panel.record.id : "new")
