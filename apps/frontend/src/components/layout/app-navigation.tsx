@@ -164,6 +164,7 @@ const mainNavigation: NavigationSection[] = [
           { title: "Login 3", url: "/login-3" },
           { title: "Login 4", url: "/login-4" },
           { title: "Login 5", url: "/login-5" },
+          { title: "Login 6", url: "/login-6" },
         ],
       },
       {

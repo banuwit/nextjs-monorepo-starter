@@ -249,7 +249,7 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
   - `(playground)/`: `compare/`, `draft-preview/`, `file-manager/`, `live-document/`, `map-delivery/`, `map-location/`, `notes/`, `process/`, `rich-text-editor/`, `scenes-3d/`, `structure/`, `whiteboard/`, `wizard/`.
   - `(documentation)/`: `chart/*`, `crud/*`, `filter/*`, `table/*` — masih memakai segmen URL lama (`/chart/area`, `/crud/modal`, …).
   - `(account)/`: `profile/`, `change-password/`.
-  - `(auth)/`: `login-1` … `login-5` → `features/authentication/auth-1` … `auth-5`.
+  - `(auth)/`: `login-1` … `login-6` → `features/authentication/auth-1` … `auth-6`.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
 - Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
 - Kerangka fitur tanpa halaman: `user/`, `payment-slip/`.

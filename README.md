@@ -63,7 +63,7 @@ Aturan lengkap: [Struktur folder](.agents/rules/frontend/structure-folder.md). T
 
 | Grup       | Route                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login      | `/login-1` … `/login-5` (pratinjau UI, belum ada autentikasi)                                                                                                                                                           |
+| Login      | `/login-1` … `/login-6` (pratinjau UI, belum ada autentikasi)                                                                                                                                                           |
 | Dashboard  | `/dashboard/{main,sales,crm,finance,productivity}`, serta aplikasi contoh: AI chat (`float`, `page`, `panel`), calendar, file manager, flow process/structure, draft preview, profile, project, receipt, task, timeline |
 | Chart      | `/chart/*` — 21 jenis chart (area, bar, line, pie, sankey, treemap, waterfall, dll.)                                                                                                                                    |
 | Table      | `/table/base`, `column`, `scroll`, `drag-and-drop/{row,column}`, `editable/{inline,row,sheet}`, `group/{expansion,section,tree}`                                                                                        |

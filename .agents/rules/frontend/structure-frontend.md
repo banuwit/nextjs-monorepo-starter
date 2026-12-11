@@ -11,7 +11,7 @@ Jika kode dan PRD berbeda, ikuti kode yang ada untuk nama folder/route saat ini 
 ```text
 src/
 ├── app/                    # App Router: route, layout, Route Handler
-│   ├── (auth)/             # Halaman login tanpa shell dashboard (login-1 … login-5)
+│   ├── (auth)/             # Halaman login tanpa shell dashboard (login-1 … login-6)
 │   ├── (backoffice)/       # Halaman dengan shell dashboard; layout.tsx = sidebar/header
 │   │   ├── (page)/          # section sidebar "Page": dashboard/, access-management/, activity/, ai-chat/, ai-usage/, calendar/, checkout/, invoice/, leads/, product/, project/, receipt/, task/, workflow/
 │   │   ├── (playground)/    # section "Playground": compare/, draft-preview/, file-manager/, live-document/, map-delivery/, map-location/, notes/, process/, rich-text-editor/, scenes-3d/, structure/, whiteboard/, wizard/
@@ -100,7 +100,7 @@ Satu route biasanya dipetakan ke satu fitur atau subfitur. Nama folder fitur men
 
 | Route                                       | Fitur                                                       |
 | ------------------------------------------- | ----------------------------------------------------------- |
-| `/login-1` … `/login-5`                     | `authentication/auth-1` … `auth-5`                          |
+| `/login-1` … `/login-6`                     | `authentication/auth-1` … `auth-6`                          |
 | `/dashboard/sales`                          | `dashboard/sales`                                           |
 | `/ai-chat/float`                            | `ai-chat/float`                                             |
 | `/chart/area`                               | `chart/area`                                                |
@@ -225,7 +225,7 @@ export function ScrollTablePage() {
 | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Route group `(dashboard)`                                                   | `(backoffice)`                                                                          | Pakai `(backoffice)`                                          |
 | `components/layouts/`                                                       | `components/layout/`                                                                    | Pakai `components/layout/`                                    |
-| `/login`, `/change-password`                                                | `/login-1` … `/login-5` dan `/change-password` di `(account)` (pratinjau UI tanpa auth) | Ikuti kode; auth nyata menunggu milestone autentikasi         |
+| `/login`, `/change-password`                                                | `/login-1` … `/login-6` dan `/change-password` di `(account)` (pratinjau UI tanpa auth) | Ikuti kode; auth nyata menunggu milestone autentikasi         |
 | `/users`, `/countries`, `/menus`, dll.                                      | Dihapus; diganti `/crud/*` (amendemen 21 Okt)                                           | Dibuat ulang pada M4–M5 (amendemen 29 Okt); jangan lebih awal |
 | `lib/api/`, `providers/query-provider.tsx`, `config/`, `tests/`, `app/api/` | Belum ada                                                                               | Buat saat milestone terkait dikerjakan, bukan lebih awal      |
 | Folder fitur hanya jika diperlukan                                          | Lima folder selalu ada di folder halaman                                                | Ikuti keputusan pengguna 24 Oktober 2026 (diubah 30 Oktober)  |
