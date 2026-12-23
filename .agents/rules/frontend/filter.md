@@ -64,12 +64,16 @@ Ada dua tipe `FilterOption` yang berbeda; jangan tertukar.
 | `label`, `value`                    | ya              | ya               |
 | `icon`                              | ya              | tidak            |
 | `group`                             | ya (judul grup) | tidak            |
-| `description`                       | tidak           | ya (baris kedua) |
+| `description`                       | ya (baris kedua) | ya (baris kedua) |
+| `tone`                              | ya (`StatusBadge`) | ya (`StatusBadge`) |
+| `badgeColor`                        | ya (`ColorBadge`) | ya (`ColorBadge`) |
 | `keywords`                          | tidak           | ya (ikut dicari) |
 | `disabled`                          | ya              | ya               |
 | `color`, `emoji`, `avatar`, `badge` | tidak           | tidak            |
 
-`ComboboxFilter` juga merender `tone` (sebagai `StatusBadge`), `avatar` (dengan `gender`), dan `chipClassName`, serta menerima `onCreate`/`createLabel` (tombol buat opsi baru), `footer`, `defaultOpen`, `autoFocus`, `defaultQuery`, dan `remote: ComboboxRemote` (pencarian ke server + muat lebih banyak saat digulir).
+Pakai `tone` untuk status yang artinya tetap, dan `badgeColor` (hex) untuk warna yang disimpan bersama datanya; `tone` menang bila keduanya diisi. Di `SelectFilter`, opsi dengan `description` tampil sebagai teks dua baris tanpa badge. Badge yang sama untuk sel tabel: `StatusBadge` dan `ColorBadge` di `src/components/`.
+
+`ComboboxFilter` juga merender `avatar` (dengan `gender`), dan `chipClassName`, serta menerima `onCreate`/`createLabel` (tombol buat opsi baru), `footer`, `defaultOpen`, `autoFocus`, `defaultQuery`, dan `remote: ComboboxRemote` (pencarian ke server + muat lebih banyak saat digulir).
 
 Jika butuh tampilan yang belum dirender, perluas komponennya di `components/filter/`, bukan membuat salinan di fitur.
 

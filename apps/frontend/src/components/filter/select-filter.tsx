@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { ColorBadge } from "@/components/color-badge";
+import { StatusBadge } from "@/components/status-badge";
 import {
   Select,
   SelectContent,
@@ -125,7 +127,22 @@ export function SelectFilter({
                     {option.icon && (
                       <option.icon className="text-muted-foreground" />
                     )}
-                    {option.label}
+                    {option.description ? (
+                      <span className="flex flex-col gap-0.5">
+                        <span>{option.label}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {option.description}
+                        </span>
+                      </span>
+                    ) : option.tone ? (
+                      <StatusBadge tone={option.tone}>{option.label}</StatusBadge>
+                    ) : option.badgeColor ? (
+                      <ColorBadge color={option.badgeColor}>
+                        {option.label}
+                      </ColorBadge>
+                    ) : (
+                      option.label
+                    )}
                   </SelectItem>
                 ))}
               </SelectGroup>

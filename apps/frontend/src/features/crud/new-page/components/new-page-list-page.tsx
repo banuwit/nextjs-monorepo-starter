@@ -7,6 +7,7 @@ import { CrudResource } from "@/components/crud/crud-resource";
 import { DateRangeFilter } from "@/components/filter/date-range-filter";
 import { dateRangePresets } from "@/components/filter/date-range-presets";
 import { SelectFilter } from "@/components/filter/select-filter";
+import type { SelectOption } from "@/components/filter/types";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import type { NewPageExample } from "../types/new-page-example";
@@ -20,13 +21,15 @@ import { NewPageDataActions } from "./new-page-data-actions";
 import { NewPageForm } from "./new-page-form";
 import { NewPageSummary } from "./new-page-summary";
 
-const typeOptions = ["string", "number", "boolean", "json"].map((value) => ({
-  value,
-  label: value,
-}));
-const statusOptions = [
-  { value: "active", label: "Aktif" },
-  { value: "inactive", label: "Nonaktif" },
+const typeOptions = [
+  { value: "string", label: "string", description: "Teks bebas" },
+  { value: "number", label: "number", description: "Angka" },
+  { value: "boolean", label: "boolean", description: "true atau false" },
+  { value: "json", label: "json", description: "Objek atau array JSON" },
+];
+const statusOptions: SelectOption[] = [
+  { value: "active", label: "Aktif", tone: "emerald" },
+  { value: "inactive", label: "Nonaktif", tone: "slate" },
 ];
 const presetLabels = {
   last7Days: "7 hari terakhir",

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { ColorBadge } from "@/components/color-badge";
+import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import type { NewPageExample } from "../types/new-page-example";
 
@@ -16,7 +18,13 @@ export function NewPageCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate font-medium" title={row.key}>
-            {row.key}
+            {row.color ? (
+              <ColorBadge color={row.color} className="max-w-full">
+                <span className="truncate">{row.key}</span>
+              </ColorBadge>
+            ) : (
+              row.key
+            )}
           </p>
           <p className="truncate text-muted-foreground" title={row.value}>
             {row.value || "–"}
@@ -29,9 +37,9 @@ export function NewPageCard({
       </p>
       <div className="mt-auto flex gap-1">
         <Badge variant="outline">{row.type}</Badge>
-        <Badge variant={row.isActive ? "secondary" : "outline"}>
+        <StatusBadge tone={row.isActive ? "emerald" : "slate"}>
           {row.isActive ? "Aktif" : "Nonaktif"}
-        </Badge>
+        </StatusBadge>
       </div>
     </div>
   );

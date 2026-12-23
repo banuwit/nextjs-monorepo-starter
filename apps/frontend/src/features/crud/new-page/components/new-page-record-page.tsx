@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PencilIcon } from "lucide-react";
+import { CrudChildTable } from "@/components/crud/crud-child-table";
 import { CrudPage } from "@/components/crud/crud-page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -24,7 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useGuardedNavigate } from "@/providers/unsaved-changes-provider";
-import { newPageColumns } from "./new-page-columns";
+import { newPageColumns, newPageOverrideColumns } from "./new-page-columns";
 import { NewPageForm } from "./new-page-form";
 
 const basePath = "/crud/new-page";
@@ -122,6 +123,24 @@ export function NewPageRecordPage({
                     </dd>
                   </div>
                 </dl>
+                {!!record.overrides?.length && (
+                  <section className="flex flex-col gap-2">
+                    <h3
+                      id="overrides-title"
+                      className="text-xs text-muted-foreground"
+                    >
+                      Nilai per lingkungan
+                    </h3>
+                    <CrudChildTable
+                      readOnly
+                      labelledBy="overrides-title"
+                      childLabel="nilai lingkungan"
+                      columns={newPageOverrideColumns}
+                      rowLabel={(row) => row.environment}
+                      defaultRows={record.overrides}
+                    />
+                  </section>
+                )}
                 <Button
                   className="w-fit"
                   nativeButton={false}

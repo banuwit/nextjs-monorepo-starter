@@ -1,3 +1,4 @@
+import type { BadgeTone } from "@/components/status-badge";
 import type { Project, ProjectErrors, ProjectChange } from "../types/project";
 
 export const projectStatuses = {
@@ -6,6 +7,26 @@ export const projectStatuses = {
   "on-hold": "Ditunda",
   completed: "Selesai",
 } as const;
+
+/** Warna status di kalender dan Gantt. */
+export const projectStatusTones: Record<Project["status"], BadgeTone> = {
+  planned: "slate",
+  active: "blue",
+  "on-hold": "amber",
+  completed: "emerald",
+};
+
+/** Kelompok per status sesuai urutan kerja, tanpa status kosong; di dalamnya urut tanggal mulai. */
+export function groupProjectsByStatus(projects: readonly Project[]) {
+  return (Object.keys(projectStatuses) as Project["status"][])
+    .map((status) => ({
+      status,
+      projects: projects
+        .filter((project) => project.status === status)
+        .sort((a, b) => a.startDate.localeCompare(b.startDate)),
+    }))
+    .filter((group) => group.projects.length > 0);
+}
 
 export const projectPriorities = {
   high: "Tinggi",
@@ -172,3 +193,6 @@ export function formatProjectDate(date: string) {
     year: "numeric",
   }).format(new Date(`${date}T00:00:00`));
 }
+
+export const formatProjectPeriod = (project: Project) =>
+  `${formatProjectDate(project.startDate)} – ${formatProjectDate(project.dueDate)}`;

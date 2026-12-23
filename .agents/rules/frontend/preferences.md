@@ -14,7 +14,7 @@ Panduan ini berlaku saat membuat atau mengubah halaman frontend, dashboard shell
 | Theme | Default, Glassmorphism | Default | Glassmorphism membuat permukaan tembus pandang dan blur di atas latar Primary Color. |
 | Blur, Glass opacity | 0–40px (langkah 2), 40–95% (langkah 5) | 16px, 65% | Dua slider, hanya tampil saat Theme Glassmorphism. |
 | Heading Font, Body Font | Geist, Inter, Nunito, Roboto, DM Sans, Poppins, Raleway, Manrope, Plus Jakarta Sans | Geist | Mengubah font judul dan font sans aplikasi secara terpisah. |
-| Primary Color | 26 palet Tailwind (Red sampai Rose, serta kelompok abu-abu seperti Slate dan Neutral) | Blue | Mengubah warna utama, teks pendamping, dan focus ring. |
+| Primary Color | WIT (merah merek), 26 palet Tailwind (Red sampai Rose, serta kelompok abu-abu seperti Slate dan Neutral) | Blue | Mengubah warna utama, teks pendamping, dan focus ring. |
 | Sidebar Color | Semua warna utama, White | Neutral | Mengubah latar sidebar dan warna teks yang terkait. White mengikuti mode terang/gelap. |
 | Header Color | Semua warna utama, White | White | Mengubah latar header dan kontras teks/kontrolnya. White mengikuti mode terang/gelap. |
 | App Body Color | Semua warna utama                                          | Neutral    | Mengubah seluruh latar shell dashboard pada semua gaya navigasi.                                                                                                          |
@@ -23,7 +23,7 @@ Panduan ini berlaku saat membuat atau mengubah halaman frontend, dashboard shell
 | Border Radius  | None, Small, Medium, Large                                 | Medium     | Mengubah token radius dasar menjadi `0`, `0.375rem`, `0.625rem`, atau `1rem`.                                                                                             |
 | Scale          | Small, Medium, Large                                       | Medium     | Mengubah ukuran font root menjadi `87.5%`, `100%`, atau `112.5%`, sehingga ukuran berbasis `rem` ikut berubah.                                                            |
 
-Warna utama, sidebar, header, dan app body dapat dipilih secara independen. Warna chart tidak ikut diubah. Latar shell dashboard memakai shade 50 pada mode terang dan shade 950 pada mode gelap. `AppBody` transparan agar warna shell tidak tertumpuk. Pada gaya Inset, latar di belakang sidebar mengikuti Sidebar Color. Pada gaya Floating, latar di belakang sidebar dan header memakai warna visual app body yang sama; pembungkus sticky header menutup konten yang bergulir di celah atas. Permukaan header tetap memakai Header Color, dengan radius seperti sidebar, tanpa bayangan.
+Warna utama, sidebar, header, dan app body dapat dipilih secara independen. Warna chart tidak ikut diubah. Latar shell dashboard memakai shade 50 pada mode terang dan shade 950 pada mode gelap; pilihan WIT memakai abu-abu kanvas WIT. Merah WIT (`#c9141b`) lebih gelap dari merah logo (`#ed1c24`) agar teks putih di atasnya lolos kontras AA. `AppBody` transparan agar warna shell tidak tertumpuk. Pada gaya Inset, latar di belakang sidebar mengikuti Sidebar Color. Pada gaya Floating, latar di belakang sidebar dan header memakai warna visual app body yang sama; pembungkus sticky header menutup konten yang bergulir di celah atas. Permukaan header tetap memakai Header Color, dengan radius seperti sidebar, tanpa bayangan.
 
 ### Tema Glassmorphism
 
@@ -40,6 +40,7 @@ Seluruh aturannya berada di satu blok di akhir `globals.css`, hanya aktif saat `
 - Script inline harus memakai nonce itu. Script tanpa nonce ditolak browser.
 - Sumber luar baru (font, tile peta, API) harus didaftarkan di `lib/csp.ts` pada directive yang sesuai.
 - `src/instrumentation-client.ts` mematikan pemakaian `new Function` di Zod, karena CSP produksi melarang `eval`.
+- `next.config.js` mengirim `X-Robots-Tag: noindex, nofollow` di semua halaman, karena starter ini untuk aplikasi internal. Hapus baris itu bila halaman harus muncul di mesin pencari.
 - Setelah mengubah CSP, uji dengan `next build` lalu `next start`. Mode dev mengizinkan `unsafe-eval`, sehingga pelanggaran bisa tidak terlihat.
 
 ### Pencarian, breadcrumb, dan menu akun

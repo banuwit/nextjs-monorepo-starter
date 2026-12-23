@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 
 import { genderTone } from "@/components/person-avatar";
+import { ColorBadge } from "@/components/color-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -121,6 +122,8 @@ function OptionList({
             {option.tone ? (
               // A status-like option reads the same as its badge in the table.
               <StatusBadge tone={option.tone}>{option.label}</StatusBadge>
+            ) : option.badgeColor ? (
+              <ColorBadge color={option.badgeColor}>{option.label}</ColorBadge>
             ) : (
               <>
                 {option.color && (

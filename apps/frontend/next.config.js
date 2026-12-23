@@ -7,6 +7,8 @@ const securityHeaders = [
   },
   // Not DENY: floating windows show the app's own pages in same-origin iframes.
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  // For internal apps. Remove this when the pages should appear in search engines.
+  { key: "X-Robots-Tag", value: "noindex, nofollow" },
 ];
 
 /** @type {import('next').NextConfig} */

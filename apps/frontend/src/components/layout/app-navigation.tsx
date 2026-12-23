@@ -43,6 +43,7 @@ import {
   TargetIcon,
   Table2Icon,
   TruckIcon,
+  UserRoundIcon,
   UsersRoundIcon,
   WandSparklesIcon,
   WorkflowIcon,
@@ -111,6 +112,11 @@ const mainNavigation: NavigationSection[] = [
             title: "Manufacture",
             url: "/dashboard/manufacture",
             icon: <FactoryIcon />,
+          },
+          {
+            title: "My Dashboard",
+            url: "/dashboard/my",
+            icon: <UserRoundIcon />,
           },
           {
             title: "Productivity",

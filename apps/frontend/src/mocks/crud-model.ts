@@ -11,6 +11,34 @@ const base = {
   updatedAt: z.iso.datetime(),
 };
 const code = text.toUpperCase();
+const parameterTypes = z.enum(["string", "number", "boolean", "json"]);
+
+/** Nilai parameter yang berbeda untuk satu lingkungan; baris anak di form `/crud/new-page`. */
+export const parameterOverrideSchema = z.object({
+  ...base,
+  environment: z.enum(["development", "staging", "production"]),
+  value: z.string().max(4000),
+  note: z.string().trim().max(255, "Maksimal 255 karakter."),
+});
+export type ParameterOverride = z.infer<typeof parameterOverrideSchema>;
+
+function matchesParameterType(
+  value: string,
+  type: z.infer<typeof parameterTypes>,
+) {
+  if (type === "number")
+    return value.trim() !== "" && Number.isFinite(Number(value));
+  if (type === "boolean") return ["true", "false"].includes(value);
+  if (type === "json") {
+    try {
+      JSON.parse(value);
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const crudSchemas = {
   users: z.object({
     ...base,
@@ -57,28 +85,29 @@ export const crudSchemas = {
       ),
       value: z.string().max(4000),
       description: z.string().trim().max(500),
-      type: z.enum(["string", "number", "boolean", "json"]),
+      type: parameterTypes,
       isActive: z.boolean(),
       // Optional: records saved in the browser before this field existed lack it.
       color: z
         .string()
         .regex(/^(#[0-9a-f]{6})?$/i, "Gunakan warna hex, misalnya #047857.")
         .optional(),
+      // Optional for the same reason.
+      overrides: z.array(parameterOverrideSchema).optional(),
     })
     .superRefine((item, context) => {
-      let valid = true;
-      if (item.type === "number")
-        valid = item.value.trim() !== "" && Number.isFinite(Number(item.value));
-      if (item.type === "boolean")
-        valid = ["true", "false"].includes(item.value);
-      if (item.type === "json") {
-        try {
-          JSON.parse(item.value);
-        } catch {
-          valid = false;
-        }
+      const environments = new Set<string>();
+      for (const row of item.overrides ?? []) {
+        const message = environments.has(row.environment)
+          ? `Lingkungan ${row.environment} hanya boleh diisi sekali.`
+          : matchesParameterType(row.value, item.type)
+            ? null
+            : `Nilai untuk ${row.environment} harus berupa ${item.type} yang valid.`;
+        environments.add(row.environment);
+        if (message)
+          context.addIssue({ code: "custom", path: ["overrides"], message });
       }
-      if (!valid)
+      if (!matchesParameterType(item.value, item.type))
         context.addIssue({
           code: "custom",
           path: ["value"],

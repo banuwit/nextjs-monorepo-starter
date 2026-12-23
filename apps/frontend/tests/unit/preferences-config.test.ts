@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   parsePreference,
+  PREFERENCE_OPTIONS,
+  preferenceColorStyle,
   PREFERENCES_CONFIG,
   preferenceGlassStyle,
   readPreferences,
@@ -43,6 +45,24 @@ describe("readPreferences", () => {
       glassBlur: 8,
       headingFont: "inter",
       primaryColor: PREFERENCES_CONFIG.defaults.primaryColor,
+    });
+  });
+});
+
+describe("WIT color", () => {
+  it("is offered for every color choice without becoming a default", () => {
+    for (const key of [
+      "primaryColor",
+      "sidebarColor",
+      "headerColor",
+      "appBodyColor",
+    ] as const) {
+      expect(PREFERENCE_OPTIONS[key]).toContain("wit");
+      expect(PREFERENCES_CONFIG.defaults[key]).not.toBe("wit");
+    }
+    expect(preferenceColorStyle("primaryColor", "wit")).toMatchObject({
+      "--app-primary-light": "#c9141b",
+      "--app-primary-foreground": "#fff",
     });
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 import { RequiredMark } from "@/components/form/required-mark";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import type { z } from "zod";
 import { FormColorPicker } from "@/components/form/form-color-picker";
 import { FormDatePicker } from "@/components/form/form-date-picker";
@@ -23,6 +23,17 @@ import { CrudInlinePanelHeader } from "./crud-inline-panel";
 import { CrudSortableOptions } from "./crud-sortable-options";
 
 export type CrudRecord = { id: string; createdAt: string; updatedAt: string };
+/** What `CrudForm` hands to the table of a `rows` field; pass it on to `CrudChildTable`. */
+export type CrudRowsControl = {
+  id: string;
+  name: string;
+  labelledBy: string;
+  describedBy?: string;
+  /** The rows the record starts with. */
+  defaultRows: unknown;
+  disabled: boolean;
+  onChange?: () => void;
+};
 export type CrudField<T> = {
   name: keyof T & string;
   label: string;
@@ -37,7 +48,11 @@ export type CrudField<T> = {
     | "textarea"
     | "select"
     | "multiselect"
-    | "boolean";
+    | "boolean"
+    /** Child rows saved with the record as an array, e.g. the provinces of a country; needs `renderRows`. */
+    | "rows";
+  /** `rows` only: the table, usually `(control) => <CrudChildTable {...control} … />`. */
+  renderRows?: (control: CrudRowsControl) => ReactNode;
   options?: {
     value: string;
     label: string;
@@ -153,6 +168,8 @@ export function CrudForm<T extends CrudRecord>({
               ? formData.get(field.name) === "on"
               : field.type === "multiselect"
                 ? formData.getAll(field.name).join(",")
+                : field.type === "rows"
+                  ? JSON.parse(String(formData.get(field.name) ?? "[]"))
                 : field.type === "number"
                   ? formData.get(field.name) === ""
                     ? NaN
@@ -273,7 +290,11 @@ export function CrudForm<T extends CrudRecord>({
               >
                 <FieldLabel
                   id={`${id}-label`}
-                  htmlFor={field.type === "multiselect" ? undefined : id}
+                  htmlFor={
+                    field.type === "multiselect" || field.type === "rows"
+                      ? undefined
+                      : id
+                  }
                 >
                   {field.label}
                   {field.required && <RequiredMark />}
@@ -327,6 +348,16 @@ export function CrudForm<T extends CrudRecord>({
                     disabled={pending}
                     onChange={onDirty}
                   />
+                ) : field.type === "rows" ? (
+                  field.renderRows?.({
+                    id,
+                    name: field.name,
+                    labelledBy: `${id}-label`,
+                    describedBy: props["aria-describedby"],
+                    defaultRows: value,
+                    disabled: pending,
+                    onChange: onDirty,
+                  })
                 ) : field.type === "boolean" ? (
                   <Switch
                     {...props}

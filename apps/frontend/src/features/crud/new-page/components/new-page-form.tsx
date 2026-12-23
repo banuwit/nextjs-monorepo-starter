@@ -5,8 +5,30 @@ import {
   type CrudField,
   type CrudFormProps,
 } from "@/components/crud/crud-form";
-import { crudSchemas } from "@/mocks/crud-model";
+import { CrudChildTable } from "@/components/crud/crud-child-table";
+import {
+  crudSchemas,
+  parameterOverrideSchema,
+  type ParameterOverride,
+} from "@/mocks/crud-model";
 import type { NewPageExample } from "../types/new-page-example";
+import { newPageOverrideColumns } from "./new-page-columns";
+
+const overrideFields: CrudField<ParameterOverride>[] = [
+  {
+    name: "environment",
+    label: "Lingkungan",
+    type: "select",
+    required: true,
+    options: [
+      { value: "development", label: "Development" },
+      { value: "staging", label: "Staging" },
+      { value: "production", label: "Production" },
+    ],
+  },
+  { name: "value", label: "Nilai", type: "textarea" },
+  { name: "note", label: "Catatan" },
+];
 
 const fields: CrudField<NewPageExample>[] = [
   {
@@ -44,7 +66,24 @@ const fields: CrudField<NewPageExample>[] = [
     name: "color",
     label: "Warna penanda",
     format: "hex-color",
-    description: "Tampil sebagai titik di samping key pada daftar.",
+    description: "Mewarnai badge key pada daftar.",
+  },
+  {
+    name: "overrides",
+    label: "Nilai per lingkungan",
+    type: "rows",
+    description: "Opsional. Menggantikan nilai di atas untuk satu lingkungan.",
+    renderRows: (control) => (
+      <CrudChildTable<ParameterOverride>
+        {...control}
+        childLabel="nilai lingkungan"
+        columns={newPageOverrideColumns}
+        rowLabel={(row) => row.environment}
+        schema={parameterOverrideSchema}
+        fields={overrideFields}
+        defaults={{ environment: "development", value: "", note: "" }}
+      />
+    ),
   },
   { name: "isActive", label: "Parameter aktif", type: "boolean" },
 ];
@@ -63,6 +102,7 @@ export function NewPageForm(props: CrudFormProps<NewPageExample>) {
         description: "",
         isActive: true,
         color: "",
+        overrides: [],
       }}
     />
   );

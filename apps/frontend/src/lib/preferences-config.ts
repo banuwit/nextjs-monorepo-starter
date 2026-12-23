@@ -1,5 +1,6 @@
-// The Tailwind palette, in the order of https://tailwindcss.com/docs/colors.
+// WIT red, then the Tailwind palette in the order of https://tailwindcss.com/docs/colors.
 const COLOR_OPTIONS = [
+  "wit",
   "red",
   "orange",
   "amber",
@@ -81,6 +82,14 @@ export function isNumberPreference(
 export const DEFAULT_THEME_MODE: Preferences["themeMode"] = "light";
 
 export const PRIMARY_COLORS = {
+  wit: {
+    label: "WIT",
+    // Darker than the logo red (#ed1c24), so white text on it passes AA (5.8:1).
+    color: "#c9141b",
+    foreground: "#fff",
+    textLight: "#c9141b",
+    textDark: "#ff5a5f",
+  },
   blue: {
     label: "Blue",
     color: "oklch(54.6% 0.245 262.881)",
@@ -275,6 +284,7 @@ export const PRIMARY_COLORS = {
 >;
 
 export const SIDEBAR_COLORS = {
+  wit: { label: "WIT", light: "#c9141b" },
   blue: { label: "Blue", light: "#1e40af" },
   indigo: { label: "Indigo", light: "#3730a3" },
   violet: { label: "Violet", light: "#5b21b6" },
@@ -310,8 +320,9 @@ export const SIDEBAR_COLORS = {
 // Porsi warna asli saat Sidebar/Header Color dirender di mode gelap (sisanya hitam).
 const DARK_MODE_COLOR_MIX = "55%";
 
-// Tailwind's 50/950 shades for the app body.
+// Tailwind's 50/950 shades for the app body; "wit" is the WIT canvas.
 export const SURFACE_COLORS = {
+  wit: { light: "#f1f0f1", dark: "#0d0d0f" },
   blue: {
     light: "oklch(97% 0.014 254.604)",
     dark: "oklch(28.2% 0.091 267.935)",

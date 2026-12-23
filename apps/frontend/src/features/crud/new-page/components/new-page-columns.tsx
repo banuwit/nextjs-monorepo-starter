@@ -1,5 +1,9 @@
 import type { CrudColumn } from "@/components/crud/crud-list";
+import { ColorBadge } from "@/components/color-badge";
+import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
+import type { CrudChildColumn } from "@/components/crud/crud-child-table";
+import type { ParameterOverride } from "@/mocks/crud-model";
 import type { NewPageExample } from "../types/new-page-example";
 
 export const newPageColumns: CrudColumn<NewPageExample>[] = [
@@ -9,14 +13,9 @@ export const newPageColumns: CrudColumn<NewPageExample>[] = [
     value: (row) => row.key,
     render: (row) =>
       row.color ? (
-        <span className="inline-flex max-w-full items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="size-2.5 shrink-0 rounded-full border"
-            style={{ backgroundColor: row.color }}
-          />
+        <ColorBadge color={row.color} className="max-w-full">
           <span className="truncate">{row.key}</span>
-        </span>
+        </ColorBadge>
       ) : (
         row.key
       ),
@@ -41,10 +40,27 @@ export const newPageColumns: CrudColumn<NewPageExample>[] = [
     label: "Status",
     value: (row) => (row.isActive ? "Aktif" : "Nonaktif"),
     render: (row) => (
-      <Badge variant={row.isActive ? "secondary" : "outline"}>
+      <StatusBadge tone={row.isActive ? "emerald" : "slate"}>
         {row.isActive ? "Aktif" : "Nonaktif"}
-      </Badge>
+      </StatusBadge>
     ),
     width: 110,
   },
+];
+
+/** Kolom tabel anak "Nilai per lingkungan", dipakai form dan halaman detail. */
+export const newPageOverrideColumns: CrudChildColumn<ParameterOverride>[] = [
+  {
+    key: "environment",
+    label: "Lingkungan",
+    render: (row) => <Badge variant="outline">{row.environment}</Badge>,
+  },
+  {
+    key: "value",
+    label: "Nilai",
+    render: (row) => (
+      <span className="break-all whitespace-normal">{row.value || "–"}</span>
+    ),
+  },
+  { key: "note", label: "Catatan", render: (row) => row.note || "–" },
 ];

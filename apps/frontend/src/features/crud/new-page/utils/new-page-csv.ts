@@ -3,7 +3,7 @@ import { createId } from "@/utils/create-id";
 import { parseCsv } from "@/utils/csv";
 import type { NewPageExample } from "../types/new-page-example";
 
-/** Kolom file CSV, sama untuk template, export, dan import. */
+/** Kolom file CSV dan Excel, sama untuk template, export, dan import. */
 export const newPageCsvHeader = ["Key", "Nilai", "Tipe", "Deskripsi", "Status"];
 
 export const newPageCsvTemplate = [
@@ -25,6 +25,7 @@ const fieldLabels: Record<string, string> = {
   type: "Tipe",
   description: "Deskripsi",
   isActive: "Status",
+  overrides: "Nilai per lingkungan",
 };
 
 export type NewPageImportRow = {
@@ -104,8 +105,9 @@ export function parseNewPageCsv(
       type,
       description,
       isActive: status === "aktif",
-      // Not a CSV column: an update keeps the color the record has.
+      // Not in the file: an update keeps what the record has.
       color: match?.color,
+      overrides: match?.overrides,
     });
     if (parsed.success) records.push(parsed.data);
     else

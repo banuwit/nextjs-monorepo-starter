@@ -70,7 +70,10 @@ export function ProjectGantt({ projects }: { projects: TaskPageProject[] }) {
         events={events}
         resources={resources}
         defaultScale="month"
-        defaultDate={openingDate(events)}
+        // This date is the left edge: capped at the last start, so a bar is always in view.
+        defaultDate={openingDate(
+          events.map(({ start }) => ({ start, end: start })),
+        )}
         defaultInteractions={{ drag: false, resize: false, selectSlot: false }}
         rowCheckboxes={false}
         renderEvent={({ occurrence }) => {

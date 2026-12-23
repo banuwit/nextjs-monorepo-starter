@@ -2,8 +2,11 @@
 
 import { SelectFilter } from "@/components/filter/select-filter";
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   CalendarClockIcon,
+  CalendarDaysIcon,
+  ChartNoAxesGanttIcon,
   CheckCheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -59,6 +62,20 @@ import { ProjectForm } from "./project-form";
 import { ProjectTable } from "./project-table";
 import { ProjectCards } from "./project-cards";
 
+const Loading = () => (
+  <p role="status" className="min-h-96 text-sm text-muted-foreground">
+    Memuat…
+  </p>
+);
+const ProjectCalendar = dynamic(
+  () => import("./project-calendar").then((module) => module.ProjectCalendar),
+  { ssr: false, loading: Loading },
+);
+const ProjectGantt = dynamic(
+  () => import("./project-gantt").then((module) => module.ProjectGantt),
+  { ssr: false, loading: Loading },
+);
+
 type Panel = { mode: "create" } | { mode: "view" | "edit"; project: Project };
 
 export function ProjectPage() {
@@ -75,6 +92,8 @@ export function ProjectPage() {
   const [page, setPage] = useState(0);
   const pageSize = 10;
   const [view, setView] = useState("table");
+  // Kalender dan Gantt memuat semua hasil filter, tanpa halaman.
+  const isSchedule = view === "calendar" || view === "gantt";
   const [today, setToday] = useState("");
   const [notice, setNotice] = useState("");
   const newButton = useRef<HTMLButtonElement>(null);
@@ -264,6 +283,14 @@ export function ProjectPage() {
               <LayoutGridIcon data-icon="inline-start" />
               Card
             </ToggleGroupItem>
+            <ToggleGroupItem value="calendar" aria-label="Kalender">
+              <CalendarDaysIcon data-icon="inline-start" />
+              Kalender
+            </ToggleGroupItem>
+            <ToggleGroupItem value="gantt" aria-label="Gantt">
+              <ChartNoAxesGanttIcon data-icon="inline-start" />
+              Gantt
+            </ToggleGroupItem>
           </ToggleGroup>
         </div>
         <div className="flex flex-wrap items-center gap-3 p-4 sm:px-5">
@@ -341,6 +368,20 @@ export function ProjectPage() {
               {hasFilters ? "Reset filter" : "Tambah project"}
             </Button>
           </Empty>
+        ) : isSchedule && ready ? (
+          <div className="px-4 pb-4 sm:px-5">
+            {view === "calendar" ? (
+              <ProjectCalendar
+                projects={filtered}
+                onView={(project) => openPanel({ mode: "view", project })}
+              />
+            ) : (
+              <ProjectGantt
+                projects={filtered}
+                onView={(project) => openPanel({ mode: "view", project })}
+              />
+            )}
+          </div>
         ) : view === "card" && ready ? (
           <ProjectCards
             projects={pageProjects}
@@ -359,38 +400,40 @@ export function ProjectPage() {
             onDelete={setPendingDelete}
           />
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-xs text-muted-foreground sm:px-5">
-          <p aria-live="polite">
-            {filtered.length ? currentPage * pageSize + 1 : 0}–
-            {Math.min((currentPage + 1) * pageSize, filtered.length)} dari{" "}
-            {filtered.length} project
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <span>
-              {currentPage + 1} / {pageCount}
-            </span>
-            <div className="flex gap-1">
-              <Button
-                size="icon"
-                variant="outline"
-                aria-label="Halaman sebelumnya"
-                disabled={currentPage === 0}
-                onClick={() => setPage(currentPage - 1)}
-              >
-                <ChevronLeftIcon />
-              </Button>
-              <Button
-                size="icon"
-                variant="outline"
-                aria-label="Halaman berikutnya"
-                disabled={currentPage + 1 >= pageCount}
-                onClick={() => setPage(currentPage + 1)}
-              >
-                <ChevronRightIcon />
-              </Button>
+        {!(isSchedule && ready) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-xs text-muted-foreground sm:px-5">
+            <p aria-live="polite">
+              {filtered.length ? currentPage * pageSize + 1 : 0}–
+              {Math.min((currentPage + 1) * pageSize, filtered.length)} dari{" "}
+              {filtered.length} project
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                {currentPage + 1} / {pageCount}
+              </span>
+              <div className="flex gap-1">
+                <Button
+                  size="icon"
+                  variant="outline"
+                  aria-label="Halaman sebelumnya"
+                  disabled={currentPage === 0}
+                  onClick={() => setPage(currentPage - 1)}
+                >
+                  <ChevronLeftIcon />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="outline"
+                  aria-label="Halaman berikutnya"
+                  disabled={currentPage + 1 >= pageCount}
+                  onClick={() => setPage(currentPage + 1)}
+                >
+                  <ChevronRightIcon />
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </section>
       <CrudSheet
         open={panel !== null}

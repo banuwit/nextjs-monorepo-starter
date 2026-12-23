@@ -14,9 +14,11 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { CrudExampleChange } from "@/mocks/crud-examples-change";
-import { downloadCsv } from "@/utils/csv";
+import { downloadCsv, toCsv } from "@/utils/csv";
+import { downloadExcel, readExcel } from "@/utils/excel";
 import type { NewPageExample } from "../types/new-page-example";
 import {
   newPageCsvHeader,
@@ -93,6 +95,8 @@ export function NewPageImportDialog({
   const pasteId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState("");
+  // Laporan kesalahan memakai format file yang dipilih.
+  const [fromExcel, setFromExcel] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [done, setDone] = useState(false);
@@ -124,13 +128,38 @@ export function NewPageImportDialog({
   }
 
   async function readFile(file: File) {
+    const excel = /\.xlsx?$/i.test(file.name);
     try {
-      const source = await file.text();
+      let source: string;
+      if (excel) {
+        // Diubah ke CSV, agar isinya melewati pemeriksaan yang sama dan bisa diperbaiki di kotak teks.
+        const [header = [], ...rows] = await readExcel(await file.arrayBuffer());
+        source = toCsv(header, rows);
+      } else source = await file.text();
+      setFromExcel(excel);
       setText(source);
       check(source);
     } catch {
-      setError("File tidak dapat dibaca.");
+      setError(
+        excel
+          ? "File Excel tidak terbaca. Simpan sebagai .xlsx tanpa kata sandi."
+          : "File tidak dapat dibaca.",
+      );
     }
+  }
+
+  function downloadReport(rows: readonly NewPageImportRow[]) {
+    const report = newPageErrorReportRows(rows);
+    if (!fromExcel)
+      downloadCsv("laporan-kesalahan.csv", newPageErrorReportHeader, report);
+    else
+      downloadExcel(
+        "laporan-kesalahan.xlsx",
+        newPageErrorReportHeader,
+        report,
+      ).catch(() =>
+        toast.add({ title: "Laporan gagal dibuat. Coba lagi.", type: "error" }),
+      );
   }
 
   function save() {
@@ -157,7 +186,7 @@ export function NewPageImportDialog({
           ? "Daftar sudah memuat data terbaru."
           : preview
             ? "Belum ada data yang disimpan. Periksa hasilnya sebelum import."
-            : "Pilih file CSV, atau salin sel dari spreadsheet lalu tempel."
+            : "Pilih file Excel atau CSV, atau salin sel dari spreadsheet lalu tempel."
       }
     >
       <div className="flex flex-col gap-4">
@@ -202,13 +231,7 @@ export function NewPageImportDialog({
                     <Button
                       variant="outline"
                       className="sm:mr-auto"
-                      onClick={() =>
-                        downloadCsv(
-                          "laporan-kesalahan.csv",
-                          newPageErrorReportHeader,
-                          newPageErrorReportRows(preview.rows),
-                        )
-                      }
+                      onClick={() => downloadReport(preview.rows)}
                     >
                       <DownloadIcon data-icon="inline-start" />
                       Unduh laporan kesalahan
@@ -232,13 +255,13 @@ export function NewPageImportDialog({
                 onClick={() => fileInput.current?.click()}
               >
                 <UploadIcon data-icon="inline-start" />
-                Pilih file CSV
+                Pilih file
               </Button>
               <input
                 ref={fileInput}
                 type="file"
-                accept=".csv,text/csv"
-                aria-label="File CSV untuk import"
+                accept=".xlsx,.csv,text/csv"
+                aria-label="File Excel atau CSV untuk import"
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];

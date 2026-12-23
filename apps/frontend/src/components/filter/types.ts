@@ -43,8 +43,10 @@ export interface SelectOption extends FilterOption {
   emoji?: string;
   avatar?: SelectOptionAvatar;
   badge?: SelectOptionBadge;
-  /** `SelectFilter` renders the label as a `StatusBadge` of this tone. */
+  /** Renders the label as a `StatusBadge` of this tone; without a `description` in `SelectFilter`. */
   tone?: BadgeTone;
+  /** Hex color stored with the record: renders the label as a `ColorBadge`, unless `tone` is set. */
+  badgeColor?: string;
   /** Options sharing a group render together under this heading. */
   group?: string;
   disabled?: boolean;
