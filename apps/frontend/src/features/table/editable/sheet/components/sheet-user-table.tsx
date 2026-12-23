@@ -7,7 +7,7 @@ import type {
   ColumnPinningState,
   ColumnVisibilityState,
 } from "@tanstack/react-table";
-import { ListFilter, FilterX, Redo2, Undo2 } from "lucide-react";
+import { ListFilter, FilterX, LockIcon, Redo2, Undo2 } from "lucide-react";
 import {
   createContext,
   useContext,
@@ -98,6 +98,7 @@ const defaultWidths: Record<string, number> = {
 };
 const ViewContext = createContext<{
   baseline: User[];
+  lockedIds: ReadonlySet<string>;
   allRows: User[];
   visible: typeof fields;
   visibleIds: string[];
@@ -228,6 +229,20 @@ function UserCell({
     </DataGridCellEditor>
   );
 }
+function UserId({ id }: { id: string }) {
+  const { lockedIds } = useView();
+  return (
+    <span className="flex items-center gap-1.5">
+      {id}
+      {lockedIds.has(id) && (
+        <LockIcon
+          aria-label="Read-only"
+          className="size-3.5 text-muted-foreground"
+        />
+      )}
+    </span>
+  );
+}
 function RowNumber({ id }: { id: string }) {
   const { allRows } = useView();
   return (
@@ -248,6 +263,7 @@ const columns: ColumnDef<DataGridFeatures, User>[] = [
     accessorKey: "id",
     enableHiding: false,
     header: ({ column }) => <UserHeader column={column} title="User ID" />,
+    cell: ({ row }) => <UserId id={row.id} />,
   },
   ...fields.map((config): ColumnDef<DataGridFeatures, User> => ({
     accessorKey: config.field,
@@ -359,8 +375,10 @@ function UserRowMenu({
   open,
   remove,
   activate,
+  locked,
 }: {
   user?: User;
+  locked: boolean;
   open: (mode: "details" | "duplicate", user: User) => void;
   remove: (user: User) => void;
   activate: (user: User) => void;
@@ -371,7 +389,7 @@ function UserRowMenu({
     <ContextMenuGroup>
       <ContextMenuLabel>{user.id}</ContextMenuLabel>
       <ContextMenuItem
-        disabled={user.status === "active"}
+        disabled={locked || user.status === "active"}
         onClick={() => activate(user)}
       >
         Mark Active
@@ -400,7 +418,11 @@ function UserRowMenu({
       >
         Copy Row
       </ContextMenuItem>
-      <ContextMenuItem variant="destructive" onClick={() => remove(user)}>
+      <ContextMenuItem
+        variant="destructive"
+        disabled={locked}
+        onClick={() => remove(user)}
+      >
         Delete User
       </ContextMenuItem>
     </ContextMenuGroup>
@@ -415,6 +437,12 @@ export function SheetUserTable({ users }: { users: User[] }) {
   });
   // Undo sampai awal mengembalikan array `users` yang sama, jadi peringatan ikut hilang.
   useUnsavedChanges(state.rows !== users);
+  // Example of rows this account may not change: the users at the top of the organization.
+  const lockedIds = useMemo(
+    () =>
+      new Set(users.filter((user) => !user.managerId).map((user) => user.id)),
+    [users],
+  );
   const [filters, setFilters] = useState<UserFilter[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");
@@ -462,7 +490,7 @@ export function SheetUserTable({ users }: { users: User[] }) {
       field: visible[column]?.field as EditableUserField,
       value,
     }));
-    const result = applyUserCellChanges(state.rows, mapped);
+    const result = applyUserCellChanges(state.rows, mapped, lockedIds);
     if (result.error) return result.error;
     dispatch({ type: "apply", changes: mapped });
   }
@@ -472,6 +500,7 @@ export function SheetUserTable({ users }: { users: User[] }) {
     <ViewContext.Provider
       value={{
         baseline: users,
+        lockedIds,
         allRows: state.rows,
         visible,
         visibleIds,
@@ -516,11 +545,13 @@ export function SheetUserTable({ users }: { users: User[] }) {
           columnCount={visible.length}
           getValue={getValue}
           onApply={apply}
+          isReadOnly={({ row }) => lockedIds.has(rows[row]?.id ?? "")}
           onUndo={() => dispatch({ type: "undo" })}
           onRedo={() => dispatch({ type: "redo" })}
           rowMenu={(cell) => (
             <UserRowMenu
               user={rows[cell.row]}
+              locked={lockedIds.has(rows[cell.row]?.id ?? "")}
               open={(mode, user) =>
                 setEditor({
                   mode,
@@ -571,6 +602,7 @@ export function SheetUserTable({ users }: { users: User[] }) {
         <SheetUserForm
           key={editor.mode + editor.draft.id}
           editor={editor}
+          readOnly={editor.mode === "details" && lockedIds.has(editor.draft.id)}
           rows={state.rows}
           fields={fields}
           onSave={(next) => {

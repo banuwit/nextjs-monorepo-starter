@@ -47,7 +47,9 @@ import {
   documentCollaborators,
   launchBrief,
 } from "@/mocks/rich-text-editor.mock";
+import { downloadBlob } from "@/utils/download";
 import { DRAFT_KEY, getDocumentStats, readDraft } from "../utils/editor";
+import { hasUnsupportedCharacters } from "../utils/pdf-text";
 import { editorExtensions } from "../schemas/editor.schema";
 import { EditorToolbar } from "./editor-toolbar";
 import { EditorLinkBubble } from "./editor-link";
@@ -221,18 +223,41 @@ export function RichTextEditorPage() {
           li[data-checked="true"] p { text-decoration: line-through; }
         </style></head><body>${editor.getHTML()}</body></html>`
         : JSON.stringify(editor.getJSON(), null, 2);
-    const url = URL.createObjectURL(
+    downloadBlob(
+      `loomwell-launch-brief.${format}`,
       new Blob([content], {
         type: format === "html" ? "text/html" : "application/json",
       }),
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `loomwell-launch-brief.${format}`;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function exportPdf() {
+    if (!editor) return;
+    const content = editor.getJSON();
+    try {
+      // The PDF library is large; load it with the first export.
+      const { createRichTextPdf } = await import("./rich-text-pdf");
+      downloadBlob(
+        "loomwell-launch-brief.pdf",
+        await createRichTextPdf("Loomwell 4.2 Launch Brief", content),
+      );
+      toast.add(
+        hasUnsupportedCharacters(editor.getText())
+          ? {
+              title: "PDF exported with replaced characters",
+              description:
+                "Emoji and non-Latin letters are not in the PDF font and show as “?”.",
+              type: "warning",
+            }
+          : { title: "PDF exported", type: "success" },
+      );
+    } catch {
+      toast.add({
+        title: "Could not create the PDF",
+        description: "Your document is unchanged. Please try again.",
+        type: "error",
+      });
+    }
   }
 
   return (
@@ -298,6 +323,10 @@ export function RichTextEditorPage() {
                     <DropdownMenuItem onClick={() => copyDocument("text")}>
                       <CopyIcon />
                       Copy as plain text
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => void exportPdf()}>
+                      <DownloadIcon />
+                      Export PDF
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => exportDocument("html")}>
                       <DownloadIcon />

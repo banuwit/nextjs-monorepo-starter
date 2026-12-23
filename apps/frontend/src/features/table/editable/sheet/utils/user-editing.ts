@@ -22,7 +22,11 @@ export const editableFields = [
 export function applyUserCellChanges(
   rows: User[],
   changes: UserCellChange[],
+  lockedIds: ReadonlySet<string> = new Set(),
 ): { rows: User[]; error?: string } {
+  const locked = changes.find(({ id }) => lockedIds.has(id));
+  if (locked)
+    return { rows, error: `${locked.id} is read-only. Nothing was changed.` };
   const drafts = rows.map((row) => ({ ...row }));
   for (const change of changes) {
     const row = drafts.find((item) => item.id === change.id);

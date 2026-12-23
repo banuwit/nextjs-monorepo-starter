@@ -26,6 +26,16 @@ describe("cell edits", () => {
     expect(result.error).toContain(second.id);
   });
 
+  it("rejects the whole change when one row is read-only", () => {
+    const changes = [
+      { id: first.id, field: "name" as const, value: "Changed" },
+      { id: second.id, field: "name" as const, value: "Changed" },
+    ];
+    const result = applyUserCellChanges(users, changes, new Set([second.id]));
+    expect(result.rows).toBe(users);
+    expect(result.error).toContain(second.id);
+  });
+
   it("rejects an email another user already has", () => {
     const result = applyUserCellChanges(users, [
       { id: second.id, field: "email", value: first.email },

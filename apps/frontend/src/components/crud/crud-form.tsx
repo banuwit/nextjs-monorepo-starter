@@ -58,6 +58,8 @@ export type CrudField<T> = {
     label: string;
     /** Second line under the label in the list. */
     description?: string;
+    /** Shows the label as a badge in this hex color, e.g. a color stored with master data. */
+    badgeColor?: string;
     parent?: string;
   }[];
   /** Select field that narrows this one: only options whose `parent` matches stay. */

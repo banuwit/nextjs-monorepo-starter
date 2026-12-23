@@ -22,7 +22,8 @@ export function SheetTablePage() {
           <CardTitle>User profiles</CardTitle>
           <CardDescription id="cell-editing-help">
             Edit data langsung di sel tabel. Klik dua kali atau tekan Enter
-            untuk mengubah sel; Enter menyimpan dan Escape membatalkan.
+            untuk mengubah sel; Enter menyimpan dan Escape membatalkan. Baris
+            bertanda gembok hanya bisa dibaca.
           </CardDescription>
         </CardHeader>
         <CardContent>

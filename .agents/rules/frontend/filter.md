@@ -71,7 +71,7 @@ Ada dua tipe `FilterOption` yang berbeda; jangan tertukar.
 | `disabled`                          | ya              | ya               |
 | `color`, `emoji`, `avatar`, `badge` | tidak           | tidak            |
 
-Pakai `tone` untuk status yang artinya tetap, dan `badgeColor` (hex) untuk warna yang disimpan bersama datanya; `tone` menang bila keduanya diisi. Di `SelectFilter`, opsi dengan `description` tampil sebagai teks dua baris tanpa badge. Badge yang sama untuk sel tabel: `StatusBadge` dan `ColorBadge` di `src/components/`.
+Pakai `tone` untuk status yang artinya tetap, dan `badgeColor` (hex) untuk warna yang disimpan bersama datanya; `tone` menang bila keduanya diisi. Di `SelectFilter`, opsi dengan `description` tampil sebagai teks dua baris tanpa badge. Badge yang sama untuk sel tabel: `StatusBadge` dan `ColorBadge` di `src/components/`. `FormSelect` dan `FormCombobox` di `components/form/` menerima `tone` dan `badgeColor` yang sama; `OptionBadge` di `color-badge.tsx` memilih badge-nya.
 
 `ComboboxFilter` juga merender `avatar` (dengan `gender`), dan `chipClassName`, serta menerima `onCreate`/`createLabel` (tombol buat opsi baru), `footer`, `defaultOpen`, `autoFocus`, `defaultQuery`, dan `remote: ComboboxRemote` (pencarian ke server + muat lebih banyak saat digulir).
 

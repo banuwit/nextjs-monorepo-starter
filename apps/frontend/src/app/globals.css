@@ -606,9 +606,9 @@ html[data-scale="large"] {
 .rich-text-prose pre code { padding: 0; background: none; }
 .rich-text-prose hr { margin-block: 1.5rem; border-color: var(--border); }
 .rich-text-prose ul[data-type="taskList"] { list-style: none; padding: 0; }
-.rich-text-prose li[data-type="taskItem"] { display: flex; align-items: flex-start; gap: 0.65rem; }
-.rich-text-prose li[data-type="taskItem"] > label { display: flex; padding-top: 0.4rem; }
-.rich-text-prose li[data-type="taskItem"] > div { flex: 1; min-width: 0; }
+.rich-text-prose ul[data-type="taskList"] > li { display: flex; align-items: flex-start; gap: 0.65rem; }
+.rich-text-prose ul[data-type="taskList"] > li > label { display: flex; padding-top: 0.4rem; }
+.rich-text-prose ul[data-type="taskList"] > li > div { flex: 1; min-width: 0; }
 .rich-text-prose input[type="checkbox"] { appearance: none; display: grid; place-content: center; width: 1rem; height: 1rem; margin: 0; border: 1px solid var(--input); border-radius: 4px; background: transparent; cursor: pointer; transition: background-color 150ms, border-color 150ms; }
 .dark .rich-text-prose input[type="checkbox"] { background: color-mix(in oklab, var(--input) 30%, transparent); }
 .rich-text-prose input[type="checkbox"]::before { content: ""; width: 0.75rem; height: 0.75rem; background: var(--primary-foreground); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat; transform: scale(0); }

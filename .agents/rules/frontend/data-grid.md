@@ -182,6 +182,8 @@ Tombol Filters menampilkan input di bawah setiap header data: teks untuk User ID
 
 Menu klik kanan berisi Edit Cell, Copy, Paste, Clear, Mark Active, Open Details, Duplicate, Copy Row, dan Delete User. New User/duplicate/detail memakai form tervalidasi; delete memakai konfirmasi. Export menghasilkan TSV dari hasil filter. Sel berubah memakai kuning lembut. Editor menyatu dengan sel: sudut persegi tanpa border/ring atau gap tambahan. Dropdown enum memakai chevron dan daftar pilihan; status menampilkan badge berwarna dan penanda pilihan. Contoh memakai 36 mock user di viewport scroll dengan header sticky, tanpa persistensi server, custom field, atau virtualisasi.
 
+Sel yang tidak boleh diubah, misalnya karena baris itu di luar wewenang akun, ditandai lewat `isReadOnly={(cell) => boolean}`: editornya tidak terbuka dan status menampilkan "This cell is read-only.". Paste, fill, cut, dan clear tetap sampai ke `onApply`, jadi `onApply` wajib menolaknya. Aksi `rowMenu` dan form detail diatur fitur. Contoh mengunci user tanpa atasan: ikon gembok di samping User ID, dan `applyUserCellChanges` menolak seluruh transaksi yang menyentuh baris itu. Ini hanya tampilan; izin tetap diperiksa di server.
+
 `/task/[projectId]` memakai `DataGridSheetEditing` yang sama untuk tabel task. Prop `className` mengatur pembungkusnya, dan sel aktif membawa atribut `data-active` sehingga isi sel bisa menyesuaikan lewat `in-data-active:`.
 
 ## Expansion atasan dan bawahan

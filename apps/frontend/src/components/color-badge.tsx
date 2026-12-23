@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Badge } from "@/components/ui/badge";
-import { StatusBadge } from "@/components/status-badge";
+import { StatusBadge, type BadgeTone } from "@/components/status-badge";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,5 +34,18 @@ export function ColorBadge({
       }}
       {...props}
     />
+  );
+}
+
+/** Label of a picker option: a `StatusBadge` when it has a tone, otherwise a `ColorBadge`. */
+export function OptionBadge({
+  option,
+}: {
+  option: { label: string; tone?: BadgeTone; badgeColor?: string };
+}) {
+  return option.tone ? (
+    <StatusBadge tone={option.tone}>{option.label}</StatusBadge>
+  ) : (
+    <ColorBadge color={option.badgeColor}>{option.label}</ColorBadge>
   );
 }

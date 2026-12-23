@@ -44,12 +44,15 @@ export type SheetUserEditor = {
 };
 export function SheetUserForm({
   editor,
+  readOnly,
   rows,
   onSave,
   onClose,
   fields,
 }: {
   editor: SheetUserEditor;
+  /** Shows the values without letting them change. */
+  readOnly: boolean;
   rows: User[];
   onSave: (rows: User[]) => void;
   onClose: () => void;
@@ -73,7 +76,9 @@ export function SheetUserForm({
     ? (getUserEditErrors(candidate)[draft.id] ?? {})
     : {};
   const title = editor.mode === "details" ? "User details" : "Duplicate user";
-  const description = `${draft.id} · Changes stay in this local table and can be undone.`;
+  const description = readOnly
+    ? `${draft.id} · Read-only.`
+    : `${draft.id} · Changes stay in this local table and can be undone.`;
   const form = (
     <form
       className="flex flex-col gap-4"
@@ -88,52 +93,56 @@ export function SheetUserForm({
         }
       }}
     >
-      {fields.map(({ field, title, type, options }) => (
-        <label
-          key={field}
-          className="flex flex-col gap-1.5 text-sm font-medium"
-        >
-          {title}
-          {options ? (
-            <NativeSelect
-              className="w-full"
-              aria-label={title}
-              value={draft[field]}
-              onChange={(event) =>
-                setDraft({ ...draft, [field]: event.target.value })
-              }
-            >
-              {options.map((value) => (
-                <NativeSelectOption key={value} value={value}>
-                  {value[0]!.toUpperCase() + value.slice(1)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          ) : (
-            <Input
-              aria-label={title}
-              type={type ?? "text"}
-              value={draft[field]}
-              aria-invalid={Boolean(errors[field])}
-              onChange={(event) =>
-                setDraft({ ...draft, [field]: event.target.value })
-              }
-            />
-          )}
-          {errors[field] && (
-            <span role="alert" className="text-xs text-destructive">
-              {errors[field]}
-            </span>
-          )}
-        </label>
-      ))}
+      <fieldset disabled={readOnly} className="contents">
+        {fields.map(({ field, title, type, options }) => (
+          <label
+            key={field}
+            className="flex flex-col gap-1.5 text-sm font-medium"
+          >
+            {title}
+            {options ? (
+              <NativeSelect
+                className="w-full"
+                aria-label={title}
+                value={draft[field]}
+                onChange={(event) =>
+                  setDraft({ ...draft, [field]: event.target.value })
+                }
+              >
+                {options.map((value) => (
+                  <NativeSelectOption key={value} value={value}>
+                    {value[0]!.toUpperCase() + value.slice(1)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            ) : (
+              <Input
+                aria-label={title}
+                type={type ?? "text"}
+                value={draft[field]}
+                aria-invalid={Boolean(errors[field])}
+                onChange={(event) =>
+                  setDraft({ ...draft, [field]: event.target.value })
+                }
+              />
+            )}
+            {errors[field] && (
+              <span role="alert" className="text-xs text-destructive">
+                {errors[field]}
+              </span>
+            )}
+          </label>
+        ))}
+      </fieldset>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={requestClose}>
-          Cancel
+          {readOnly ? "Close" : "Cancel"}
         </Button>
-        <Button type="submit">
-          {editor.mode === "details" ? "Save user" : "Create user"}
-        </Button>
+        {!readOnly && (
+          <Button type="submit">
+            {editor.mode === "details" ? "Save user" : "Create user"}
+          </Button>
+        )}
       </div>
     </form>
   );

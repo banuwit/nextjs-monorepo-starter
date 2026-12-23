@@ -45,7 +45,7 @@ apps/frontend/src/
 │   ├── page-heading.tsx        # Wajib. <h1>, tombol kembali (backHref), nama halaman untuk breadcrumb
 │   ├── navigation-breadcrumb.tsx   # Wajib. Breadcrumb di header + BreadcrumbProvider
 │   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
-│   ├── color-badge.tsx         # Saat dibutuhkan. ColorBadge (badge dari satu warna hex yang tersimpan di data)
+│   ├── color-badge.tsx         # Saat dibutuhkan. ColorBadge (badge dari satu warna hex yang tersimpan di data), OptionBadge
 │   ├── person-avatar.tsx       # Saat dibutuhkan. PersonAvatar (inisial + tint gender)
 │   ├── form/                   # Saat dibutuhkan. FormSelect, FormCombobox, FormDatePicker, FormColorPicker, RequiredMark
 │   ├── document-preview/       # Saat dibutuhkan. PdfPreview (pratinjau, cetak, unduh PDF; output dari usePdfDocument)

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-import { StatusBadge, type BadgeTone } from "@/components/status-badge";
+import { OptionBadge } from "@/components/color-badge";
+import type { BadgeTone } from "@/components/status-badge";
 import {
   Select,
   SelectContent,
@@ -22,6 +23,8 @@ export interface FormSelectOption {
   description?: string;
   /** Shows the label as a `StatusBadge` of this tone, in the list and the trigger. */
   tone?: BadgeTone;
+  /** Hex color stored with the record: shows the label as a `ColorBadge`, unless `tone` is set. */
+  badgeColor?: string;
   disabled?: boolean;
 }
 
@@ -113,8 +116,8 @@ export function FormSelect({
         )}
       >
         <SelectValue placeholder={placeholder}>
-          {picked?.tone
-            ? () => <StatusBadge tone={picked.tone}>{picked.label}</StatusBadge>
+          {picked?.tone || picked?.badgeColor
+            ? () => <OptionBadge option={picked} />
             : stacked
               ? () => (
                   <span className="flex min-w-0 flex-col items-start gap-0.5 text-left">
@@ -144,8 +147,8 @@ export function FormSelect({
                   {option.description}
                 </span>
               </span>
-            ) : option.tone ? (
-              <StatusBadge tone={option.tone}>{option.label}</StatusBadge>
+            ) : option.tone || option.badgeColor ? (
+              <OptionBadge option={option} />
             ) : (
               option.label
             )}

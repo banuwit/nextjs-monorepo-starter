@@ -9,7 +9,7 @@ import {
   loadMoreOnScroll,
 } from "@/components/filter/combobox-remote";
 import type { ComboboxRemote } from "@/components/filter/types";
-import { StatusBadge } from "@/components/status-badge";
+import { OptionBadge } from "@/components/color-badge";
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
@@ -131,7 +131,11 @@ export function FormCombobox({
     options.find((option) => option.value === current) ??
     (picked?.value === current ? picked : null);
 
-  const stacked = showDescription && !!selected?.description && !selected.tone;
+  const stacked =
+    showDescription &&
+    !!selected?.description &&
+    !selected.tone &&
+    !selected.badgeColor;
 
   function pick(next: string) {
     setInner(next);
@@ -191,8 +195,8 @@ export function FormCombobox({
         >
           {selected && triggerContent ? (
             triggerContent
-          ) : selected?.tone ? (
-            <StatusBadge tone={selected.tone}>{selected.label}</StatusBadge>
+          ) : selected?.tone || selected?.badgeColor ? (
+            <OptionBadge option={selected} />
           ) : stacked ? (
             <span className="flex min-w-0 flex-col items-start gap-0.5 text-left">
               <span className="max-w-full truncate">{selected?.label}</span>
@@ -241,8 +245,8 @@ export function FormCombobox({
                 value={option}
                 disabled={option.disabled}
               >
-                {option.tone ? (
-                  <StatusBadge tone={option.tone}>{option.label}</StatusBadge>
+                {option.tone || option.badgeColor ? (
+                  <OptionBadge option={option} />
                 ) : (
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate">{option.label}</span>

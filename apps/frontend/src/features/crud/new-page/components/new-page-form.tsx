@@ -12,6 +12,7 @@ import {
   type ParameterOverride,
 } from "@/mocks/crud-model";
 import type { NewPageExample } from "../types/new-page-example";
+import { environmentOptions } from "../utils/environments";
 import { newPageOverrideColumns } from "./new-page-columns";
 
 const overrideFields: CrudField<ParameterOverride>[] = [
@@ -20,11 +21,7 @@ const overrideFields: CrudField<ParameterOverride>[] = [
     label: "Lingkungan",
     type: "select",
     required: true,
-    options: [
-      { value: "development", label: "Development" },
-      { value: "staging", label: "Staging" },
-      { value: "production", label: "Production" },
-    ],
+    options: environmentOptions,
   },
   { name: "value", label: "Nilai", type: "textarea" },
   { name: "note", label: "Catatan" },

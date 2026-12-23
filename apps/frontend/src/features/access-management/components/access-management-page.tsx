@@ -28,9 +28,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/components/ui/toast";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   initialAccessMatrix,
   permissionPages,
+  workspaceMembers,
 } from "@/mocks/access-management.mock";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { parentIds } from "@/utils/tree";
@@ -45,17 +47,23 @@ import {
   toggleGrant,
 } from "../utils/access-matrix";
 import { NewRoleDialog } from "./new-role-dialog";
+import { RoleMemberList } from "./role-member-list";
 import { RolePermissionList } from "./role-permission-list";
 
 const permissionIds = listPermissionIds(permissionPages);
 const totalPermissions = permissionIds.length;
 const parentMenus = parentIds(permissionPages);
 
+const membersOf = (roleId: string) =>
+  workspaceMembers.filter((member) => member.roleId === roleId);
+
 export function AccessManagementPage() {
   const [saved, setSaved] = useState<AccessMatrix>(initialAccessMatrix);
   const [draft, setDraft] = useState<AccessMatrix>(initialAccessMatrix);
   const [readOnly, setReadOnly] = useState(false);
   const [activeRoleId, setActiveRoleId] = useState("admin");
+  // Shared by the roles, like the collapsed menus.
+  const [view, setView] = useState("permissions");
   // Collapsed menus, shared by the roles so switching roles keeps the view.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [newRoleOpen, setNewRoleOpen] = useState(false);
@@ -224,38 +232,69 @@ export function AccessManagementPage() {
                       {countGrants(draft, role, permissionPages)} of{" "}
                       {totalPermissions} permissions granted
                     </p>
-                    {!role.locked && (
+                    {!role.locked && view === "permissions" && (
                       <p className="text-xs text-muted-foreground">
                         Granting an action also grants View on the menus above
                         it; revoking View also revokes everything below it.
                       </p>
                     )}
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() =>
-                      setCollapsed(collapsed.size ? new Set() : parentMenus)
-                    }
-                  >
-                    {collapsed.size ? (
-                      <ChevronsUpDownIcon data-icon="inline-start" />
-                    ) : (
-                      <ChevronsDownUpIcon data-icon="inline-start" />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {view === "permissions" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setCollapsed(collapsed.size ? new Set() : parentMenus)
+                        }
+                      >
+                        {collapsed.size ? (
+                          <ChevronsUpDownIcon data-icon="inline-start" />
+                        ) : (
+                          <ChevronsDownUpIcon data-icon="inline-start" />
+                        )}
+                        {collapsed.size ? "Expand all" : "Collapse all"}
+                      </Button>
                     )}
-                    {collapsed.size ? "Expand all" : "Collapse all"}
-                  </Button>
+                    <ToggleGroup
+                      aria-label={`Show for ${role.name}`}
+                      variant="outline"
+                      size="sm"
+                      spacing={0}
+                      value={[view]}
+                      onValueChange={(values) => {
+                        if (values[0]) setView(values[0]);
+                      }}
+                    >
+                      <ToggleGroupItem value="permissions">
+                        Permissions
+                      </ToggleGroupItem>
+                      <ToggleGroupItem value="members">
+                        Members
+                        <span className="tabular-nums text-muted-foreground">
+                          {membersOf(role.id).length}
+                        </span>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  </div>
                 </div>
-                <RolePermissionList
-                  role={role}
-                  pages={permissionPages}
-                  saved={saved}
-                  matrix={draft}
-                  readOnly={readOnly}
-                  collapsed={collapsed}
-                  onCollapse={handleCollapse}
-                  onToggle={handleToggle}
-                />
+                {view === "members" ? (
+                  <RoleMemberList
+                    roleName={role.name}
+                    members={membersOf(role.id)}
+                  />
+                ) : (
+                  <RolePermissionList
+                    role={role}
+                    pages={permissionPages}
+                    saved={saved}
+                    matrix={draft}
+                    readOnly={readOnly}
+                    collapsed={collapsed}
+                    onCollapse={handleCollapse}
+                    onToggle={handleToggle}
+                  />
+                )}
               </TabsContent>
             ))}
           </Tabs>

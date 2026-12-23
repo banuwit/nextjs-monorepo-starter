@@ -6,6 +6,14 @@ export type WorkspaceRole = {
   locked?: boolean;
 };
 
+/** A person in the workspace; everyone holds one role. */
+export type WorkspaceMember = {
+  id: string;
+  name: string;
+  email: string;
+  roleId: string;
+};
+
 /** One switch on a page. */
 export type PermissionAction = {
   /** Unique within its page; the permission id is `<page id>.<action id>`. */

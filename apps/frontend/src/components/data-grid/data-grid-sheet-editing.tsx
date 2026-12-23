@@ -119,6 +119,7 @@ export function DataGridSheetEditing({
   contextMenu = true,
   footer,
   viewKey,
+  isReadOnly,
   className,
 }: {
   rowCount: number;
@@ -137,6 +138,11 @@ export function DataGridSheetEditing({
   /** Controls at the right of the status line under the table, e.g. undo and redo. Rendered inside the editing context. */
   footer?: ReactNode;
   viewKey?: string;
+  /**
+   * Cells that cannot be edited, e.g. rows the account may not change. Their editor does not open;
+   * paste, fill, cut, and clear still reach `onApply`, which must reject them.
+   */
+  isReadOnly?: (cell: CellPosition) => boolean;
   className?: string;
 }) {
   const first = { row: 0, column: 0 };
@@ -216,6 +222,10 @@ export function DataGridSheetEditing({
   function begin(cell: CellPosition, value = getValue(cell)) {
     if (!finish()) return;
     select({ anchor: cell, focus: cell });
+    if (isReadOnly?.(cell)) {
+      setMessage("This cell is read-only.");
+      return;
+    }
     edit({ ...cell, value });
     setMessage("");
   }
@@ -327,6 +337,7 @@ export function DataGridSheetEditing({
   ): ComponentProps<"td"> {
     const selected = isCellInRange(cell, selection);
     const bounds = selection ? getCellRange(selection) : null;
+    const readOnly = isReadOnly?.(cell) ?? false;
     const active =
       selection !== null &&
       cell.row === selection.focus.row &&
@@ -335,6 +346,7 @@ export function DataGridSheetEditing({
       role: "gridcell",
       "aria-label": label,
       "aria-selected": selected,
+      "aria-readonly": readOnly || undefined,
       tabIndex:
         active || (!selection && cell.row === 0 && cell.column === 0) ? 0 : -1,
       ...{ "data-edit-cell": `${cell.row}:${cell.column}` },
@@ -343,7 +355,11 @@ export function DataGridSheetEditing({
       className: cn(
         // A hand over cells that open a picker on click, a text cursor over cells that are typed into.
         "relative select-none p-0 outline-none",
-        options.openOnClick ? "cursor-pointer" : "cursor-text",
+        readOnly
+          ? "cursor-default"
+          : options.openOnClick
+            ? "cursor-pointer"
+            : "cursor-text",
         selected &&
           "bg-primary/10 after:pointer-events-none after:absolute after:inset-0 after:border-primary",
         selected && cell.row === bounds?.top && "after:border-t-2",
@@ -549,7 +565,10 @@ export function DataGridSheetEditing({
             <ContextMenuContent finalFocus={menuFinalFocus}>
               <ContextMenuGroup>
                 <ContextMenuLabel>Cell</ContextMenuLabel>
-                <ContextMenuItem onClick={() => begin(menuCell)}>
+                <ContextMenuItem
+                  disabled={isReadOnly?.(menuCell)}
+                  onClick={() => begin(menuCell)}
+                >
                   Edit Cell
                 </ContextMenuItem>
                 <ContextMenuItem onClick={() => void copy()}>

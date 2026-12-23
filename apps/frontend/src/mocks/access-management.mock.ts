@@ -1,7 +1,10 @@
 import type {
   AccessMatrix,
   PermissionPage,
+  WorkspaceMember,
 } from "@/features/access-management/types/access-management";
+
+import { users } from "./user.mock";
 
 /**
  * Menus of the app as a tree (`parentId`). Every page has view, create, edit, and delete;
@@ -171,3 +174,27 @@ export const initialAccessMatrix = {
     ],
   },
 } satisfies AccessMatrix;
+
+/** One owner, a few people in the special roles, and everyone else a member. */
+const specialRoles = [
+  "owner",
+  "admin",
+  "admin",
+  "admin",
+  "billing",
+  "billing",
+  "support",
+  "support",
+  "support",
+  "guest",
+  "guest",
+];
+
+export const workspaceMembers: WorkspaceMember[] = users.map(
+  ({ id, name, email }, index) => ({
+    id,
+    name,
+    email,
+    roleId: specialRoles[index] ?? "member",
+  }),
+);

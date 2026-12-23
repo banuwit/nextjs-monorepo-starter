@@ -1,10 +1,11 @@
 import type { CrudColumn } from "@/components/crud/crud-list";
-import { ColorBadge } from "@/components/color-badge";
+import { ColorBadge, OptionBadge } from "@/components/color-badge";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import type { CrudChildColumn } from "@/components/crud/crud-child-table";
 import type { ParameterOverride } from "@/mocks/crud-model";
 import type { NewPageExample } from "../types/new-page-example";
+import { environmentOptions } from "../utils/environments";
 
 export const newPageColumns: CrudColumn<NewPageExample>[] = [
   {
@@ -53,7 +54,15 @@ export const newPageOverrideColumns: CrudChildColumn<ParameterOverride>[] = [
   {
     key: "environment",
     label: "Lingkungan",
-    render: (row) => <Badge variant="outline">{row.environment}</Badge>,
+    render: (row) => (
+      <OptionBadge
+        option={
+          environmentOptions.find(({ value }) => value === row.environment) ?? {
+            label: row.environment,
+          }
+        }
+      />
+    ),
   },
   {
     key: "value",
