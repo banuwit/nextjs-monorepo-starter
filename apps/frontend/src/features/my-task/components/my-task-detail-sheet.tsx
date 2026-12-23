@@ -1,11 +1,12 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Sheet,
@@ -23,6 +24,7 @@ import {
   isOverdue,
   taskScopes,
 } from "../utils/my-task";
+import { DeleteTaskDialog } from "./delete-task-dialog";
 import { MyTaskStatusSelect, type StatusChange } from "./my-task-status-select";
 
 function Detail({
@@ -42,7 +44,7 @@ function Detail({
   );
 }
 
-/** One task: read-only, except its status and its to-do items. */
+/** One task: its status and to-do items can change, and it can be deleted. */
 export function MyTaskDetailSheet({
   task,
   open,
@@ -50,6 +52,7 @@ export function MyTaskDetailSheet({
   onOpenChange,
   onStatusChange,
   onToggleItem,
+  onDelete,
 }: {
   /** Stays set while the sheet closes, so its content does not vanish mid-animation. */
   task: MyTask | undefined;
@@ -58,7 +61,9 @@ export function MyTaskDetailSheet({
   onOpenChange: (open: boolean) => void;
   onStatusChange: StatusChange;
   onToggleItem: (task: MyTask, itemId: string) => void;
+  onDelete: (task: MyTask) => void;
 }) {
+  const [confirming, setConfirming] = useState(false);
   if (!task) return null;
   const overdue = isOverdue(task, today);
   const { done, total } = checklistProgress(task);
@@ -154,7 +159,11 @@ export function MyTaskDetailSheet({
             ))}
           </section>
         </div>
-        <div className="border-t p-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4 sm:px-6">
+          <Button variant="destructive" onClick={() => setConfirming(true)}>
+            <Trash2Icon data-icon="inline-start" />
+            Delete task
+          </Button>
           <Link
             href={`/task/${task.projectId}`}
             className={buttonVariants({ variant: "outline" })}
@@ -162,6 +171,12 @@ export function MyTaskDetailSheet({
             Open project board
           </Link>
         </div>
+        <DeleteTaskDialog
+          task={task}
+          open={confirming}
+          onOpenChange={setConfirming}
+          onDelete={onDelete}
+        />
       </SheetContent>
     </Sheet>
   );

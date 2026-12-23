@@ -17,6 +17,7 @@ import {
   projectPriorities,
 } from "../utils/project";
 import type { Project } from "../types/project";
+import { ProjectMemberAvatars } from "./project-members";
 import { ProjectProgress, ProjectStatus } from "./project-meta";
 
 export function ProjectCards({
@@ -80,7 +81,10 @@ export function ProjectCards({
                       .join("")}
                   </AvatarFallback>
                 </Avatar>
-                <span className="truncate text-sm">{project.owner}</span>
+                <span className="min-w-0 flex-1 truncate text-sm">
+                  {project.owner}
+                </span>
+                <ProjectMemberAvatars projectId={project.id} />
               </div>
             </CardContent>
             <CardFooter className="flex-wrap justify-between gap-2">

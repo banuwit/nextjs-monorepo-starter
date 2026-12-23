@@ -13,9 +13,10 @@ import { PageHeading } from "@/components/page-heading";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "@/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useUrlState } from "@/hooks/use-url-state";
+import { oneOf } from "@/utils/url-params";
 
-import { useTaskParam } from "../hooks/use-task-param";
-import type { MyTask, MyTaskGroup } from "../types/my-task";
+import type { MyTask } from "../types/my-task";
 import {
   filterMyTasks,
   noFilters,
@@ -23,6 +24,11 @@ import {
   taskStatuses,
   toggleChecklistItem,
 } from "../utils/my-task";
+import {
+  myTaskListParams,
+  myTaskViews,
+  readMyTaskList,
+} from "../utils/my-task-url";
 import { MyTaskDetailSheet } from "./my-task-detail-sheet";
 import type { StatusChange } from "./my-task-status-select";
 import { MyTaskTable } from "./my-task-table";
@@ -54,20 +60,30 @@ export function MyTaskPage({
   initialTasks: MyTask[];
 }) {
   const [tasks, setTasks] = useState(initialTasks);
-  const [filters, setFilters] = useState(noFilters);
-  const [resets, setResets] = useState(0);
-  const [view, setView] = useState("table");
-  const [groupBy, setGroupBy] = useState<MyTaskGroup>("status");
-  const [detail, setDetail] = useState({ id: "", open: false });
-  const openDetail = (id: string) => setDetail({ id, open: true });
-  useTaskParam(openDetail);
+  const projectOptions = [
+    ...new Map(initialTasks.map((task) => [task.projectId, task.projectName])),
+  ].map(([value, label]) => ({ value, label }));
+  const [list, setList] = useUrlState({
+    parse: (params) =>
+      readMyTaskList(
+        params,
+        projectOptions.map(({ value }) => value),
+      ),
+    format: myTaskListParams,
+  });
+  const { view, groupBy, ...filters } = list;
+  // `?task=<id>` holds the open task, so it can be linked to.
+  const [openId, setOpenId] = useUrlState({
+    parse: (params) => params.get("task"),
+    format: (task: string | null) => ({ task }),
+  });
+  // Kept while the sheet closes, so its content does not vanish mid-animation.
+  const [shownId, setShownId] = useState(openId);
+  if (openId && openId !== shownId) setShownId(openId);
 
   const visible = filterMyTasks(tasks, filters);
   const filtered =
     !!filters.query.trim() || !!filters.projectId || !!filters.statuses.length;
-  const projectOptions = [
-    ...new Map(tasks.map((task) => [task.projectId, task.projectName])),
-  ].map(([value, label]) => ({ value, label }));
 
   const update = (next: MyTask) =>
     setTasks((current) =>
@@ -83,6 +99,12 @@ export function MyTaskPage({
     });
   };
 
+  function deleteTask({ id, title }: MyTask) {
+    setTasks((current) => current.filter((task) => task.id !== id));
+    if (openId === id) setOpenId(null);
+    toast.add({ type: "success", title: "Task deleted", description: title });
+  }
+
   return (
     <AppBody>
       <PageHeading title="My Task" currentPage="My Task" />
@@ -90,19 +112,15 @@ export function MyTaskPage({
         <CardContent className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <SearchFilter
-              key={resets}
               placeholder="Search tasks..."
-              onValueChange={(query) =>
-                setFilters((current) => ({ ...current, query }))
-              }
+              defaultValue={filters.query}
+              onValueChange={(query) => setList({ ...list, query })}
             />
             <SelectFilter
               placeholder="Project"
               options={projectOptions}
               value={filters.projectId}
-              onValueChange={(projectId) =>
-                setFilters((current) => ({ ...current, projectId }))
-              }
+              onValueChange={(projectId) => setList({ ...list, projectId })}
             />
             <ComboboxFilter
               multiple
@@ -111,16 +129,11 @@ export function MyTaskPage({
               searchPlaceholder="Search status..."
               options={statusOptions}
               value={filters.statuses}
-              onValueChange={(statuses) =>
-                setFilters((current) => ({ ...current, statuses }))
-              }
+              onValueChange={(statuses) => setList({ ...list, statuses })}
             />
             {filtered && (
               <ResetFiltersButton
-                onClick={() => {
-                  setFilters(noFilters);
-                  setResets((count) => count + 1);
-                }}
+                onClick={() => setList({ ...list, ...noFilters })}
               />
             )}
             <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -131,7 +144,10 @@ export function MyTaskPage({
                   options={groupOptions}
                   value={groupBy}
                   onValueChange={(value) =>
-                    setGroupBy(value === "project" ? "project" : "status")
+                    setList({
+                      ...list,
+                      groupBy: value === "project" ? "project" : "status",
+                    })
                   }
                 />
               )}
@@ -140,9 +156,12 @@ export function MyTaskPage({
                 variant="outline"
                 spacing={0}
                 value={[view]}
-                onValueChange={(values) => {
-                  if (values[0]) setView(values[0]);
-                }}
+                onValueChange={(values) =>
+                  setList({
+                    ...list,
+                    view: oneOf(values[0] ?? null, myTaskViews) ?? view,
+                  })
+                }
               >
                 <ToggleGroupItem value="table">
                   <Table2Icon data-icon="inline-start" />
@@ -161,24 +180,28 @@ export function MyTaskPage({
               groupBy={groupBy}
               filtered={filtered}
               today={today}
-              onOpen={openDetail}
+              onOpen={setOpenId}
               onStatusChange={changeStatus}
+              onDelete={deleteTask}
             />
           ) : (
             <MyTaskCalendar
               tasks={visible}
-              onOpen={openDetail}
+              onOpen={setOpenId}
               onStatusChange={changeStatus}
             />
           )}
         </CardContent>
       </Card>
       <MyTaskDetailSheet
-        task={tasks.find((task) => task.id === detail.id)}
-        open={detail.open}
+        task={tasks.find((task) => task.id === shownId)}
+        open={openId !== null}
         today={today}
-        onOpenChange={(open) => setDetail((current) => ({ ...current, open }))}
+        onOpenChange={(open) => {
+          if (!open) setOpenId(null);
+        }}
         onStatusChange={changeStatus}
+        onDelete={deleteTask}
         onToggleItem={(task, itemId) =>
           update(toggleChecklistItem(task, itemId))
         }

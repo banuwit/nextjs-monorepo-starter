@@ -1,8 +1,14 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
-import { ChevronRightIcon, ListChecksIcon } from "lucide-react";
-import { createContext, use, useState } from "react";
+import { ChevronRightIcon, ListChecksIcon, Trash2Icon } from "lucide-react";
+import {
+  createContext,
+  use,
+  useState,
+  type ComponentProps,
+  type SyntheticEvent,
+} from "react";
 
 import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
@@ -10,6 +16,12 @@ import { DataGridHeader } from "@/components/data-grid/data-grid-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 
 import type { MyTask, MyTaskGroup, MyTaskStatus } from "../types/my-task";
@@ -22,6 +34,7 @@ import {
   taskScopes,
   taskStatuses,
 } from "../utils/my-task";
+import { DeleteTaskDialog } from "./delete-task-dialog";
 import { MyTaskStatusSelect, type StatusChange } from "./my-task-status-select";
 
 type Actions = {
@@ -125,12 +138,32 @@ export function MyTaskTable({
   tasks,
   groupBy,
   filtered,
+  onDelete,
   ...actions
-}: Actions & { tasks: MyTask[]; groupBy: MyTaskGroup; filtered: boolean }) {
+}: Actions & {
+  tasks: MyTask[];
+  groupBy: MyTaskGroup;
+  filtered: boolean;
+  onDelete: (task: MyTask) => void;
+}) {
   // Finished work starts folded away. Status ids and project ids never clash.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
     new Set(["done", "cancel"]),
   );
+
+  // The task whose row was right-clicked or long-pressed.
+  const [menuTask, setMenuTask] = useState<MyTask>();
+  const [confirming, setConfirming] = useState(false);
+
+  function pickRow(event: SyntheticEvent) {
+    const row = (event.target as Element).closest("[data-task-id]");
+    const task = tasks.find(
+      ({ id }) => id === row?.getAttribute("data-task-id"),
+    );
+    if (task) setMenuTask(task);
+    // Headers and empty space keep the menu of the browser.
+    else event.stopPropagation();
+  }
 
   function toggle(key: string) {
     setCollapsed((current) => {
@@ -142,55 +175,83 @@ export function MyTaskTable({
 
   return (
     <TaskActionsContext value={actions}>
-      <DataGridClient
-        columns={columns}
-        data={sortMyTasks(tasks, groupBy)}
-        getRowId={(task) => task.id}
-        pagination="none"
-        showVisibilityToggle={false}
-        showHeaderVisibilityToggle={false}
-        tableProps={{ "aria-label": "My tasks" }}
-        emptyTitle={filtered ? "No matching tasks" : "No tasks yet"}
-        emptyDescription={
-          filtered
-            ? "Change the search or reset the filters."
-            : "Tasks assigned to you show up here."
-        }
-        rowGrouping={{
-          getKey: (task) => groupKey(task, groupBy),
-          isCollapsed: (key) => collapsed.has(key),
-          renderHeader: ({ key, rows }) => {
-            const open = !collapsed.has(key);
-            const status =
-              groupBy === "status" ? taskStatuses[key as MyTaskStatus] : null;
-            const name = status?.label ?? rows[0]?.projectName ?? key;
-            return (
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-expanded={open}
-                aria-label={`${open ? "Collapse" : "Expand"} ${name}, ${rows.length} ${rows.length === 1 ? "task" : "tasks"}`}
-                onClick={() => toggle(key)}
-              >
-                <ChevronRightIcon
-                  data-icon="inline-start"
-                  className={cn(
-                    "transition-transform motion-reduce:transition-none",
-                    open && "rotate-90",
-                  )}
-                />
-                {status ? (
-                  <StatusBadge tone={status.tone}>{name}</StatusBadge>
-                ) : (
-                  name
-                )}
-                <Badge variant="outline" className="tabular-nums">
-                  {rows.length}
-                </Badge>
-              </Button>
-            );
-          },
-        }}
+      <ContextMenu>
+        <ContextMenuTrigger
+          className="min-w-0 select-auto"
+          onContextMenuCapture={pickRow}
+          onTouchStartCapture={pickRow}
+        >
+          <DataGridClient
+            columns={columns}
+            data={sortMyTasks(tasks, groupBy)}
+            getRowId={(task) => task.id}
+            getRowProps={(task) =>
+              ({ "data-task-id": task.id }) as ComponentProps<"tr">
+            }
+            pagination="none"
+            showVisibilityToggle={false}
+            showHeaderVisibilityToggle={false}
+            tableProps={{ "aria-label": "My tasks" }}
+            emptyTitle={filtered ? "No matching tasks" : "No tasks yet"}
+            emptyDescription={
+              filtered
+                ? "Change the search or reset the filters."
+                : "Tasks assigned to you show up here."
+            }
+            rowGrouping={{
+              getKey: (task) => groupKey(task, groupBy),
+              isCollapsed: (key) => collapsed.has(key),
+              renderHeader: ({ key, rows }) => {
+                const open = !collapsed.has(key);
+                const status =
+                  groupBy === "status"
+                    ? taskStatuses[key as MyTaskStatus]
+                    : null;
+                const name = status?.label ?? rows[0]?.projectName ?? key;
+                return (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-expanded={open}
+                    aria-label={`${open ? "Collapse" : "Expand"} ${name}, ${rows.length} ${rows.length === 1 ? "task" : "tasks"}`}
+                    onClick={() => toggle(key)}
+                  >
+                    <ChevronRightIcon
+                      data-icon="inline-start"
+                      className={cn(
+                        "transition-transform motion-reduce:transition-none",
+                        open && "rotate-90",
+                      )}
+                    />
+                    {status ? (
+                      <StatusBadge tone={status.tone}>{name}</StatusBadge>
+                    ) : (
+                      name
+                    )}
+                    <Badge variant="outline" className="tabular-nums">
+                      {rows.length}
+                    </Badge>
+                  </Button>
+                );
+              },
+            }}
+          />
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ContextMenuItem
+            variant="destructive"
+            onClick={() => setConfirming(true)}
+          >
+            <Trash2Icon />
+            Delete
+          </ContextMenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+      <DeleteTaskDialog
+        task={menuTask}
+        open={confirming}
+        onOpenChange={setConfirming}
+        onDelete={onDelete}
       />
     </TaskActionsContext>
   );

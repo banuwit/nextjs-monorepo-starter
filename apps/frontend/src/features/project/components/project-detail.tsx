@@ -8,6 +8,7 @@ import {
   projectPriorities,
 } from "../utils/project";
 import type { Project } from "../types/project";
+import { ProjectMemberList } from "./project-members";
 import { ProjectProgress, ProjectStatus } from "./project-meta";
 
 export function ProjectDetail({
@@ -56,6 +57,8 @@ export function ProjectDetail({
             Project sudah melewati tenggat.
           </p>
         )}
+        <Separator />
+        <ProjectMemberList projectId={project.id} />
         <Separator />
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-medium">Progres keseluruhan</h3>

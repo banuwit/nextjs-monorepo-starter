@@ -348,7 +348,7 @@ Yang perlu diperhatikan saat membaca atau mengirim JSON ini:
 
 ## Menyimpan filter di alamat
 
-Daftar mode client yang mengurus filternya sendiri memakai `useUrlState({ parse, format })` dari `src/hooks/use-url-state.ts`, agar reload, Back, dan link yang dibagikan mengembalikan filternya. `format` mengembalikan semua parameter miliknya (`null` bila bawaan); `parse` memvalidasi dengan `oneOf`/`readPage` dari `src/utils/url-params.ts`. Nilai berupa array ditulis sebagai parameter berulang. Contoh: `/project`, `/task`, `/task/[projectId]`, dan `/crud/new-page`. Satu nama parameter hanya boleh dimiliki satu pemakai di halaman yang sama.
+Daftar mode client yang mengurus filternya sendiri memakai `useUrlState({ parse, format })` dari `src/hooks/use-url-state.ts`, agar reload, Back, dan link yang dibagikan mengembalikan filternya. `format` mengembalikan semua parameter miliknya (`null` bila bawaan); `parse` memvalidasi dengan `oneOf`/`readPage` dari `src/utils/url-params.ts`. Nilai berupa array ditulis sebagai parameter berulang. Contoh: `/project`, `/task`, `/task/[projectId]`, `/my-task`, dan `/crud/new-page`. Satu nama parameter hanya boleh dimiliki satu pemakai di halaman yang sama.
 
 ## Yang tidak boleh dilakukan
 
