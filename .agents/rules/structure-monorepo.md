@@ -100,5 +100,5 @@ Dokumen ini adalah standar struktur folder monorepo yang dipakai bersama antar-t
 
 Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 
-- Sudah ada: `apps/frontend`, `apps/mobile/prd.md`, `apps/backend/prd.md`, `packages/eslint-config`, `packages/typescript-config`, dan `.agents/`.
-- Belum ada: `packages/{contracts,core,db,auth}`, `tooling/scripts`, `apps/frontend/tests`, `.env.example`, `compose.yaml`, dan `.github/workflows`. Semuanya dibuat sesuai milestone PRD.
+- Sudah ada: `apps/frontend` (dengan `tests/unit/`), `.github/workflows/ci.yml`, `apps/mobile/prd.md`, `apps/backend/prd.md`, `packages/eslint-config`, `packages/typescript-config`, dan `.agents/`.
+- Belum ada: `packages/{contracts,core,db,auth}`, `tooling/scripts`, `.env.example`, dan `compose.yaml`. Semuanya dibuat sesuai milestone PRD.

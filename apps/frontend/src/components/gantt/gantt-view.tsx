@@ -2142,31 +2142,35 @@ function GanttView({
   // ----- tree pane content -----
   const reorderOffsets = useMemo(() => {
     const offsets = new Map<string, number>();
-    const proposal = reorder?.proposal;
-    if (!reorder?.valid || !proposal) return offsets;
+    if (!reorder?.valid || !reorder.proposal) return offsets;
 
-    const activeRow = rows.find(
+    const activeIndex = rows.findIndex(
       (row) => row.resource.id === reorder.resourceId,
     );
-    if (!activeRow || activeRow.parentId !== proposal.parentId) return offsets;
-
-    const siblings = rows.filter((row) => row.parentId === activeRow.parentId);
-    const activeIndex = siblings.findIndex(
-      (row) => row.resource.id === activeRow.resource.id,
-    );
     if (activeIndex === -1) return offsets;
+    const heightOf = (row: TimelineRow) =>
+      rowBars.get(row.resource.id)?.heightRem ?? minRowRem;
+    const activeHeight = heightOf(rows[activeIndex]!);
+    const boundary = reorder.boundary;
 
-    const nextIndex = Math.min(proposal.index, siblings.length - 1);
-    const offset = rowBars.get(activeRow.resource.id)?.heightRem ?? minRowRem;
-
-    if (nextIndex > activeIndex) {
-      for (let index = activeIndex + 1; index <= nextIndex; index += 1) {
-        offsets.set(siblings[index]!.resource.id, -offset);
+    // The slot is the gap before rows[boundary]. Rows between the old and the new
+    // slot step aside by one row height (section headers too, so the list reads as
+    // one sliding strip), and the dragged row itself, a faint shadow while the
+    // carried clone follows the pointer, travels the summed height of those rows
+    // to the open slot - also into another section.
+    let travel = 0;
+    if (boundary > activeIndex + 1) {
+      for (let index = activeIndex + 1; index < boundary; index += 1) {
+        offsets.set(rows[index]!.resource.id, -activeHeight);
+        travel += heightOf(rows[index]!);
       }
-    } else if (nextIndex < activeIndex) {
-      for (let index = nextIndex; index < activeIndex; index += 1) {
-        offsets.set(siblings[index]!.resource.id, offset);
+      offsets.set(rows[activeIndex]!.resource.id, travel);
+    } else if (boundary < activeIndex) {
+      for (let index = boundary; index < activeIndex; index += 1) {
+        offsets.set(rows[index]!.resource.id, activeHeight);
+        travel += heightOf(rows[index]!);
       }
+      offsets.set(rows[activeIndex]!.resource.id, -travel);
     }
 
     return offsets;
@@ -3071,7 +3075,8 @@ const GanttTreeRow = memo(function GanttTreeRow({
       data-selected={selected || undefined}
       className={cn(
         "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 flex border-b transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
-        dimmed && "opacity-0",
+        row.resource.rowClassName,
+        dimmed && "opacity-30",
       )}
       style={{
         height: `${heightRem}rem`,
@@ -3535,7 +3540,8 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
         rowBorder === "dashed" && "border-dashed",
         dragTarget === "valid" && "bg-muted/40",
         dragTarget === "invalid" && "bg-destructive/10",
-        dimmed && "opacity-0",
+        row.resource.rowClassName,
+        dimmed && "opacity-30",
       )}
       style={{
         height: `${heightRem}rem`,

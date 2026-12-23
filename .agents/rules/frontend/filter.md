@@ -22,6 +22,7 @@ src/components/filter/
 ├── types.ts                 # FilterOption, SelectOption, FilterSelectionVariant
 ├── search-filter.tsx        # SearchFilter
 ├── select-filter.tsx        # SelectFilter
+├── reset-filters-button.tsx # ResetFiltersButton untuk toolbar di luar Data Grid; tampilkan hanya saat ada filter aktif
 ├── filter-clear-button.tsx  # FilterClearable (tombol × pada trigger)
 ├── combobox-filter.tsx      # ComboboxFilter (input/popup × single/multiple)
 ├── faceted-filter.tsx       # FacetedFilter
@@ -149,6 +150,7 @@ Satu pilihan tanpa pencarian, di atas shadcn `Select`. Daftar hanya berisi opsi 
 | `value`                 | `string \| null`                  | —             | Controlled                                                      |
 | `onValueChange`         | `(value: string \| null) => void` | —             | `null` saat diklik ×                                       |
 | `placeholder`           | `string`                          | `"Select..."` | Nama filter; setelah dipilih trigger berbunyi `Status: Active`  |
+| `clearable`             | `boolean`                         | `true`        | `false` menghilangkan × untuk pilihan yang wajib terisi         |
 | `contentClassName`      | `string`                          | —             | Popup di-scroll setelah melewati `18rem` atau sisa tinggi layar |
 | `className`, `disabled` |                                   |               |                                                                 |
 

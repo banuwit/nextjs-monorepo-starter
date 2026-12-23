@@ -1,4 +1,4 @@
-// Adapted from WIT. Studio by Mohammed Arham Khan; see ../LICENSE.
+// Adapted from WIT. Studio by Mohammed Arham Khan; see src/features/calendar/LICENSE.
 import FullCalendar, {
   type CalendarOptions,
   type DayCellInfo,

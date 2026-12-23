@@ -1,103 +1,74 @@
 "use client";
 
-import { Progress } from "@/components/ui/progress";
-import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
-import { taskOpenId } from "./task-detail-sheet";
 import {
-  TaskDueDate,
-  TaskInsights,
-  TaskOwner,
-  TaskPriorityBadge,
-  TaskTeamBadge,
+  TaskChecklistProgress,
+  TaskDateRange,
+  TaskPerson,
+  TaskStatusBadge,
 } from "./task-meta";
 import type { ColumnId, Task } from "../types/task";
+import { TaskTags } from "./task-tags";
+import { getChecklistProgress } from "../utils/task-options";
 
 export function TaskCard({
   task,
   columnId,
   isOverlay = false,
-  onOpen,
+  overdue = false,
 }: {
   task: Task;
-  columnId?: ColumnId;
+  /** Status of the task, shown as a badge. */
+  columnId: ColumnId;
   isOverlay?: boolean;
-  /** Without it (the copy under the pointer while dragging) the title is plain text. */
-  onOpen?: (taskId: string) => void;
+  /** Due date has passed while the task is still open. */
+  overdue?: boolean;
 }) {
-  const isDone = columnId === "shipped";
-  const showBuildingDetails =
-    columnId === "building" && typeof task.progress === "number";
-  const owner = task.owner;
-
   return (
     <article
       className={cn(
-        "flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-xs",
+        "flex flex-col gap-2 rounded-lg border bg-card p-3 text-card-foreground shadow-xs",
         isOverlay && "w-68 rotate-1 shadow-lg",
       )}
     >
-      <div className="min-w-0">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 font-medium text-sm">
-            {onOpen ? (
-              <button
-                type="button"
-                id={taskOpenId(task.id)}
-                className="block w-full cursor-pointer truncate rounded-sm text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
-                onClick={() => onOpen(task.id)}
-              >
-                {task.title}
-              </button>
-            ) : (
-              <span className="block truncate">{task.title}</span>
-            )}
-          </h3>
-          <TaskPriorityBadge priority={task.priority} />
-        </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <TaskStatusBadge columnId={columnId} />
+        <Badge variant="outline" className="max-w-full truncate">
+          {task.milestone || "No milestone"}
+        </Badge>
       </div>
 
-      {!showBuildingDetails ? (
-        <div className="flex items-center justify-between">
-          <TaskOwner owner={owner} />
-          <TaskDueDate dueDate={task.dueDate} />
-        </div>
-      ) : null}
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <p className="truncate text-muted-foreground text-xs">
+          {task.feature || "No feature"}
+        </p>
+        <h3 className="font-medium text-sm leading-snug [overflow-wrap:anywhere]">
+          {task.title}
+        </h3>
+        <TaskTags
+          projectId={task.projectId}
+          tags={task.tags}
+          max={3}
+          className="mt-1"
+        />
+        {getChecklistProgress(task.checklists).total > 0 ? (
+          <TaskChecklistProgress
+            checklists={task.checklists}
+            className="mt-1 text-xs"
+          />
+        ) : null}
+      </div>
 
-      {showBuildingDetails ? (
-        <div className="flex flex-col gap-3">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-muted-foreground text-xs">
-              <span className="leading-none">Progress</span>
-              <span className="tabular-nums leading-none">
-                {task.progress}%
-              </span>
-            </div>
-            <Progress value={task.progress} />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-sm">Owner</span>
-              <TaskOwner owner={owner} namePosition="start" />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-sm">Due date</span>
-              <TaskDueDate dueDate={task.dueDate} />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-sm">Team</span>
-              <TaskTeamBadge team={task.team} />
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      <Separator />
-
-      <TaskInsights insights={task.insights} isDone={isDone} />
+      <div className="flex items-center justify-between gap-2 border-t pt-2">
+        <TaskPerson name={task.personInCharge} showName={false} />
+        <TaskDateRange
+          start={task.startDate}
+          due={task.dueDate}
+          overdue={overdue}
+        />
+      </div>
     </article>
   );
 }

@@ -9,10 +9,12 @@ import {
 } from "react";
 
 import {
+  isNumberPreference,
   PREFERENCES_CONFIG,
   parsePreference,
   preferenceCookie,
   preferenceColorStyle,
+  preferenceGlassStyle,
   type PreferenceKey,
   type Preferences,
 } from "@/lib/preferences-config";
@@ -90,8 +92,13 @@ export function PreferencesProvider({
     const valid = parsePreference(key, value);
     update({ [key]: valid });
     const root = document.documentElement;
-    root.dataset[key] = valid;
-    if (key === "themeMode") {
+    root.dataset[key] = String(valid);
+    if (isNumberPreference(key)) {
+      for (const [property, amount] of Object.entries(
+        preferenceGlassStyle({ [key]: valid }),
+      ))
+        root.style.setProperty(property, amount);
+    } else if (key === "themeMode") {
       applyTheme(valid as Preferences["themeMode"]);
     } else if (
       key === "primaryColor" ||

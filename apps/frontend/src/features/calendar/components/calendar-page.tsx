@@ -38,7 +38,7 @@ import type {
   EventForm,
 } from "../types/calendar";
 import { CalendarEventCard } from "./calendar-event-card";
-import { EventCalendarViews } from "./event-calendar-views";
+import { EventCalendarViews } from "@/components/calendar/event-calendar-views";
 import { EventFormDialog } from "./event-form-dialog";
 import "./calendar.css";
 

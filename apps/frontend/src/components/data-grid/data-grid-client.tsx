@@ -163,6 +163,8 @@ interface DataGridClientBaseProps<TData extends RowData> {
   loading?: boolean
   emptyTitle?: string
   emptyDescription?: string
+  /** Replaces the empty state, right under the header, e.g. a row of "add" buttons. */
+  emptyContent?: React.ReactNode
   emptyFilteredTitle?: string
   emptyFilteredDescription?: string
   /**
@@ -231,6 +233,7 @@ export function DataGridClient<TData extends RowData>({
   loading = false,
   emptyTitle,
   emptyDescription,
+  emptyContent,
   emptyFilteredTitle,
   emptyFilteredDescription,
   resetPageKey,
@@ -454,6 +457,8 @@ export function DataGridClient<TData extends RowData>({
       <DataGridError message={error || "Could not load data."} onRetry={onRetry} />
     ) : bodyState === "loading" ? (
       <DataGridLoading />
+    ) : emptyContent ? (
+      emptyContent
     ) : (
       <DataGridEmpty
         title={data.length === 0 ? emptyTitle : emptyFilteredTitle}

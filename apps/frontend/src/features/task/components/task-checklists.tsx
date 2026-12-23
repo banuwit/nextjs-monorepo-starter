@@ -17,10 +17,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-
 import { createId } from "@/utils/create-id";
 
 import type { TaskChecklist } from "../types/task";
+
+function newId(prefix: string) {
+  return `${prefix}-${createId()}`;
+}
 
 /**
  * Editor for the to-do groups of one task: add, rename, and remove groups, and
@@ -65,7 +68,7 @@ export function TaskChecklists({
         onClick={() =>
           onChange([
             ...checklists,
-            { id: createId(), title: "New to-do group", items: [] },
+            { id: newId("list"), title: "New to-do group", items: [] },
           ])
         }
       >
@@ -96,7 +99,7 @@ function ChecklistGroup({
     const text = draft.trim();
     if (!text) return;
     onChange({
-      items: [...group.items, { id: createId(), text, done: false }],
+      items: [...group.items, { id: newId("item"), text, done: false }],
     });
     setDraft("");
   }

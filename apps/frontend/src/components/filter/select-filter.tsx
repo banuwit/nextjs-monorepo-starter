@@ -33,6 +33,8 @@ export interface SelectFilterProps {
    */
   contentClassName?: string;
   disabled?: boolean;
+  /** Show the × once a value is picked. Set `false` when one option must stay selected, e.g. "Group by". */
+  clearable?: boolean;
 }
 
 /**
@@ -48,6 +50,7 @@ export function SelectFilter({
   className,
   contentClassName,
   disabled = false,
+  clearable = true,
 }: SelectFilterProps) {
   const items = options.map(({ label, value }) => ({ label, value }));
   const picked = options.find((option) => option.value === value);
@@ -77,7 +80,7 @@ export function SelectFilter({
   return (
     <FilterClearable
       name={placeholder}
-      onClear={value ? () => onValueChange(null) : undefined}
+      onClear={value && clearable ? () => onValueChange(null) : undefined}
       disabled={disabled}
     >
       <Select
@@ -91,7 +94,7 @@ export function SelectFilter({
           className={cn(
             // Same resting look as the outline button behind FacetedFilter.
             "min-w-32 border-border bg-background text-foreground hover:bg-muted aria-expanded:bg-muted data-placeholder:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/50 [&_svg]:text-foreground",
-            value && FILTER_TRIGGER_CLEARABLE,
+            value && clearable && FILTER_TRIGGER_CLEARABLE,
             className,
           )}
         >

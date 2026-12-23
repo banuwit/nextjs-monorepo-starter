@@ -2,17 +2,14 @@
 
 import * as React from "react";
 
-import {
-  addDays,
-  differenceInCalendarDays,
-  format,
-  parseISO,
-  startOfDay,
-  startOfWeek,
-} from "date-fns";
-import { GanttChartSquare } from "lucide-react";
+import { addDays, format, parseISO } from "date-fns";
+import { GanttChartSquare, PanelRight } from "lucide-react";
 
-import { Gantt, type GanttColumn } from "@/components/gantt/gantt";
+import {
+  Gantt,
+  type GanttColumn,
+  type GanttColumnContext,
+} from "@/components/gantt/gantt";
 import { GanttNav } from "@/components/gantt/gantt-nav";
 import type {
   GanttEvent,
@@ -21,7 +18,9 @@ import type {
   GanttResourceReorder,
 } from "@/components/gantt/gantt-types";
 import { GanttView } from "@/components/gantt/gantt-view";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Empty,
   EmptyDescription,
@@ -30,97 +29,161 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 
-import { columns } from "@/mocks/task.mock";
-import { TaskOwner, TaskPriorityBadge } from "./task-meta";
+import { columns } from "../utils/task-options";
+import { TaskStatusBadge } from "./task-meta";
 import type { BoardState, ColumnId, Task } from "../types/task";
+import { flattenBoard, type Placement } from "../utils/task-board";
+import { groupToneClass } from "../utils/task-group-tone";
+import { formatTaskDate, statusTones } from "../utils/task-options";
+import {
+  getGroupKeys,
+  getGroupMoveError,
+  getTaskFieldValue,
+  groupLabel,
+  type GroupField,
+} from "../utils/task-table";
+import { toast } from "@/components/ui/toast";
+import { useTaskReference } from "./task-reference";
+import {
+  eventColorForTone,
+  openingDate,
+  isSchedulable,
+} from "@/components/calendar/schedule-events";
 
 interface KanbanGanttProps {
   board: BoardState;
   columnOrder: ColumnId[];
   onBoardChange: (board: BoardState) => void;
+  /** Opens the detail sheet of a task. */
   onOpen: (taskId: string) => void;
+  /** Saves a task title edited in place. */
+  onTitleChange: (taskId: string, title: string) => void;
+  /** A row dropped in a section: gives the task the section's value and places it in the manual order. */
+  onMoveTask: (taskId: string, value: string, placement: Placement) => void;
+  /** Section rows by this column; `null` or status keeps the status sections. */
+  groupBy: GroupField | null;
 }
 
-/** Bar length and hue per board column, so each phase reads as its own band. */
-const columnBars: Record<ColumnId, { days: number; color: string }> = {
-  ideas: { days: 5, color: "var(--color-zinc-400)" },
-  planned: { days: 6, color: "var(--color-sky-500)" },
-  building: { days: 8, color: "var(--color-violet-500)" },
-  qa: { days: 6, color: "var(--color-amber-500)" },
-  shipped: { days: 5, color: "var(--color-emerald-500)" },
-};
+/** Bar color per status, so a bar matches the status badge of its task. */
+const columnBars = Object.fromEntries(
+  Object.entries(statusTones).map(([id, tone]) => [
+    id,
+    eventColorForTone(tone),
+  ]),
+) as Record<ColumnId, string>;
 
-function parseDueDate(dueDate: string) {
-  return startOfDay(parseISO(dueDate));
+/** Task title as an input: Enter or leaving the field saves, Escape cancels. */
+function TitleInput({
+  value,
+  onCommit,
+  onCancel,
+}: {
+  value: string;
+  onCommit: (title: string) => void;
+  onCancel: () => void;
+}) {
+  const [draft, setDraft] = React.useState(value);
+  const finished = React.useRef(false);
+
+  function finish(save: boolean) {
+    if (finished.current) return;
+    finished.current = true;
+    const title = draft.trim();
+    if (save && title) onCommit(title);
+    else onCancel();
+  }
+
+  return (
+    <Input
+      autoFocus
+      aria-label="Task"
+      className="h-6 min-w-0 flex-1 px-1.5 text-sm"
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={() => finish(true)}
+      onKeyDown={(event) => {
+        // Keep typing away from the timeline's own keyboard shortcuts.
+        event.stopPropagation();
+        if (event.key === "Enter" && !event.nativeEvent.isComposing)
+          finish(true);
+        else if (event.key === "Escape") finish(false);
+      }}
+    />
+  );
 }
 
-/**
- * Lays the board out on a timeline that straddles today: due dates keep their
- * relative spacing, but the earliest one is anchored ten days before the
- * current week so every bar reads against the now-line.
- */
+/** Hidden until the row is hovered or focused; same behavior as the table's row actions. */
+const rowActionClass =
+  "shrink-0 opacity-0 transition-opacity group-focus-within/gantt-row:opacity-100 group-hover/gantt-row:opacity-100 group-data-hover/gantt-row:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none";
+
+/** A bar needs both dates. */
+const hasSpan = (task: Task) => isSchedulable(task.startDate, task.dueDate);
+
+/** Lays the board out on a timeline using each task's own start and due dates; a task missing a date has a row without a bar. */
 function buildTimeline(
   board: BoardState,
   columnOrder: ColumnId[],
-  today: Date,
+  groupBy: GroupField | null,
 ) {
-  const dueDates = columnOrder.flatMap((columnId) =>
-    board[columnId].map((task) => parseDueDate(task.dueDate)),
-  );
-  if (dueDates.length === 0) return null;
-
-  const earliestDue = dueDates.reduce((earliest, date) =>
-    date < earliest ? date : earliest,
-  );
-  const timelineStart = addDays(
-    startOfWeek(startOfDay(today), { weekStartsOn: 0 }),
-    -10,
-  );
-
   const resources: GanttResource[] = [];
   const events: GanttEvent<Task>[] = [];
+
+  if (groupBy && groupBy !== "columnId") {
+    const tasks = flattenBoard(board);
+    for (const key of getGroupKeys(groupBy, tasks, [])) {
+      const group = tasks.filter(
+        (task) => getTaskFieldValue(task, groupBy) === key,
+      );
+      resources.push({
+        id: `group:${key}`,
+        title: groupLabel(groupBy, key),
+        rowClassName: groupToneClass(groupBy, key),
+        children: group.map((task) => ({ id: task.id, title: task.title })),
+      });
+      for (const task of group.filter(hasSpan))
+        events.push({
+          id: `bar-${task.id}`,
+          title: task.title,
+          start: parseISO(task.startDate),
+          end: addDays(parseISO(task.dueDate), 1),
+          allDay: true,
+          color: columnBars[task.columnId],
+          resourceId: task.id,
+          data: task,
+        });
+    }
+    return resources.length > 0 ? { events, resources } : null;
+  }
 
   for (const columnId of columnOrder) {
     const tasks = board[columnId];
     if (tasks.length === 0) continue;
 
     const column = columns.find((item) => item.id === columnId);
-    const bar = columnBars[columnId];
 
     resources.push({
       id: columnId,
       title: column?.title ?? columnId,
+      rowClassName: groupToneClass("columnId", columnId),
       children: tasks.map((task) => ({ id: task.id, title: task.title })),
     });
 
-    for (const task of tasks) {
-      const startDate = task.startDate
-        ? parseDueDate(task.startDate)
-        : addDays(parseDueDate(task.dueDate), 1 - bar.days);
+    for (const task of tasks.filter(hasSpan)) {
       // `end` is exclusive, so add a day to keep the due date inside the bar.
-      const end = addDays(
-        timelineStart,
-        differenceInCalendarDays(parseDueDate(task.dueDate), earliestDue) + 1,
-      );
-
       events.push({
         id: `bar-${task.id}`,
         title: task.title,
-        start: addDays(
-          timelineStart,
-          differenceInCalendarDays(startDate, earliestDue),
-        ),
-        end,
+        start: parseISO(task.startDate),
+        end: addDays(parseISO(task.dueDate), 1),
         allDay: true,
-        color: bar.color,
-        progress: task.progress,
+        color: columnBars[columnId],
         resourceId: task.id,
         data: task,
       });
     }
   }
 
-  return { earliestDue, events, resources, timelineStart };
+  return resources.length > 0 ? { events, resources } : null;
 }
 
 export function KanbanGantt({
@@ -128,87 +191,44 @@ export function KanbanGantt({
   columnOrder,
   onBoardChange,
   onOpen,
+  onTitleChange,
+  onMoveTask,
+  groupBy,
 }: KanbanGanttProps) {
+  const { getFeatureOptions, getMilestoneOptions } = useTaskReference();
+  const [editingId, setEditingId] = React.useState<string | null>(null);
   const timeline = React.useMemo(
-    () => buildTimeline(board, columnOrder, new Date()),
-    [board, columnOrder],
+    () => buildTimeline(board, columnOrder, groupBy),
+    [board, columnOrder, groupBy],
   );
-
-  const taskById = React.useMemo(() => {
-    const entries = columnOrder.flatMap((columnId) =>
-      board[columnId].map((task) => [task.id, task] as const),
-    );
-    return new Map(entries);
+  // Status column: group rows stay empty, task rows show their status.
+  const treeColumns = React.useMemo(() => {
+    const statusById = new Map<string, ColumnId>();
+    for (const columnId of columnOrder)
+      for (const task of board[columnId]) statusById.set(task.id, columnId);
+    return [
+      {
+        id: "status",
+        title: "Status",
+        width: 120,
+        render: ({ resource, isGroup }: GanttColumnContext) => {
+          const columnId = isGroup ? undefined : statusById.get(resource.id);
+          return columnId ? <TaskStatusBadge columnId={columnId} /> : null;
+        },
+      },
+    ] satisfies GanttColumn[];
   }, [board, columnOrder]);
 
-  // Extra tree-panel columns after the pinned task name column. Group rows
-  // (the board columns) render nothing so only tasks carry the table data.
-  const treeColumns = React.useMemo<GanttColumn[]>(
-    () => [
-      {
-        id: "owner",
-        title: "Owner",
-        width: 140,
-        align: "start",
-        render: ({ resource, isGroup }) => {
-          if (isGroup) return null;
-          const task = taskById.get(resource.id);
-          return task ? <TaskOwner owner={task.owner} /> : null;
-        },
-      },
-      {
-        id: "priority",
-        title: "Priority",
-        width: 100,
-        align: "start",
-        render: ({ resource, isGroup }) => {
-          if (isGroup) return null;
-          const task = taskById.get(resource.id);
-          return task ? <TaskPriorityBadge priority={task.priority} /> : null;
-        },
-      },
-      {
-        id: "progress",
-        title: "Progress",
-        width: 76,
-        align: "end",
-        render: ({ resource, isGroup }) => {
-          if (isGroup) return null;
-          const task = taskById.get(resource.id);
-          return task ? (
-            <span className="text-muted-foreground tabular-nums">
-              {task.progress}%
-            </span>
-          ) : null;
-        },
-      },
-    ],
-    [taskById],
-  );
-
   function handleEventUpdate({ end, event, start }: GanttProposedUpdate<Task>) {
-    if (!timeline) return false;
-
     const taskId = event.data?.id;
     const columnId = taskId
       ? columnOrder.find((id) => board[id].some((task) => task.id === taskId))
       : undefined;
     if (!taskId || !columnId) return false;
 
-    const dueDate = format(
-      addDays(
-        timeline.earliestDue,
-        differenceInCalendarDays(end, timeline.timelineStart) - 1,
-      ),
-      "yyyy-MM-dd",
-    );
-    const startDate = format(
-      addDays(
-        timeline.earliestDue,
-        differenceInCalendarDays(start, timeline.timelineStart),
-      ),
-      "yyyy-MM-dd",
-    );
+    // `end` is exclusive, so the last day of the bar is the day before it.
+    const dueDate = format(addDays(end, -1), "yyyy-MM-dd");
+    const startDate = format(start, "yyyy-MM-dd");
 
     onBoardChange({
       ...board,
@@ -220,85 +240,167 @@ export function KanbanGantt({
     return true;
   }
 
-  function canReorderTask({ parentId, resourceId }: GanttResourceReorder) {
-    const sourceColumnId = columnOrder.find((columnId) =>
-      board[columnId].some((task) => task.id === resourceId),
-    );
-    return sourceColumnId !== undefined && parentId === sourceColumnId;
+  const field: GroupField = groupBy ?? "columnId";
+
+  /** Group value of a section row: status sections are the column ids, the others `group:<value>`. */
+  function sectionValue(parentId: string | null): string | null {
+    if (!parentId) return null;
+    if (field !== "columnId")
+      return parentId.startsWith("group:")
+        ? parentId.slice("group:".length)
+        : null;
+    return columnOrder.includes(parentId as ColumnId) ? parentId : null;
   }
 
+  /** Why a row cannot be dropped there, e.g. a feature of another project; `null` when it can. */
+  function moveError({
+    parentId,
+    resourceId,
+  }: GanttResourceReorder): string | null {
+    const value = sectionValue(parentId);
+    if (value === null) return "Drop the task inside a section.";
+    const task = flattenBoard(board).find((item) => item.id === resourceId);
+    if (!task) return "The task could not be found.";
+    if (getTaskFieldValue(task, field) === value) return null;
+    return (
+      getGroupMoveError(
+        task,
+        field,
+        value,
+        getFeatureOptions(task.projectId),
+        getMilestoneOptions(task.projectId),
+      ) ?? null
+    );
+  }
+
+  function canReorderTask(proposal: GanttResourceReorder) {
+    return moveError(proposal) === null;
+  }
+
+  /** Any section takes the row: it gets the section's value and sits where it was dropped. */
   function handleResourceReorder(proposal: GanttResourceReorder) {
-    if (!canReorderTask(proposal) || !proposal.parentId) return false;
-
-    const columnId = columnOrder.find((id) => id === proposal.parentId);
-    if (!columnId) return false;
-
-    const reorderedTaskIds = proposal.resources
-      .find((resource) => resource.id === columnId)
-      ?.children?.map((resource) => resource.id);
-    const tasksById = new Map(board[columnId].map((task) => [task.id, task]));
-    if (!reorderedTaskIds || reorderedTaskIds.length !== tasksById.size)
-      return false;
-
-    const reorderedTasks = reorderedTaskIds
-      .map((taskId) => tasksById.get(taskId))
-      .filter((task): task is Task => !!task);
-    if (reorderedTasks.length !== tasksById.size) return false;
-
-    onBoardChange({
-      ...board,
-      [columnId]: reorderedTasks,
+    const value = sectionValue(proposal.parentId);
+    if (value === null || moveError(proposal) !== null) return false;
+    const ids =
+      proposal.resources
+        .find((resource) => resource.id === proposal.parentId)
+        ?.children?.map((resource) => resource.id) ?? [];
+    const position = ids.indexOf(proposal.resourceId);
+    onMoveTask(proposal.resourceId, value, {
+      beforeId: ids[position + 1] ?? null,
+      afterId: ids[position - 1] ?? null,
     });
   }
 
   if (!timeline) {
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center bg-muted/25 p-4 lg:p-5">
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <GanttChartSquare />
-            </EmptyMedia>
-            <EmptyTitle>Nothing to schedule</EmptyTitle>
-            <EmptyDescription>
-              Add a task to the board to see it plotted on the timeline.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+      <div className="w-full min-w-0 px-(--card-spacing) pb-(--card-spacing)">
+        <div className="flex h-[max(32rem,calc(100dvh-14rem))] min-h-0 items-center justify-center">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <GanttChartSquare />
+              </EmptyMedia>
+              <EmptyTitle>Nothing to schedule</EmptyTitle>
+              <EmptyDescription>
+                Add a task to the board to see it plotted on the timeline.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/25 p-4 lg:p-5">
-      <Card className="h-full w-full overflow-hidden py-0">
-        <CardContent className="h-full min-h-0 p-0">
-          <Gantt
-            key={columnOrder.join("-")}
-            events={timeline.events}
-            resources={timeline.resources}
-            defaultScale="month"
-            defaultInteractions={{
-              drag: true,
-              resize: true,
-              selectSlot: false,
-            }}
-            onEventUpdate={handleEventUpdate}
-            onEventClick={(occurrence) => {
-              if (occurrence.event.data) onOpen(occurrence.event.data.id);
-            }}
-            canReorderResource={canReorderTask}
-            onResourceReorder={handleResourceReorder}
-            rowCheckboxes={false}
-            columns={treeColumns}
-            treePanel={{ width: 520, nameColumnWidth: 200 }}
-            className="h-full w-full text-sm"
-          >
-            <GanttNav className="min-w-0" />
-            <GanttView />
-          </Gantt>
-        </CardContent>
-      </Card>
+    <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden px-(--card-spacing) pb-(--card-spacing)">
+      <div className="min-h-0 flex-1">
+        <Gantt
+          key={columnOrder.join("-")}
+          events={timeline.events}
+          resources={timeline.resources}
+          defaultScale="month"
+          defaultDate={openingDate(timeline.events)}
+          defaultInteractions={{
+            drag: true,
+            resize: true,
+            selectSlot: false,
+          }}
+          onEventUpdate={handleEventUpdate}
+          canReorderResource={canReorderTask}
+          onResourceReorder={handleResourceReorder}
+          onResourceReorderReject={(proposal) =>
+            toast.add({
+              title: "Task not moved",
+              description: moveError(proposal) ?? undefined,
+            })
+          }
+          rowCheckboxes={false}
+          renderEvent={({ occurrence }) => {
+            const task = occurrence.event.data as Task | undefined;
+            return task ? (
+              <span className="truncate font-medium text-xs tabular-nums">
+                {formatTaskDate(task.startDate)} -{" "}
+                {formatTaskDate(task.dueDate)}
+              </span>
+            ) : null;
+          }}
+          renderResourceLabel={({ resource, isGroup }) =>
+            isGroup ? (
+              <>
+                <span className="truncate">{resource.title}</span>
+                <Badge
+                  variant="outline"
+                  className="ms-2 shrink-0 bg-background tabular-nums text-foreground"
+                  aria-label={`${resource.children?.length ?? 0} tasks`}
+                >
+                  {resource.children?.length ?? 0}
+                </Badge>
+              </>
+            ) : editingId === resource.id ? (
+              <TitleInput
+                value={resource.title}
+                onCommit={(title) => {
+                  if (title !== resource.title)
+                    onTitleChange(resource.id, title);
+                  setEditingId(null);
+                }}
+                onCancel={() => setEditingId(null)}
+              />
+            ) : (
+              <>
+                {/* The title is the edit control: a click turns it into an input. */}
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 cursor-text truncate rounded-sm text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+                  title={resource.title}
+                  aria-label={`Edit ${resource.title}`}
+                  onClick={() => setEditingId(resource.id)}
+                >
+                  {resource.title}
+                </button>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className={rowActionClass}
+                  aria-label={`Open details of ${resource.title}`}
+                  onClick={() => onOpen(resource.id)}
+                >
+                  <PanelRight className="text-muted-foreground opacity-70" />
+                </Button>
+              </>
+            )
+          }
+          columns={treeColumns}
+          treePanel={{ width: 560, nameColumnWidth: 440 }}
+          className="h-full w-full text-sm"
+        >
+          {/* No rule under Today / scale: the toolbar sits in the card, the table header follows. */}
+          <GanttNav className="min-w-0 border-b-0" />
+          {/* The table keeps its own border, now that the rule under the toolbar is gone. */}
+          <GanttView className="rounded-md border" />
+        </Gantt>
+      </div>
     </div>
   );
 }

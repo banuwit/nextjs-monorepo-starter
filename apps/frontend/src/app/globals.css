@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
+  --font-heading: var(--app-heading-font, var(--app-font));
   --font-sans: var(--app-font);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -112,12 +112,57 @@
   --app-font: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+[data-font="manrope"] {
+  --app-font: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-font="plus-jakarta-sans"] {
+  --app-font: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
 [data-font="poppins"] {
   --app-font: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-font="raleway"] {
   --app-font: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Font judul: h1-h4 dan `font-heading` (judul kartu, dialog, panel). */
+[data-heading-font="geist"] {
+  --app-heading-font: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="inter"] {
+  --app-heading-font: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="nunito"] {
+  --app-heading-font: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="roboto"] {
+  --app-heading-font: var(--font-roboto), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="dm-sans"] {
+  --app-heading-font: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="manrope"] {
+  --app-heading-font: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="plus-jakarta-sans"] {
+  --app-heading-font: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="poppins"] {
+  --app-heading-font: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-heading-font="raleway"] {
+  --app-heading-font: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
 }
 
 [data-content-layout="centered"] [data-slot="app-body"] {
@@ -466,6 +511,12 @@ html[data-scale="large"] {
   html {
     @apply font-sans;
   }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading;
+  }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -655,4 +706,325 @@ html[data-scale="large"] {
     -webkit-print-color-adjust: exact;
   }
 
+}
+
+/* ==========================================================================================
+   Glassmorphism theme (Preferences > Theme > Glassmorphism). Keep this block last.
+
+   Every rule applies only while <html> carries `data-theme-style="glass"`, on screen only, so
+   the Default theme and printing are untouched and deleting this block removes the theme
+   (guarded by tests/unit/glass-theme-css.test.ts). Components are not edited: the surface tokens
+   are rebound to translucent fills and the main surfaces get a backdrop blur.
+
+   Inputs, inline on <html> from the two sliders (lib/preferences-config.ts):
+   `--app-glass-blur` (px), `--app-glass-opacity` (%), and two derived percentages,
+   `--app-glass-opacity-strong` (menus, dialogs) and `--app-glass-opacity-tinted` (coloured
+   sidebar/header). The four colours keep working: Primary tints the backdrop, App Body is its
+   base, Sidebar/Header Color become tinted glass (White = clear glass).
+
+   New sticky or floating layers that must hide what scrolls under them: a `sticky`, `fixed` or
+   `absolute` element with `bg-background`/`bg-muted`/`bg-card` turns opaque automatically;
+   anything else opts in with `data-glass="solid"`.
+   ========================================================================================== */
+@media screen {
+  :root[data-theme-style="glass"] {
+    --app-glass-tint: #ffffff;
+    /* Cards follow the Blur slider exactly. Surfaces with content behind them (header, menus,
+       dialogs) never go below 8px, or text would show through sharp. */
+    --app-glass-filter: blur(var(--app-glass-blur, 16px)) saturate(1.4);
+    --app-glass-filter-strong: blur(max(var(--app-glass-blur, 16px), 8px)) saturate(1.4);
+    /* Opaque stand-ins for layers that must hide what scrolls under them. */
+    --app-glass-solid: color-mix(in oklch, var(--primary) 2%, #ffffff);
+    --app-glass-solid-muted: color-mix(in oklch, var(--foreground) 5%, var(--app-glass-solid));
+    --app-glass-sidebar-base: var(--app-sidebar-light, #262626);
+    --app-glass-header-base: var(--app-header-light, #ffffff);
+    /* Strength of the Primary Color in the backdrop: two discs (centre and rim) and a wash. */
+    --app-glass-glow-1: 20%;
+    --app-glass-rim-1: 8%;
+    --app-glass-glow-2: 15%;
+    --app-glass-rim-2: 6%;
+    --app-glass-glow-3: 7%;
+    --app-glass-body: var(--app-body-light, #fafafa);
+
+    --card: color-mix(in srgb, var(--app-glass-tint) var(--app-glass-opacity, 65%), transparent);
+    --popover: color-mix(
+      in srgb,
+      var(--app-glass-tint) var(--app-glass-opacity-strong, 83%),
+      transparent
+    );
+    --background: color-mix(in srgb, var(--app-glass-tint) 30%, transparent);
+    --muted: color-mix(in srgb, var(--foreground) 6%, transparent);
+    --secondary: color-mix(in srgb, var(--foreground) 8%, transparent);
+    --accent: color-mix(in srgb, var(--foreground) 8%, transparent);
+    --border: color-mix(in srgb, var(--foreground) 11%, transparent);
+    --input: color-mix(in srgb, var(--foreground) 20%, transparent);
+    /* The glass sits on a tinted backdrop, not on white: muted and primary text go a step
+       darker to hold 4.5:1 at the lowest opacity. */
+    --muted-foreground: #58585c;
+    --primary-text: color-mix(in oklch, var(--app-primary-text-light, oklch(48.8% 0.243 264.376)) 85%, black);
+  }
+
+  :root.dark[data-theme-style="glass"] {
+    --app-glass-tint: #17171b;
+    --app-glass-solid: color-mix(in oklch, var(--primary) 6%, #17171b);
+    --app-glass-sidebar-base: var(--app-sidebar-dark, #0a0a0a);
+    --app-glass-header-base: var(--app-header-dark, #0a0a0a);
+    --app-glass-glow-1: 34%;
+    --app-glass-rim-1: 14%;
+    --app-glass-glow-2: 26%;
+    --app-glass-rim-2: 10%;
+    --app-glass-glow-3: 10%;
+    --app-glass-body: var(--app-body-dark, #0a0a0a);
+
+    /* As in the Default dark theme, page surfaces sit a step below the cards. */
+    --background: color-mix(in srgb, #000000 20%, transparent);
+    --muted-foreground: #a8a8b0;
+    --primary-text: var(--app-primary-text-dark, oklch(80.9% 0.105 251.813));
+  }
+
+  /* Backdrop: App Body Color is the base (painted by `body`); the Primary Color draws two large
+     discs with a defined rim, so the glass has something to blur, over a faint wash. Static,
+     fixed to the viewport, behind everything. */
+  :root[data-theme-style="glass"] {
+    --app-glass-backdrop:
+      radial-gradient(
+        circle 46vmax at 97% 0%,
+        color-mix(in oklch, var(--primary) var(--app-glass-glow-1), transparent) 0%,
+        color-mix(in oklch, var(--primary) var(--app-glass-rim-1), transparent) 99.6%,
+        transparent 100%
+      ),
+      radial-gradient(
+        circle 38vmax at 3% 106%,
+        color-mix(in oklch, var(--primary) var(--app-glass-glow-2), transparent) 0%,
+        color-mix(in oklch, var(--primary) var(--app-glass-rim-2), transparent) 99.6%,
+        transparent 100%
+      ),
+      linear-gradient(
+        155deg,
+        color-mix(in oklch, var(--primary) var(--app-glass-glow-3), transparent),
+        transparent 60%
+      );
+  }
+  :root[data-theme-style="glass"] body {
+    background-color: var(--app-glass-body);
+  }
+  :root[data-theme-style="glass"] body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--app-glass-backdrop);
+  }
+
+  /* Sidebar, Floating and Header: the shell lets the backdrop through. */
+  :root[data-theme-style="glass"]:not([data-sidebar-style="inset"], [data-sidebar-style="multi"])
+    :is([data-slot="sidebar-wrapper"], [data-slot="sidebar-inset"]),
+  :root[data-theme-style="glass"][data-sidebar-style="floating"]
+    [data-slot="app-sidebar-header-shell"] {
+    background: transparent;
+  }
+
+  /* Inset and Multi keep the Default frame: the wrapper behind the sidebar (Inset) or the rail
+     (Multi) is painted in the Sidebar Color by the Default rules, here in
+     its glass tint. The framed content area repaints the glass backdrop, pinned to the
+     viewport so it lines up with the page behind (no blur on the frame: a filter here would
+     stop the cards inside from blurring and misplace the Board's drag overlay). */
+  :root[data-theme-style="glass"]:is([data-sidebar-style="inset"], [data-sidebar-style="multi"])
+    [data-slot="sidebar-inset"] {
+    background: var(--app-glass-backdrop), var(--app-glass-body);
+    background-attachment: fixed;
+  }
+  /* Sidebar Color as glass. White is clear glass like the cards; every other colour is tinted
+     glass with white text. Tokens derived from a solid `--sidebar` are rebound. */
+  :root[data-theme-style="glass"][data-sidebar-color] {
+    --sidebar: color-mix(
+      in srgb,
+      var(--app-glass-sidebar-base) var(--app-glass-opacity, 65%),
+      transparent
+    );
+    --sidebar-primary-foreground: var(--app-glass-sidebar-base);
+    --sidebar-border: color-mix(in srgb, var(--sidebar-foreground) 14%, transparent);
+  }
+  :root[data-theme-style="glass"][data-sidebar-color]:not([data-sidebar-color="white"]) {
+    --sidebar: color-mix(
+      in srgb,
+      var(--app-glass-sidebar-base) var(--app-glass-opacity-tinted, 80%),
+      transparent
+    );
+  }
+
+  /* The translucent muted fill of an avatar disappears on a dark sidebar or header, so its
+     initials take the text color of the surface. */
+  :root[data-theme-style="glass"]
+    :is(
+      [data-slot="sidebar-inner"],
+      [data-slot="app-multi-sidebar-rail"],
+      [data-slot="app-header"]
+    )
+    [data-slot="avatar-fallback"] {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    color: inherit;
+  }
+
+  /* Inset and Multi: the sidebar and the rail sit on the frame without a fill or blur of their
+     own, so the frame runs through them unbroken. */
+  :root[data-theme-style="glass"][data-sidebar-color][data-sidebar-style="inset"]
+    [data-slot="sidebar-inner"],
+  :root[data-theme-style="glass"][data-sidebar-color][data-sidebar-style="multi"]
+    [data-slot="app-multi-sidebar-rail"] {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Header Color as glass: the header and the Multi panel. The Header style menubar keeps
+     its own opaque fill, because its text does not follow Header Color. */
+  :root[data-theme-style="glass"]
+    :is(
+      [data-slot="app-header"],
+      [data-slot="app-multi-sidebar-panel"]
+    ) {
+    --header-surface: color-mix(
+      in srgb,
+      var(--app-glass-header-base) var(--app-glass-opacity, 65%),
+      transparent
+    );
+    background: var(--header-surface);
+  }
+  :root[data-theme-style="glass"]:not([data-header-color="white"])
+    :is(
+      [data-slot="app-header"],
+      [data-slot="app-multi-sidebar-panel"]
+    ) {
+    --header-surface: color-mix(
+      in srgb,
+      var(--app-glass-header-base) var(--app-glass-opacity-tinted, 80%),
+      transparent
+    );
+  }
+  :root[data-theme-style="glass"]:not([data-header-color="white"])
+    [data-slot="app-multi-sidebar-panel"] {
+    --sidebar-primary-foreground: var(--app-glass-header-base);
+    --sidebar-border: color-mix(in srgb, var(--sidebar-foreground) 14%, transparent);
+  }
+
+  /* Blur. The sidebar has only the backdrop behind it and follows the slider. */
+  :root[data-theme-style="glass"]
+    :is(
+      [data-slot="sidebar-inner"],
+      [data-slot="app-multi-sidebar-rail"],
+      [data-slot="app-multi-sidebar-panel"]
+    ) {
+    -webkit-backdrop-filter: var(--app-glass-filter);
+    backdrop-filter: var(--app-glass-filter);
+  }
+  /* Headers and floating overlays sit over page content. */
+  :root[data-theme-style="glass"]
+    :is(
+      [data-slot="app-header"],
+      [data-slot="mobile-navigation-menu"] > div,
+      [data-slot="popover-content"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="dropdown-menu-sub-content"],
+      [data-slot="context-menu-content"],
+      [data-slot="context-menu-sub-content"],
+      [data-slot="select-content"],
+      [data-slot="combobox-content"],
+      [data-slot="menubar-content"],
+      [data-slot="menubar-sub-content"],
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"],
+      [data-slot="sheet-content"],
+      [data-slot="drawer-popup"],
+      [data-slot="toast"]
+    ) {
+    -webkit-backdrop-filter: var(--app-glass-filter-strong);
+    backdrop-filter: var(--app-glass-filter-strong);
+  }
+  /* Floating: the whole sticky band blurs, so nothing scrolls sharp through the gap above the
+     header; the header inside then needs no filter of its own. */
+  :root[data-theme-style="glass"][data-sidebar-style="floating"]
+    [data-slot="app-sidebar-header-shell"] {
+    -webkit-backdrop-filter: var(--app-glass-filter-strong);
+    backdrop-filter: var(--app-glass-filter-strong);
+  }
+  :root[data-theme-style="glass"][data-sidebar-style="floating"]
+    [data-slot="app-sidebar-header-shell"]
+    [data-slot="app-header"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The command palette paints its own popover fill inside a dialog: one layer is enough. */
+  :root[data-theme-style="glass"] [data-slot="dialog-content"] [data-slot="command"] {
+    background: transparent;
+  }
+
+  /* Cards blur through a pseudo-element: a `backdrop-filter` on the card itself would make it
+     the containing block of `position: fixed` children and misplace the Board's drag overlay.
+     The two declarations on the card sit in the base layer so a positioning utility on a Card
+     (`absolute`, `lg:sticky`, ...) still wins. */
+  @layer base {
+    :root[data-theme-style="glass"] [data-slot="card"] {
+      position: relative;
+      isolation: isolate;
+    }
+  }
+  :root[data-theme-style="glass"] [data-slot="card"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-backdrop-filter: var(--app-glass-filter);
+    backdrop-filter: var(--app-glass-filter);
+  }
+  /* A card inside a card only adds its fill; an opaque card has nothing to blur. */
+  :root[data-theme-style="glass"] [data-slot="card"] [data-slot="card"]::before,
+  :root[data-theme-style="glass"] [data-slot="card"][data-glass="solid"]::before {
+    content: none;
+  }
+
+  /* Layers that must hide what scrolls or sits under them get opaque stand-ins for the surface
+     tokens, on the element itself: sticky table headers and pinned columns, floating controls,
+     drag carriers. Shell pieces (`app-*` slots) are glass and stay out. Also the small parts
+     drawn in the page colour: text on an inverted chip (tooltips, Gantt labels), the switch
+     thumb, the "or" on a field separator, chart tooltips. */
+  :root[data-theme-style="glass"] .sticky:not([data-slot^="app-"]),
+  :root[data-theme-style="glass"] [data-slot="app-header-menubar"],
+  :root[data-theme-style="glass"] [data-taskbar],
+  :root[data-theme-style="glass"]
+    :is(.fixed, .absolute):is(
+      [class*="bg-background"],
+      [class*="bg-muted"],
+      [class*="bg-card"]
+    ),
+  :root[data-theme-style="glass"] [data-glass="solid"],
+  :root[data-theme-style="glass"] .bg-foreground,
+  :root[data-theme-style="glass"] [data-slot="switch-thumb"],
+  :root[data-theme-style="glass"] [data-slot="field-separator-content"],
+  :root[data-theme-style="glass"] .recharts-tooltip-wrapper {
+    --background: var(--app-glass-solid);
+    --muted: var(--app-glass-solid-muted);
+    --card: var(--app-glass-solid);
+  }
+
+  /* Without backdrop blur, or when the system asks for less transparency or more contrast, the
+     glass turns nearly opaque. `!important` because the slider values are inline on <html>. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root[data-theme-style="glass"] {
+      --app-glass-opacity: 92% !important;
+      --app-glass-opacity-strong: 96% !important;
+      --app-glass-opacity-tinted: 96% !important;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root[data-theme-style="glass"] {
+      --app-glass-opacity: 96% !important;
+      --app-glass-opacity-strong: 98% !important;
+      --app-glass-opacity-tinted: 98% !important;
+      --app-glass-blur: 0px !important;
+    }
+  }
 }

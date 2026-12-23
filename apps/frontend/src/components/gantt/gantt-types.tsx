@@ -35,6 +35,8 @@ interface GanttResource {
   id: string;
   title: string;
   color?: string;
+  /** Classes added to this node's row in both the tree and the timeline, e.g. a tinted group band. */
+  rowClassName?: string;
   /** Per-node cardinality; falls back to the view-level default. */
   scheduleMode?: GanttScheduleMode;
   /**

@@ -20,8 +20,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
+  GLASS_RANGES,
   PREFERENCES_CONFIG,
   PREFERENCE_OPTIONS,
   parsePreference,
@@ -37,9 +39,21 @@ const fontLabels = {
   nunito: "Nunito",
   roboto: "Roboto",
   "dm-sans": "DM Sans",
+  manrope: "Manrope",
+  "plus-jakarta-sans": "Plus Jakarta Sans",
   poppins: "Poppins",
   raleway: "Raleway",
 };
+const fontGroups = [
+  { key: "headingFont", label: "Heading Font" },
+  { key: "font", label: "Body Font" },
+] as const;
+const themeLabels = { default: "Default", glass: "Glassmorphism" };
+// Shown only while the Glassmorphism theme is on.
+const glassSliders = [
+  { key: "glassBlur", label: "Blur", unit: "px" },
+  { key: "glassOpacity", label: "Glass opacity", unit: "%" },
+] as const;
 const groups = [
   {
     key: "contentLayout",
@@ -76,30 +90,93 @@ function PreferencesControls() {
     <>
       <FieldGroup className="gap-3">
         <Field className="gap-1.5">
-          <FieldLabel htmlFor="preference-font" className="text-xs">
-            Fonts
+          <FieldLabel id="preference-themeStyle" className="text-xs">
+            Theme
           </FieldLabel>
-          <Select
-            value={values.font}
-            items={fontLabels}
-            onValueChange={(value) => {
-              if (value) setPreference("font", parsePreference("font", value));
+          <ToggleGroup
+            aria-labelledby="preference-themeStyle"
+            value={[values.themeStyle]}
+            variant="outline"
+            size="sm"
+            spacing={0}
+            className="w-full"
+            onValueChange={(selected) => {
+              if (selected[0])
+                setPreference(
+                  "themeStyle",
+                  parsePreference("themeStyle", selected[0]),
+                );
             }}
           >
-            <SelectTrigger id="preference-font" size="sm" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {PREFERENCE_OPTIONS.font.map((font) => (
-                  <SelectItem key={font} value={font}>
-                    {fontLabels[font]}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+            {PREFERENCE_OPTIONS.themeStyle.map((value) => (
+              <ToggleGroupItem
+                key={value}
+                value={value}
+                className="flex-1 text-xs"
+              >
+                {themeLabels[value]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </Field>
+        {values.themeStyle === "glass" &&
+          glassSliders.map(({ key, label, unit }) => (
+            <Field key={key} className="gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span aria-hidden="true" className="text-xs font-medium">
+                  {label}
+                </span>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {values[key]}
+                  {unit}
+                </span>
+              </div>
+              <Slider
+                aria-label={label}
+                value={[values[key]]}
+                min={GLASS_RANGES[key].min}
+                max={GLASS_RANGES[key].max}
+                step={GLASS_RANGES[key].step}
+                onValueChange={(next) => {
+                  const amount = Array.isArray(next) ? next[0] : next;
+                  if (amount !== undefined) setPreference(key, amount);
+                }}
+              />
+            </Field>
+          ))}
+        <div className="grid grid-cols-2 gap-3">
+          {fontGroups.map(({ key, label }) => (
+            <Field key={key} className="gap-1.5">
+              <FieldLabel htmlFor={`preference-${key}`} className="text-xs">
+                {label}
+              </FieldLabel>
+              <Select
+                value={values[key]}
+                items={fontLabels}
+                onValueChange={(value) => {
+                  if (value) setPreference(key, parsePreference(key, value));
+                }}
+              >
+                <SelectTrigger
+                  id={`preference-${key}`}
+                  size="sm"
+                  className="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {PREFERENCE_OPTIONS[key].map((font) => (
+                      <SelectItem key={font} value={font}>
+                        {fontLabels[font]}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          ))}
+        </div>
         <div className="grid grid-cols-2 gap-3">
           {colorGroups.map(({ key, label }) => (
             <Field key={key} className="gap-1.5">

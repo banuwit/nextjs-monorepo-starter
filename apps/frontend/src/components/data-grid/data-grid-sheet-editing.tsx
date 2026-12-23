@@ -119,6 +119,7 @@ export function DataGridSheetEditing({
   contextMenu = true,
   footer,
   viewKey,
+  className,
 }: {
   rowCount: number;
   columnCount: number;
@@ -136,6 +137,7 @@ export function DataGridSheetEditing({
   /** Controls at the right of the status line under the table, e.g. undo and redo. Rendered inside the editing context. */
   footer?: ReactNode;
   viewKey?: string;
+  className?: string;
 }) {
   const first = { row: 0, column: 0 };
   const [selection, setSelection] = useState<CellRange | null>(null);
@@ -336,6 +338,8 @@ export function DataGridSheetEditing({
       tabIndex:
         active || (!selection && cell.row === 0 && cell.column === 0) ? 0 : -1,
       ...{ "data-edit-cell": `${cell.row}:${cell.column}` },
+      // Lets cell content react, e.g. a placeholder with `in-data-active:`.
+      ...(active ? { "data-active": "" } : {}),
       className: cn(
         // A hand over cells that open a picker on click, a text cursor over cells that are typed into.
         "relative select-none p-0 outline-none",
@@ -568,7 +572,7 @@ export function DataGridSheetEditing({
       >
         <Root
           ref={root}
-          className="flex flex-col gap-3"
+          className={cn("flex flex-col gap-3", className)}
           onContextMenuCapture={(event) => {
             const element = (event.target as HTMLElement).closest<HTMLElement>(
               "[data-edit-cell]",
@@ -752,7 +756,12 @@ export function DataGridCellEditor({
     },
   };
   return (
-    <div className={cn("relative min-w-0", dirty && "bg-yellow-100/70 dark:bg-yellow-400/10")}>
+    <div
+      className={cn(
+        "relative min-w-0",
+        dirty && "bg-yellow-100/70 dark:bg-yellow-400/10",
+      )}
+    >
       {active ? (
         <div className="[&_[data-cell-editor]]:h-12 [&_[data-cell-editor]]:rounded-none [&_[data-cell-editor]]:border-0 [&_[data-cell-editor]]:bg-transparent! [&_[data-cell-editor]]:px-3 [&_[data-cell-editor]]:py-2 [&_[data-cell-editor]]:shadow-none [&_[data-cell-editor]]:ring-0!">
           {renderEditor ? (

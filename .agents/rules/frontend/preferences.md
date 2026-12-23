@@ -11,10 +11,12 @@ Panduan ini berlaku saat membuat atau mengubah halaman frontend, dashboard shell
 
 | Pengaturan     | Pilihan                                                    | Bawaan     | Efek                                                                                                                                                                      |
 | -------------- | ---------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fonts          | Geist, Inter, Nunito, Roboto, DM Sans, Poppins, Raleway    | Geist      | Mengubah font sans aplikasi.                                                                                                                                              |
-| Primary Color  | Blue, Indigo, Violet, Emerald, Teal, Orange, Rose, Neutral | Blue       | Mengubah warna utama, teks pendamping, dan focus ring.                                                                                                                    |
-| Sidebar Color  | Semua warna utama, White, Gray                             | Neutral    | Mengubah latar sidebar dan warna teks yang terkait. White mengikuti mode terang/gelap.                                                                                    |
-| Header Color   | Semua warna utama, White, Gray                             | White      | Mengubah latar header dan kontras teks/kontrolnya. White mengikuti mode terang/gelap.                                                                                     |
+| Theme | Default, Glassmorphism | Default | Glassmorphism membuat permukaan tembus pandang dan blur di atas latar Primary Color. |
+| Blur, Glass opacity | 0–40px (langkah 2), 40–95% (langkah 5) | 16px, 65% | Dua slider, hanya tampil saat Theme Glassmorphism. |
+| Heading Font, Body Font | Geist, Inter, Nunito, Roboto, DM Sans, Poppins, Raleway, Manrope, Plus Jakarta Sans | Geist | Mengubah font judul dan font sans aplikasi secara terpisah. |
+| Primary Color | 26 palet Tailwind (Red sampai Rose, serta kelompok abu-abu seperti Slate dan Neutral) | Blue | Mengubah warna utama, teks pendamping, dan focus ring. |
+| Sidebar Color | Semua warna utama, White | Neutral | Mengubah latar sidebar dan warna teks yang terkait. White mengikuti mode terang/gelap. |
+| Header Color | Semua warna utama, White | White | Mengubah latar header dan kontras teks/kontrolnya. White mengikuti mode terang/gelap. |
 | App Body Color | Semua warna utama                                          | Neutral    | Mengubah seluruh latar shell dashboard pada semua gaya navigasi.                                                                                                          |
 | Page Layout    | Centered, Full Width                                       | Full Width | Centered membatasi lebar `AppBody` sampai `75rem`; Full Width memakai ruang tersedia.                                                                                     |
 | Sidebar Style  | Sidebar, Inset, Floating, Header, Multi                    | Sidebar    | Mengubah varian navigasi. Header memakai menubar di bawah header pada desktop; Multi memakai rail group + panel menu; di mobile semua gaya memakai bar navigasi bawah. |
@@ -22,6 +24,23 @@ Panduan ini berlaku saat membuat atau mengubah halaman frontend, dashboard shell
 | Scale          | Small, Medium, Large                                       | Medium     | Mengubah ukuran font root menjadi `87.5%`, `100%`, atau `112.5%`, sehingga ukuran berbasis `rem` ikut berubah.                                                            |
 
 Warna utama, sidebar, header, dan app body dapat dipilih secara independen. Warna chart tidak ikut diubah. Latar shell dashboard memakai shade 50 pada mode terang dan shade 950 pada mode gelap. `AppBody` transparan agar warna shell tidak tertumpuk. Pada gaya Inset, latar di belakang sidebar mengikuti Sidebar Color. Pada gaya Floating, latar di belakang sidebar dan header memakai warna visual app body yang sama; pembungkus sticky header menutup konten yang bergulir di celah atas. Permukaan header tetap memakai Header Color, dengan radius seperti sidebar, tanpa bayangan.
+
+### Tema Glassmorphism
+
+Seluruh aturannya berada di satu blok di akhir `globals.css`, hanya aktif saat `<html data-theme-style="glass">` dan hanya di layar (bukan cetak). Komponen tidak diubah: token permukaan (`--card`, `--popover`, `--background`, …) diganti menjadi warna tembus pandang.
+
+- Pakai token warna biasa di halaman baru; tema ini mengikuti sendiri. Jangan menulis `backdrop-filter` di fitur.
+- Lapisan yang harus menutup konten di bawahnya (`sticky`, `fixed`, atau `absolute` dengan `bg-background`/`bg-muted`/`bg-card`) otomatis menjadi padat. Untuk elemen lain, pasang `data-glass="solid"`.
+- Jangan memasang `backdrop-filter` langsung pada kartu: elemen `position: fixed` di dalamnya, termasuk kartu yang sedang digeser di Board, akan salah posisi.
+
+### Content Security Policy
+
+`src/proxy.ts` mengirim CSP dengan nonce baru di setiap permintaan; aturannya di `src/lib/csp.ts`. Nonce dibaca di root layout, sehingga semua halaman dirender per permintaan.
+
+- Script inline harus memakai nonce itu. Script tanpa nonce ditolak browser.
+- Sumber luar baru (font, tile peta, API) harus didaftarkan di `lib/csp.ts` pada directive yang sesuai.
+- `src/instrumentation-client.ts` mematikan pemakaian `new Function` di Zod, karena CSP produksi melarang `eval`.
+- Setelah mengubah CSP, uji dengan `next build` lalu `next start`. Mode dev mengizinkan `unsafe-eval`, sehingga pelanggaran bisa tidak terlihat.
 
 ### Pencarian, breadcrumb, dan menu akun
 
@@ -79,8 +98,8 @@ Sumber acuan adalah [preferences-config.ts](../../../apps/frontend/src/lib/prefe
 
 | Pengaturan                                                 | Penyimpanan                                                                                                                     | Perilaku saat reload                                                                             |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Tema                                                       | Selalu mencoba menyimpan cookie `app_theme`, terlepas dari `persistToCookie`.                                                   | Memakai cookie yang valid atau tema bawaan.                                                      |
-| Font, layout, gaya sidebar, radius, scale                  | Hanya disimpan/dibaca jika `persistToCookie: true`, melalui `app_font`, `app_layout`, `app_sidebar`, `app_radius`, `app_scale`. | Saat flag `false`, kembali ke nilai bawaan. Saat `true`, memakai cookie valid atau nilai bawaan. |
+| Mode terang/gelap                                          | Selalu mencoba menyimpan cookie `app_theme`, terlepas dari `persistToCookie`.                                                   | Memakai cookie yang valid atau tema bawaan.                                                      |
+| Theme, blur, glass opacity, font, layout, gaya sidebar, radius, scale | Hanya disimpan/dibaca jika `persistToCookie: true`, melalui `app_theme_style`, `app_glass_blur`, `app_glass_opacity`, `app_heading_font`, `app_font`, `app_layout`, `app_sidebar`, `app_radius`, `app_scale`. | Saat flag `false`, kembali ke nilai bawaan. Saat `true`, memakai cookie valid atau nilai bawaan. |
 | Primary Color, Sidebar Color, Header Color, App Body Color | Tidak pernah disimpan/dibaca dari cookie, termasuk saat flag `true`.                                                            | Selalu kembali ke nilai bawaan.                                                                  |
 
 Perubahan tetap tersedia selama provider root masih terpasang, termasuk navigasi client biasa. Penyimpanan memakai browser pengguna, tanpa API, database, atau sinkronisasi akun. Cookie berlaku satu tahun, dengan `Path=/`, `SameSite=Lax`, dan `Secure` pada HTTPS. Jika penyimpanan browser diblokir, pilihan saat ini tetap diterapkan, tetapi tidak dapat diandalkan setelah reload.

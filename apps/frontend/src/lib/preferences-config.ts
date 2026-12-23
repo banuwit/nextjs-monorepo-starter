@@ -1,31 +1,82 @@
+// The Tailwind palette, in the order of https://tailwindcss.com/docs/colors.
 const COLOR_OPTIONS = [
+  "red",
+  "orange",
+  "amber",
+  "yellow",
+  "lime",
+  "green",
+  "emerald",
+  "teal",
+  "cyan",
+  "sky",
   "blue",
   "indigo",
   "violet",
-  "emerald",
-  "teal",
-  "orange",
+  "purple",
+  "fuchsia",
+  "pink",
   "rose",
+  "slate",
+  "gray",
+  "zinc",
   "neutral",
+  "stone",
+  "mauve",
+  "olive",
+  "mist",
+  "taupe",
+] as const;
+
+const SHELL_COLOR_OPTIONS = ["white", ...COLOR_OPTIONS] as const;
+
+const FONT_OPTIONS = [
+  "geist",
+  "inter",
+  "nunito",
+  "roboto",
+  "dm-sans",
+  "manrope",
+  "plus-jakarta-sans",
+  "poppins",
+  "raleway",
 ] as const;
 
 export const PREFERENCE_OPTIONS = {
   themeMode: ["light", "dark", "system"],
-  font: ["geist", "inter", "nunito", "roboto", "dm-sans", "poppins", "raleway"],
+  // "glass" = Glassmorphism: translucent, blurred surfaces over a Primary Color backdrop.
+  themeStyle: ["default", "glass"],
+  // `font` is the body font.
+  font: FONT_OPTIONS,
+  headingFont: FONT_OPTIONS,
   contentLayout: ["centered", "full-width"],
   sidebarStyle: ["sidebar", "inset", "floating", "header", "multi"],
   primaryColor: COLOR_OPTIONS,
-  sidebarColor: [...COLOR_OPTIONS, "white", "gray"],
-  headerColor: [...COLOR_OPTIONS, "white", "gray"],
+  sidebarColor: SHELL_COLOR_OPTIONS,
+  headerColor: SHELL_COLOR_OPTIONS,
   appBodyColor: COLOR_OPTIONS,
   borderRadius: ["none", "small", "medium", "large"],
   scale: ["small", "medium", "large"],
 } as const;
 
-export type PreferenceKey = keyof typeof PREFERENCE_OPTIONS;
+// Glassmorphism sliders: blur in px, glass fill opacity in %. Values snap to `step`.
+export const GLASS_RANGES = {
+  glassBlur: { min: 0, max: 40, step: 2 },
+  glassOpacity: { min: 40, max: 95, step: 5 },
+} as const;
+
+export type ChoicePreferenceKey = keyof typeof PREFERENCE_OPTIONS;
+export type NumberPreferenceKey = keyof typeof GLASS_RANGES;
 export type Preferences = {
-  [K in PreferenceKey]: (typeof PREFERENCE_OPTIONS)[K][number];
-};
+  [K in ChoicePreferenceKey]: (typeof PREFERENCE_OPTIONS)[K][number];
+} & { [K in NumberPreferenceKey]: number };
+export type PreferenceKey = keyof Preferences;
+
+export function isNumberPreference(
+  key: PreferenceKey,
+): key is NumberPreferenceKey {
+  return key in GLASS_RANGES;
+}
 
 export const DEFAULT_THEME_MODE: Preferences["themeMode"] = "light";
 
@@ -86,6 +137,132 @@ export const PRIMARY_COLORS = {
     textLight: "oklch(37.1% 0 0)",
     textDark: "oklch(87% 0 0)",
   },
+  red: {
+    label: "Red",
+    color: "oklch(57.7% 0.245 27.325)",
+    foreground: "#fff",
+    textLight: "oklch(50.5% 0.213 27.518)",
+    textDark: "oklch(80.8% 0.114 19.571)",
+  },
+  amber: {
+    label: "Amber",
+    color: "oklch(66.6% 0.179 58.318)",
+    foreground: "#000",
+    textLight: "oklch(55.5% 0.163 48.998)",
+    textDark: "oklch(87.9% 0.169 91.605)",
+  },
+  yellow: {
+    label: "Yellow",
+    color: "oklch(68.1% 0.162 75.834)",
+    foreground: "#000",
+    textLight: "oklch(55.4% 0.135 66.442)",
+    textDark: "oklch(90.5% 0.182 98.111)",
+  },
+  lime: {
+    label: "Lime",
+    color: "oklch(64.8% 0.2 131.684)",
+    foreground: "#000",
+    textLight: "oklch(53.2% 0.157 131.589)",
+    textDark: "oklch(89.7% 0.196 126.665)",
+  },
+  green: {
+    label: "Green",
+    color: "oklch(62.7% 0.194 149.214)",
+    foreground: "#000",
+    textLight: "oklch(52.7% 0.154 150.069)",
+    textDark: "oklch(87.1% 0.15 154.449)",
+  },
+  cyan: {
+    label: "Cyan",
+    color: "oklch(60.9% 0.126 221.723)",
+    foreground: "#000",
+    textLight: "oklch(52% 0.105 223.128)",
+    textDark: "oklch(86.5% 0.127 207.078)",
+  },
+  sky: {
+    label: "Sky",
+    color: "oklch(58.8% 0.158 241.966)",
+    foreground: "#000",
+    textLight: "oklch(50% 0.134 242.749)",
+    textDark: "oklch(82.8% 0.111 230.318)",
+  },
+  purple: {
+    label: "Purple",
+    color: "oklch(55.8% 0.288 302.321)",
+    foreground: "#fff",
+    textLight: "oklch(49.6% 0.265 301.924)",
+    textDark: "oklch(82.7% 0.119 306.383)",
+  },
+  fuchsia: {
+    label: "Fuchsia",
+    color: "oklch(59.1% 0.293 322.896)",
+    foreground: "#fff",
+    textLight: "oklch(51.8% 0.253 323.949)",
+    textDark: "oklch(83.3% 0.145 321.434)",
+  },
+  pink: {
+    label: "Pink",
+    color: "oklch(59.2% 0.249 0.584)",
+    foreground: "#fff",
+    textLight: "oklch(52.5% 0.223 3.958)",
+    textDark: "oklch(82.3% 0.12 346.018)",
+  },
+  slate: {
+    label: "Slate",
+    color: "oklch(44.6% 0.043 257.281)",
+    foreground: "#fff",
+    textLight: "oklch(37.2% 0.044 257.287)",
+    textDark: "oklch(86.9% 0.022 252.894)",
+  },
+  gray: {
+    label: "Gray",
+    color: "oklch(44.6% 0.03 256.802)",
+    foreground: "#fff",
+    textLight: "oklch(37.3% 0.034 259.733)",
+    textDark: "oklch(87.2% 0.01 258.338)",
+  },
+  zinc: {
+    label: "Zinc",
+    color: "oklch(44.2% 0.017 285.786)",
+    foreground: "#fff",
+    textLight: "oklch(37% 0.013 285.805)",
+    textDark: "oklch(87.1% 0.006 286.286)",
+  },
+  stone: {
+    label: "Stone",
+    color: "oklch(44.4% 0.011 73.639)",
+    foreground: "#fff",
+    textLight: "oklch(37.4% 0.01 67.558)",
+    textDark: "oklch(86.9% 0.005 56.366)",
+  },
+  mauve: {
+    label: "Mauve",
+    color: "oklch(43.5% 0.029 321.78)",
+    foreground: "#fff",
+    textLight: "oklch(36.4% 0.029 323.89)",
+    textDark: "oklch(86.5% 0.012 325.68)",
+  },
+  olive: {
+    label: "Olive",
+    color: "oklch(46.6% 0.025 107.3)",
+    foreground: "#fff",
+    textLight: "oklch(39.4% 0.023 107.4)",
+    textDark: "oklch(88% 0.011 106.6)",
+  },
+  mist: {
+    label: "Mist",
+    color: "oklch(45% 0.017 213.2)",
+    foreground: "#fff",
+    textLight: "oklch(37.8% 0.015 216)",
+    textDark: "oklch(87.2% 0.007 219.6)",
+  },
+  taupe: {
+    label: "Taupe",
+    color: "oklch(43.8% 0.017 39.3)",
+    foreground: "#fff",
+    textLight: "oklch(36.7% 0.016 35.7)",
+    textDark: "oklch(86.8% 0.007 39.5)",
+  },
 } as const satisfies Record<
   Preferences["primaryColor"],
   {
@@ -108,7 +285,27 @@ export const SIDEBAR_COLORS = {
   neutral: { label: "Neutral", light: "#262626" },
   white: { label: "White", light: "#ffffff", dark: "#0a0a0a" },
   gray: { label: "Gray", light: "#1f2937" },
-} as const;
+  red: { label: "Red", light: "oklch(44.4% 0.177 26.899)" },
+  amber: { label: "Amber", light: "oklch(47.3% 0.137 46.201)" },
+  yellow: { label: "Yellow", light: "oklch(47.6% 0.114 61.907)" },
+  lime: { label: "Lime", light: "oklch(45.3% 0.124 130.933)" },
+  green: { label: "Green", light: "oklch(44.8% 0.119 151.328)" },
+  cyan: { label: "Cyan", light: "oklch(45% 0.085 224.283)" },
+  sky: { label: "Sky", light: "oklch(44.3% 0.11 240.79)" },
+  purple: { label: "Purple", light: "oklch(43.8% 0.218 303.724)" },
+  fuchsia: { label: "Fuchsia", light: "oklch(45.2% 0.211 324.591)" },
+  pink: { label: "Pink", light: "oklch(45.9% 0.187 3.815)" },
+  slate: { label: "Slate", light: "oklch(27.9% 0.041 260.031)" },
+  zinc: { label: "Zinc", light: "oklch(27.4% 0.006 286.033)" },
+  stone: { label: "Stone", light: "oklch(26.8% 0.007 34.298)" },
+  mauve: { label: "Mauve", light: "oklch(26.3% 0.024 320.12)" },
+  olive: { label: "Olive", light: "oklch(28.6% 0.016 107.4)" },
+  mist: { label: "Mist", light: "oklch(27.5% 0.011 216.9)" },
+  taupe: { label: "Taupe", light: "oklch(26.8% 0.011 36.5)" },
+} as const satisfies Record<
+  Preferences["sidebarColor"],
+  { label: string; light: string; dark?: string }
+>;
 
 // Porsi warna asli saat Sidebar/Header Color dirender di mode gelap (sisanya hitam).
 const DARK_MODE_COLOR_MIX = "55%";
@@ -146,6 +343,78 @@ export const SURFACE_COLORS = {
   neutral: {
     light: "oklch(98.5% 0 0)",
     dark: "oklch(14.5% 0 0)",
+  },
+  red: {
+    light: "oklch(97.1% 0.013 17.38)",
+    dark: "oklch(25.8% 0.092 26.042)",
+  },
+  amber: {
+    light: "oklch(98.7% 0.022 95.277)",
+    dark: "oklch(27.9% 0.077 45.635)",
+  },
+  yellow: {
+    light: "oklch(98.7% 0.026 102.212)",
+    dark: "oklch(28.6% 0.066 53.813)",
+  },
+  lime: {
+    light: "oklch(98.6% 0.031 120.757)",
+    dark: "oklch(27.4% 0.072 132.109)",
+  },
+  green: {
+    light: "oklch(98.2% 0.018 155.826)",
+    dark: "oklch(26.6% 0.065 152.934)",
+  },
+  cyan: {
+    light: "oklch(98.4% 0.019 200.873)",
+    dark: "oklch(30.2% 0.056 229.695)",
+  },
+  sky: {
+    light: "oklch(97.7% 0.013 236.62)",
+    dark: "oklch(29.3% 0.066 243.157)",
+  },
+  purple: {
+    light: "oklch(97.7% 0.014 308.299)",
+    dark: "oklch(29.1% 0.149 302.717)",
+  },
+  fuchsia: {
+    light: "oklch(97.7% 0.017 320.058)",
+    dark: "oklch(29.3% 0.136 325.661)",
+  },
+  pink: {
+    light: "oklch(97.1% 0.014 343.198)",
+    dark: "oklch(28.4% 0.109 3.907)",
+  },
+  slate: {
+    light: "oklch(98.4% 0.003 247.858)",
+    dark: "oklch(12.9% 0.042 264.695)",
+  },
+  gray: {
+    light: "oklch(98.5% 0.002 247.839)",
+    dark: "oklch(13% 0.028 261.692)",
+  },
+  zinc: {
+    light: "oklch(98.5% 0 0)",
+    dark: "oklch(14.1% 0.005 285.823)",
+  },
+  stone: {
+    light: "oklch(98.5% 0.001 106.423)",
+    dark: "oklch(14.7% 0.004 49.25)",
+  },
+  mauve: {
+    light: "oklch(98.5% 0 0)",
+    dark: "oklch(14.5% 0.008 326)",
+  },
+  olive: {
+    light: "oklch(98.8% 0.003 106.5)",
+    dark: "oklch(15.3% 0.006 107.1)",
+  },
+  mist: {
+    light: "oklch(98.7% 0.002 197.1)",
+    dark: "oklch(14.8% 0.004 228.8)",
+  },
+  taupe: {
+    light: "oklch(98.6% 0.002 67.8)",
+    dark: "oklch(14.7% 0.004 49.3)",
   },
 } as const satisfies Record<
   Preferences["primaryColor"],
@@ -189,6 +458,31 @@ export function preferenceColorStyle(
   };
 }
 
+// Coloured sidebar/header glass never goes below this, so its white text stays above 4.5:1.
+const GLASS_TINTED_MIN_OPACITY = 80;
+
+// Inline variables read by the Glassmorphism rules in globals.css. Only the given values are
+// returned, so one slider can be applied without touching the other. The two derived
+// percentages are computed here because `max()` inside `color-mix()` is not safe to rely on.
+export function preferenceGlassStyle(
+  values: Partial<Pick<Preferences, NumberPreferenceKey>>,
+): Record<string, string> {
+  const style: Record<string, string> = {};
+  if (values.glassBlur !== undefined)
+    style["--app-glass-blur"] =
+      `${parsePreference("glassBlur", values.glassBlur)}px`;
+  if (values.glassOpacity !== undefined) {
+    const opacity = parsePreference("glassOpacity", values.glassOpacity);
+    style["--app-glass-opacity"] = `${opacity}%`;
+    // Menus, dialogs and toasts: halfway to opaque, to stay readable over page content.
+    style["--app-glass-opacity-strong"] =
+      `${Math.max(GLASS_TINTED_MIN_OPACITY, Math.round((opacity + 100) / 2))}%`;
+    style["--app-glass-opacity-tinted"] =
+      `${Math.max(GLASS_TINTED_MIN_OPACITY, opacity)}%`;
+  }
+  return style;
+}
+
 export const PREFERENCES_CONFIG: {
   showPreferences: boolean;
   persistToCookie: boolean;
@@ -198,7 +492,11 @@ export const PREFERENCES_CONFIG: {
   // Theme is always saved; colors are never saved. Other preferences follow this flag.
   persistToCookie: false,
   defaults: {
+    themeStyle: "default",
+    glassBlur: 16,
+    glassOpacity: 65,
     font: "geist",
+    headingFont: "geist",
     contentLayout: "full-width",
     sidebarStyle: "sidebar",
     primaryColor: "blue",
@@ -212,7 +510,11 @@ export const PREFERENCES_CONFIG: {
 
 const COOKIE_NAMES = {
   themeMode: "app_theme",
+  themeStyle: "app_theme_style",
+  glassBlur: "app_glass_blur",
+  glassOpacity: "app_glass_opacity",
   font: "app_font",
+  headingFont: "app_heading_font",
   contentLayout: "app_layout",
   sidebarStyle: "app_sidebar",
   primaryColor: null,
@@ -223,11 +525,27 @@ const COOKIE_NAMES = {
   scale: "app_scale",
 } as const;
 
+function parseNumberPreference(key: NumberPreferenceKey, value: unknown) {
+  const { min, max, step } = GLASS_RANGES[key];
+  const number =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : Number.NaN;
+  if (!Number.isFinite(number)) return PREFERENCES_CONFIG.defaults[key];
+  const snapped = min + Math.round((number - min) / step) * step;
+  return Math.min(max, Math.max(min, snapped));
+}
+
 export function parsePreference<K extends PreferenceKey>(
   key: K,
   value: unknown,
 ): Preferences[K] {
-  const options: readonly unknown[] = PREFERENCE_OPTIONS[key];
+  if (isNumberPreference(key))
+    return parseNumberPreference(key, value) as Preferences[K];
+  const options: readonly unknown[] =
+    PREFERENCE_OPTIONS[key as ChoicePreferenceKey];
   const defaults: Preferences = {
     themeMode: DEFAULT_THEME_MODE,
     ...PREFERENCES_CONFIG.defaults,
