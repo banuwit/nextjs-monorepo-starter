@@ -40,6 +40,12 @@ const fields: CrudField<NewPageExample>[] = [
     type: "textarea",
     placeholder: "Kegunaan parameter ini…",
   },
+  {
+    name: "color",
+    label: "Warna penanda",
+    format: "hex-color",
+    description: "Tampil sebagai titik di samping key pada daftar.",
+  },
   { name: "isActive", label: "Parameter aktif", type: "boolean" },
 ];
 
@@ -56,6 +62,7 @@ export function NewPageForm(props: CrudFormProps<NewPageExample>) {
         type: "string",
         description: "",
         isActive: true,
+        color: "",
       }}
     />
   );

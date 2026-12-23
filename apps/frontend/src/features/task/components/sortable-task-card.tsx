@@ -10,14 +10,17 @@ import type { ColumnId, Task } from "../types/task";
 export function SortableTaskCard({
   task,
   columnId,
+  onOpen,
 }: {
   task: Task;
   columnId: ColumnId;
+  onOpen: (taskId: string) => void;
 }) {
   const {
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -28,7 +31,11 @@ export function SortableTaskCard({
 
   return (
     <div
-      ref={setNodeRef}
+      // As the activator, only the card itself starts a keyboard drag, not the title button in it.
+      ref={(node) => {
+        setNodeRef(node);
+        setActivatorNodeRef(node);
+      }}
       style={{
         transform: transform
           ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
@@ -38,9 +45,10 @@ export function SortableTaskCard({
       className={cn("touch-none", isDragging && "opacity-30")}
       {...attributes}
       {...listeners}
+      role="group"
       aria-label={`Move ${task.title}`}
     >
-      <TaskCard task={task} columnId={columnId} />
+      <TaskCard task={task} columnId={columnId} onOpen={onOpen} />
     </div>
   );
 }

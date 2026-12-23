@@ -59,7 +59,7 @@ Tombol window di header (hanya `md` ke atas) menyalakan mode window: klik menu d
 - Dialog form memakai `useConfirmClose` dari [discard-changes-dialog.tsx](../../../apps/frontend/src/components/discard-changes-dialog.tsx) untuk Escape, klik di luar, ×, dan Batal. Jangan menyalin dialog konfirmasinya. Bila halaman di belakang dialog juga bisa punya isian, kirim `dirty` milik form sebagai argumen kedua.
 - Panel detail di samping kanvas (`/structure`, `/process`) memeriksa `hasUnsavedChanges(window)` sebelum pilihan berganti, lalu memakai `DiscardChangesDialog`.
 - `AppMultiSidebarPanel` memakai susunan elemen yang sama di semua gaya sidebar. Jangan dibuat bercabang: ganti gaya akan memuat ulang halaman dan isi window.
-- Header CSP/`X-Frame-Options` yang melarang iframe same-origin akan mematikan fitur ini.
+- Header CSP/`X-Frame-Options` yang melarang iframe same-origin akan mematikan fitur ini. `next.config.js` memakai `SAMEORIGIN`; jangan diganti `DENY`.
 
 ### Pintasan
 

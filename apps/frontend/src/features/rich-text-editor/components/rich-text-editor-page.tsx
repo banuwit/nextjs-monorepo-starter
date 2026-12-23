@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Toaster, toast } from "@/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 import {
   Popover,
   PopoverContent,
@@ -414,7 +414,6 @@ export function RichTextEditorPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <Toaster />
     </AppBody>
   );
 }

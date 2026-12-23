@@ -2,6 +2,7 @@
 import { RequiredMark } from "@/components/form/required-mark";
 import { Fragment, useId, useState } from "react";
 import type { z } from "zod";
+import { FormColorPicker } from "@/components/form/form-color-picker";
 import { FormDatePicker } from "@/components/form/form-date-picker";
 import { FormSelect } from "@/components/form/form-select";
 import { Button } from "@/components/ui/button";
@@ -55,7 +56,7 @@ export type CrudField<T> = {
   wide?: boolean;
   /** Shown but not editable, e.g. a value the system works out. */
   readOnly?: boolean;
-  /** Optional text must be a hex color such as `#047857` when filled in. */
+  /** Text field shown as a color picker; saves a hex color such as `#047857`, or `""` when cleared. */
   format?: "hex-color";
   /** Show the field only while another field holds this value, e.g. a route path for pages. */
   showIf?: { field: keyof T & string; value: string };
@@ -188,19 +189,27 @@ export function CrudForm<T extends CrudRecord>({
           await onSave(result.data, original);
         } catch (error) {
           // API errors carry a stable message and, for validation/conflicts, messages per field.
-          const details = (error as { details?: Record<string, string[]> | null }).details;
+          const details = (
+            error as { details?: Record<string, string[]> | null }
+          ).details;
           if (details) {
             const next = Object.fromEntries(
               Object.entries(details)
                 .filter(([name]) => fields.some((field) => field.name === name))
-                .map(([name, messages]) => [name, messages[0] ?? "Nilai tidak valid."]),
+                .map(([name, messages]) => [
+                  name,
+                  messages[0] ?? "Nilai tidak valid.",
+                ]),
             );
             setErrors(next);
             const invalid = fields.find((field) => next[field.name]);
-            if (invalid) document.getElementById(`${formId}-${invalid.name}`)?.focus();
+            if (invalid)
+              document.getElementById(`${formId}-${invalid.name}`)?.focus();
           }
           setSubmitError(
-            error instanceof Error && error.message ? error.message : "Gagal menyimpan perubahan. Coba lagi.",
+            error instanceof Error && error.message
+              ? error.message
+              : "Gagal menyimpan perubahan. Coba lagi.",
           );
         } finally {
           setPending(false);
@@ -273,7 +282,9 @@ export function CrudForm<T extends CrudRecord>({
                   <FormSelect
                     {...props}
                     // Remount when the parent changes so a stale pick is dropped.
-                    key={field.dependsOn ? currentValue(field.dependsOn) : "self"}
+                    key={
+                      field.dependsOn ? currentValue(field.dependsOn) : "self"
+                    }
                     options={
                       field.dependsOn
                         ? (field.options ?? []).filter(
@@ -335,6 +346,19 @@ export function CrudForm<T extends CrudRecord>({
                     toYear={new Date().getFullYear() + 10}
                     onValueChange={() => onDirty?.()}
                   />
+                ) : field.format === "hex-color" ? (
+                  <FormColorPicker
+                    id={props.id}
+                    name={props.name}
+                    disabled={props.disabled}
+                    required={props.required}
+                    aria-invalid={props["aria-invalid"]}
+                    aria-describedby={props["aria-describedby"]}
+                    aria-labelledby={`${id}-label`}
+                    defaultValue={String(value ?? "")}
+                    placeholder={field.placeholder}
+                    onValueChange={onDirty}
+                  />
                 ) : field.type === "textarea" ? (
                   <Textarea
                     {...props}
@@ -348,7 +372,9 @@ export function CrudForm<T extends CrudRecord>({
                     type={field.type ?? "text"}
                     readOnly={field.readOnly}
                     className={field.readOnly ? "bg-muted" : undefined}
-                    defaultValue={field.type === "password" ? "" : String(value ?? "")}
+                    defaultValue={
+                      field.type === "password" ? "" : String(value ?? "")
+                    }
                     placeholder={field.placeholder}
                     autoComplete={
                       field.type === "email"
@@ -365,7 +391,9 @@ export function CrudForm<T extends CrudRecord>({
                   </FieldDescription>
                 )}
                 {errors[field.name] && (
-                  <FieldError id={`${id}-error`}>{errors[field.name]}</FieldError>
+                  <FieldError id={`${id}-error`}>
+                    {errors[field.name]}
+                  </FieldError>
                 )}
               </Field>
             </Fragment>

@@ -47,10 +47,14 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Toaster } from "@/components/ui/toast";
 
 import { TaskFormDialog } from "./task-form-dialog";
-import { selectTasks, mergeVisibleBoard } from "../utils/task-board-operations";
+import {
+  mergeVisibleBoard,
+  moveTask,
+  selectTasks,
+  setTaskChecklists,
+} from "../utils/task-board-operations";
 
 import { columnIds, columns } from "@/mocks/task.mock";
 import { KanbanColumn } from "./kanban-column";
@@ -58,6 +62,7 @@ import dynamic from "next/dynamic";
 import { KanbanList } from "./kanban-list";
 import { KanbanTable } from "./kanban-table";
 import { TaskCard } from "./task-card";
+import { TaskDetailSheet } from "./task-detail-sheet";
 import type {
   BoardState,
   ColumnId,
@@ -100,6 +105,11 @@ export function Kanban({ initialBoard }: KanbanProps) {
   );
   const [addTo, setAddTo] = React.useState<ColumnId>("ideas");
   const [addOpen, setAddOpen] = React.useState(false);
+  // The id stays after closing so the sheet keeps its content while it slides out.
+  const [detailId, setDetailId] = React.useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = React.useState(false);
+  const detailTask = detailId ? findTask(board, detailId) : undefined;
+  const detailColumn = detailId ? findColumnId(board, detailId) : undefined;
   const selected = selectTasks(board, { query, priority, sort });
   const visibleBoard = Object.fromEntries(
     columnIds.map((id) => [
@@ -107,6 +117,11 @@ export function Kanban({ initialBoard }: KanbanProps) {
       selected.filter((item) => item.columnId === id).map((item) => item.task),
     ]),
   ) as BoardState;
+
+  function openTask(taskId: string) {
+    setDetailId(taskId);
+    setDetailOpen(true);
+  }
 
   function openAdd(columnId: ColumnId) {
     setAddTo(columnId);
@@ -361,6 +376,7 @@ export function Kanban({ initialBoard }: KanbanProps) {
                     column={column}
                     tasks={visibleBoard[column.id]}
                     onAdd={openAdd}
+                    onOpen={openTask}
                   />
                 ))}
               </SortableContext>
@@ -384,6 +400,7 @@ export function Kanban({ initialBoard }: KanbanProps) {
           columnOrder={columnOrder}
           onBoardChange={updateVisibleBoard}
           onAdd={openAdd}
+          onOpen={openTask}
         />
       ) : null}
 
@@ -396,6 +413,7 @@ export function Kanban({ initialBoard }: KanbanProps) {
                 )
               : selected
           }
+          onOpen={openTask}
         />
       ) : null}
 
@@ -404,6 +422,24 @@ export function Kanban({ initialBoard }: KanbanProps) {
           board={visibleBoard}
           columnOrder={columnOrder}
           onBoardChange={updateVisibleBoard}
+          onOpen={openTask}
+        />
+      ) : null}
+      {detailTask && detailColumn ? (
+        <TaskDetailSheet
+          key={detailTask.id}
+          task={detailTask}
+          columnId={detailColumn}
+          open={detailOpen}
+          onClose={() => setDetailOpen(false)}
+          onMove={(columnId) =>
+            setBoard((current) => moveTask(current, detailTask.id, columnId))
+          }
+          onChecklistsChange={(checklists) =>
+            setBoard((current) =>
+              setTaskChecklists(current, detailTask.id, checklists),
+            )
+          }
         />
       ) : null}
       <TaskFormDialog
@@ -417,7 +453,6 @@ export function Kanban({ initialBoard }: KanbanProps) {
           }))
         }
       />
-      <Toaster />
     </div>
   );
 }

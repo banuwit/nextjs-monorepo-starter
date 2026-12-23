@@ -25,7 +25,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Toaster, toast } from "@/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 import {
   initialAccessMatrix,
   permissionPages,
@@ -290,7 +290,6 @@ export function AccessManagementPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <Toaster />
     </AppBody>
   );
 }

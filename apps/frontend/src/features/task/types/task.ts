@@ -30,6 +30,14 @@ export type TaskOwnerProfile = {
   tone: string;
 };
 
+export type TaskChecklistItem = { id: string; text: string; done: boolean };
+
+export type TaskChecklist = {
+  id: string;
+  title: string;
+  items: TaskChecklistItem[];
+};
+
 export type Task = {
   id: string;
   title: string;
@@ -41,6 +49,8 @@ export type Task = {
   owner: TaskOwnerProfile;
   team: TaskTeam;
   insights: TaskInsight[];
+  /** To-do groups; while they have items, `progress` follows them. */
+  checklists?: TaskChecklist[];
 };
 
 export type BoardState = Record<ColumnId, Task[]>;

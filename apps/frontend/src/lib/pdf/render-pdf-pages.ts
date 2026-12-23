@@ -5,7 +5,8 @@ GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url,
 ).toString();
 
-export async function renderDraftPreviewPdf(blob: Blob) {
+/** Renders every page of a PDF to a PNG (data URL, 2× scale) with its text, for preview and printing. */
+export async function renderPdfPages(blob: Blob) {
   const task = getDocument({
     data: new Uint8Array(await blob.arrayBuffer()),
     useSystemFonts: true,

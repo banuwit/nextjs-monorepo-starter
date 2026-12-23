@@ -335,6 +335,7 @@ Yang perlu diperhatikan saat membaca atau mengirim JSON ini:
 
 - `src/components/reui/{filters,cascader}` dipasang dengan `pnpm dlx shadcn@latest add @reui/filters` dari `apps/frontend`; registry `@reui` terdaftar di `components.json`.
 - Jangan biarkan CLI menimpa `src/components/ui/button.tsx`: file itu berisi token Preferences (`--app-primary-hover`, `text-primary-text`). Pasang tanpa `--overwrite` dan periksa diff `ui/` setelahnya.
+- `src/components/reui/color-picker.tsx` juga kode vendor ReUI; pakai lewat `FormColorPicker` di `components/form/`.
 - Perubahan lokal pada vendor hanya perbaikan tipe untuk `noUncheckedIndexedAccess` dan penghapusan dua komentar `eslint-disable` yang merujuk aturan yang tidak terpasang. Menjalankan ulang `shadcn add` dengan overwrite akan menghapusnya; ulangi perbaikan sampai `check-types` lolos.
 - Aturan React Compiler (`react-hooks/set-state-in-effect`, `react-hooks/refs`, `react-hooks/exhaustive-deps`) dimatikan khusus `src/components/reui/**` di `eslint.config.js`. Jangan memperluas override ini ke kode aplikasi.
 - Jangan memasang Data Grid ReUI; gunakan `DataGridClient`/`DataGridServer` global.

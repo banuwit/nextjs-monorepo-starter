@@ -59,6 +59,11 @@ export const crudSchemas = {
       description: z.string().trim().max(500),
       type: z.enum(["string", "number", "boolean", "json"]),
       isActive: z.boolean(),
+      // Optional: records saved in the browser before this field existed lack it.
+      color: z
+        .string()
+        .regex(/^(#[0-9a-f]{6})?$/i, "Gunakan warna hex, misalnya #047857.")
+        .optional(),
     })
     .superRefine((item, context) => {
       let valid = true;

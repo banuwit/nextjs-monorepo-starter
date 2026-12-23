@@ -78,9 +78,42 @@ export const initialBoard: BoardState = {
         "Model Tender, Award/L1, Work Order, allocation, salary, and documents.",
       priority: "High",
       dueDate: "2026-06-14",
-      progress: 10,
+      progress: 20,
       owner: taskOwners.arham,
       team: "Product",
+      checklists: [
+        {
+          id: "tender-workflow-map-list-1",
+          title: "Mapping",
+          items: [
+            {
+              id: "tender-workflow-map-1-1",
+              text: "List the tender stages",
+              done: true,
+            },
+            {
+              id: "tender-workflow-map-1-2",
+              text: "Draw the work order flow",
+              done: false,
+            },
+            {
+              id: "tender-workflow-map-1-3",
+              text: "Review with finance",
+              done: false,
+            },
+            {
+              id: "tender-workflow-map-1-4",
+              text: "Agree on document names",
+              done: false,
+            },
+            {
+              id: "tender-workflow-map-1-5",
+              text: "Publish the map",
+              done: false,
+            },
+          ],
+        },
+      ],
       insights: [
         { label: "Comments", count: 7 },
         { label: "Documents", count: 3 },
@@ -216,9 +249,48 @@ export const initialBoard: BoardState = {
         "Model parties, employees, tenders, work orders, salary imports, and documents.",
       priority: "High",
       dueDate: "2026-06-26",
-      progress: 65,
+      progress: 60,
       owner: taskOwners.arham,
       team: "Data",
+      checklists: [
+        {
+          id: "sqlite-drizzle-schema-list-1",
+          title: "Build",
+          items: [
+            {
+              id: "sqlite-drizzle-schema-1-1",
+              text: "Define the schema",
+              done: true,
+            },
+            {
+              id: "sqlite-drizzle-schema-1-2",
+              text: "Write the first migration",
+              done: true,
+            },
+            {
+              id: "sqlite-drizzle-schema-1-3",
+              text: "Add seed data",
+              done: false,
+            },
+          ],
+        },
+        {
+          id: "sqlite-drizzle-schema-list-2",
+          title: "Checks",
+          items: [
+            {
+              id: "sqlite-drizzle-schema-2-1",
+              text: "Test the migration on a copy",
+              done: true,
+            },
+            {
+              id: "sqlite-drizzle-schema-2-2",
+              text: "Document the rollback",
+              done: false,
+            },
+          ],
+        },
+      ],
       insights: [
         { label: "Attachments", count: 5 },
         { label: "Comments", count: 11 },

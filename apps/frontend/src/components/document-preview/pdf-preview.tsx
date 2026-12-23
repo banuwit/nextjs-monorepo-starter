@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+"use client";
+
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
@@ -10,14 +12,40 @@ import {
   RefreshCwIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { useDraftPreviewExport } from "../hooks/use-draft-preview-export";
+import type { PdfOutput } from "@/hooks/use-pdf-document";
+import { cn } from "@/lib/utils";
 
-export function DraftPreviewPreview({
+/**
+ * Preview of a generated PDF, one A4 page at a time, with Print and PDF (download) buttons.
+ * Printing sends the page images to the printer, so paper matches the preview. Build `output` with
+ * `usePdfDocument`.
+ */
+export function PdfPreview({
   output,
-  onValidate,
+  onDownload,
+  label,
+  heading,
+  invalidMessage = "Complete the required details to see your preview.",
+  className,
+  headerClassName,
+  stageClassName,
 }: {
-  output: ReturnType<typeof useDraftPreviewExport>;
-  onValidate: () => void;
+  output: Pick<
+    PdfOutput,
+    "file" | "ready" | "busy" | "valid" | "error" | "retry"
+  >;
+  /** Runs when PDF is pressed; validate first when the source can be incomplete. */
+  onDownload: () => void;
+  /** Noun of the document in labels and alt text, e.g. "Invoice" or "Minutes". */
+  label: string;
+  /** Replaces the default title and subtitle at the left of the header. */
+  heading?: ReactNode;
+  invalidMessage?: string;
+  className?: string;
+  /** Classes for the header row, e.g. room for a dialog's close button. */
+  headerClassName?: string;
+  /** Classes for the page area, e.g. its height. */
+  stageClassName?: string;
 }) {
   const printRoot = useRef<HTMLDivElement>(null);
   const [printing, setPrinting] = useState(false);
@@ -26,6 +54,7 @@ export function DraftPreviewPreview({
   const pages = output.file?.pages ?? [];
   const selectedIndex = Math.min(pageIndex, Math.max(0, pages.length - 1));
   const page = pages[selectedIndex];
+  const noun = label.toLowerCase();
 
   async function print() {
     if (!output.ready) return;
@@ -50,16 +79,26 @@ export function DraftPreviewPreview({
   return (
     <>
       <section
-        aria-label="Draft Preview"
-        className="min-w-0 self-start overflow-hidden rounded-xl border border-border bg-card text-card-foreground @min-[900px]/main:sticky @min-[900px]/main:top-28"
+        aria-label={`${label} preview`}
+        className={cn(
+          "min-w-0 self-start overflow-hidden rounded-xl border border-border bg-card text-card-foreground",
+          className,
+        )}
       >
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
-          <div>
-            <h2 className="text-sm font-medium">Print preview</h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              A4 · Fits the entire page
-            </p>
-          </div>
+        <header
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3",
+            headerClassName,
+          )}
+        >
+          {heading ?? (
+            <div>
+              <h2 className="text-sm font-medium">Print preview</h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                A4 · Fits the entire page
+              </p>
+            </div>
+          )}
           <div className="flex gap-2">
             <Button
               type="button"
@@ -74,7 +113,7 @@ export function DraftPreviewPreview({
               type="button"
               variant="outline"
               disabled={output.busy}
-              onClick={onValidate}
+              onClick={onDownload}
             >
               <DownloadIcon />
               PDF
@@ -82,9 +121,12 @@ export function DraftPreviewPreview({
           </div>
         </header>
         <div
-          data-draft-preview-preview-stage
+          data-pdf-preview-stage
           aria-busy={output.busy}
-          className="relative flex h-[clamp(16rem,calc(100dvh-var(--app-chrome-height)-15rem),50rem)] items-center justify-center overflow-hidden bg-muted/60 p-4 sm:p-6"
+          className={cn(
+            "relative flex h-[clamp(16rem,calc(100dvh-var(--app-chrome-height)-15rem),50rem)] items-center justify-center overflow-hidden bg-muted/60 p-4 sm:p-6",
+            stageClassName,
+          )}
         >
           {page ? (
             <figure className="contents">
@@ -93,7 +135,7 @@ export function DraftPreviewPreview({
                 src={page.image}
                 width={page.width}
                 height={page.height}
-                alt={`Draft Preview page ${selectedIndex + 1} of ${pages.length}`}
+                alt={`${label} page ${selectedIndex + 1} of ${pages.length}`}
                 className="h-auto max-h-full w-auto max-w-full object-contain shadow-sm"
                 loading="eager"
               />
@@ -108,7 +150,7 @@ export function DraftPreviewPreview({
                 ? "Preview unavailable."
                 : output.valid
                   ? "Preparing your preview…"
-                  : "Complete the required details to see your preview."}
+                  : invalidMessage}
             </div>
           )}
           {(output.busy || !output.valid || output.error) && page && (
@@ -149,7 +191,7 @@ export function DraftPreviewPreview({
               type="button"
               variant="outline"
               size="icon-sm"
-              aria-label="Previous draft preview page"
+              aria-label={`Previous ${noun} page`}
               disabled={selectedIndex === 0 || output.busy}
               onClick={() => setPageIndex(selectedIndex - 1)}
             >
@@ -165,7 +207,7 @@ export function DraftPreviewPreview({
               type="button"
               variant="outline"
               size="icon-sm"
-              aria-label="Next draft preview page"
+              aria-label={`Next ${noun} page`}
               disabled={selectedIndex >= pages.length - 1 || output.busy}
               onClick={() => setPageIndex(selectedIndex + 1)}
             >
@@ -182,11 +224,7 @@ export function DraftPreviewPreview({
       {output.ready &&
         output.file &&
         createPortal(
-          <div
-            ref={printRoot}
-            data-playground-draft-preview-print-root
-            aria-hidden="true"
-          >
+          <div ref={printRoot} data-pdf-print-root aria-hidden="true">
             {pages.map((page, index) => (
               <Image
                 key={index}

@@ -28,6 +28,7 @@ import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 import { columns } from "@/mocks/task.mock";
+import { taskOpenId } from "./task-detail-sheet";
 import {
   TaskDueDate,
   TaskInsights,
@@ -43,6 +44,7 @@ interface KanbanListProps {
   columnOrder: ColumnId[];
   onBoardChange: (board: BoardState) => void;
   onAdd: (columnId: ColumnId) => void;
+  onOpen: (taskId: string) => void;
 }
 
 export function KanbanList({
@@ -50,6 +52,7 @@ export function KanbanList({
   columnOrder,
   onBoardChange,
   onAdd,
+  onOpen,
 }: KanbanListProps) {
   const orderedColumns = columnOrder.flatMap(
     (columnId) => columns.find((column) => column.id === columnId) ?? [],
@@ -88,6 +91,7 @@ export function KanbanList({
               column={column}
               tasks={board[column.id]}
               onAdd={onAdd}
+              onOpen={onOpen}
             />
           ))}
         </div>
@@ -100,10 +104,12 @@ function KanbanListGroup({
   column,
   tasks,
   onAdd,
+  onOpen,
 }: {
   column: Column;
   tasks: Task[];
   onAdd: (columnId: ColumnId) => void;
+  onOpen: (taskId: string) => void;
 }) {
   const { isOver, setNodeRef } = useDroppable({
     id: column.id,
@@ -162,6 +168,7 @@ function KanbanListGroup({
                   key={task.id}
                   task={task}
                   columnId={column.id}
+                  onOpen={onOpen}
                 />
               ))}
             </ul>
@@ -188,9 +195,11 @@ function KanbanListGroup({
 function KanbanListItem({
   task,
   columnId,
+  onOpen,
 }: {
   task: Task;
   columnId: ColumnId;
+  onOpen: (taskId: string) => void;
 }) {
   const isDone = columnId === "shipped";
   const {
@@ -234,8 +243,15 @@ function KanbanListItem({
             >
               <GripVertical />
             </Button>
-            <h3 className="min-w-0 truncate font-medium text-sm leading-none">
-              {task.title}
+            <h3 className="min-w-0 font-medium text-sm">
+              <button
+                type="button"
+                id={taskOpenId(task.id)}
+                className="block w-full truncate rounded-sm text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                onClick={() => onOpen(task.id)}
+              >
+                {task.title}
+              </button>
             </h3>
             <TaskPriorityBadge priority={task.priority} />
           </div>

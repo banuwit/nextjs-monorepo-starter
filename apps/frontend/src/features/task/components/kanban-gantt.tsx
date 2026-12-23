@@ -38,6 +38,7 @@ interface KanbanGanttProps {
   board: BoardState;
   columnOrder: ColumnId[];
   onBoardChange: (board: BoardState) => void;
+  onOpen: (taskId: string) => void;
 }
 
 /** Bar length and hue per board column, so each phase reads as its own band. */
@@ -126,6 +127,7 @@ export function KanbanGantt({
   board,
   columnOrder,
   onBoardChange,
+  onOpen,
 }: KanbanGanttProps) {
   const timeline = React.useMemo(
     () => buildTimeline(board, columnOrder, new Date()),
@@ -282,6 +284,9 @@ export function KanbanGantt({
               selectSlot: false,
             }}
             onEventUpdate={handleEventUpdate}
+            onEventClick={(occurrence) => {
+              if (occurrence.event.data) onOpen(occurrence.event.data.id);
+            }}
             canReorderResource={canReorderTask}
             onResourceReorder={handleResourceReorder}
             rowCheckboxes={false}

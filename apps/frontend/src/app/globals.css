@@ -472,35 +472,35 @@ html[data-scale="large"] {
   }
 }
 
-[data-playground-draft-preview-print-root] {
+[data-pdf-print-root] {
   display: none;
 }
 
 @media print {
-  @page playground-draft-preview {
+  @page pdf-preview {
     size: A4;
     margin: 0;
   }
 
-  body:has([data-playground-draft-preview-print-root]) {
+  body:has([data-pdf-print-root]) {
     margin: 0 !important;
     padding: 0 !important;
     background: white !important;
   }
 
-  body:has([data-playground-draft-preview-print-root]) > :not([data-playground-draft-preview-print-root]) {
+  body:has([data-pdf-print-root]) > :not([data-pdf-print-root]) {
     display: none !important;
   }
 
-  [data-playground-draft-preview-print-root] {
+  [data-pdf-print-root] {
     display: block;
     color-scheme: light;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
-  [data-playground-draft-preview-print-root] img {
-    page: playground-draft-preview;
+  [data-pdf-print-root] img {
+    page: pdf-preview;
     display: block;
     width: 210mm;
     height: 297mm;
@@ -508,7 +508,7 @@ html[data-scale="large"] {
     break-inside: avoid;
   }
 
-  [data-playground-draft-preview-print-root] img:last-child {
+  [data-pdf-print-root] img:last-child {
     break-after: auto;
   }
 }

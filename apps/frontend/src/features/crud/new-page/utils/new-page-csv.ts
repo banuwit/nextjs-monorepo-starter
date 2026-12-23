@@ -104,6 +104,8 @@ export function parseNewPageCsv(
       type,
       description,
       isActive: status === "aktif",
+      // Not a CSV column: an update keeps the color the record has.
+      color: match?.color,
     });
     if (parsed.success) records.push(parsed.data);
     else

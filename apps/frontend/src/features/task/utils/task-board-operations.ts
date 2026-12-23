@@ -1,4 +1,10 @@
-import type { BoardState, ColumnId, Task, TaskPriority } from "../types/task";
+import type {
+  BoardState,
+  ColumnId,
+  Task,
+  TaskChecklist,
+  TaskPriority,
+} from "../types/task";
 
 export type TaskSort = "default" | "due" | "priority";
 
@@ -30,6 +36,37 @@ export function moveTask(
       : targetIndex;
   next[targetColumn].splice(Math.max(0, insertionIndex), 0, task);
   return next;
+}
+
+/** Share of checked items over all groups, or null without items. */
+export function checklistProgress(checklists: TaskChecklist[]): number | null {
+  const items = checklists.flatMap((group) => group.items);
+  if (!items.length) return null;
+  return Math.round(
+    (items.filter((item) => item.done).length / items.length) * 100,
+  );
+}
+
+/** Replace the to-do groups of a task; its progress follows them while they have items. */
+export function setTaskChecklists(
+  board: BoardState,
+  taskId: string,
+  checklists: TaskChecklist[],
+): BoardState {
+  return Object.fromEntries(
+    Object.entries(board).map(([column, tasks]) => [
+      column,
+      tasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              checklists,
+              progress: checklistProgress(checklists) ?? task.progress,
+            }
+          : task,
+      ),
+    ]),
+  ) as BoardState;
 }
 
 /** Select tasks for all views while retaining their current column. */

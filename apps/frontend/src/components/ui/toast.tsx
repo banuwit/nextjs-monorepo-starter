@@ -9,6 +9,15 @@ import { XIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Load
 
 const toast = ToastPrimitive.createToastManager()
 
+// Full class names so Tailwind keeps them. Light: 50 surface, 200 border, 900 text;
+// dark: 950 surface, 900 border, 100 text, the same scale as `StatusBadge`.
+const typeClasses = [
+  "data-[type=success]:border-emerald-200 data-[type=success]:bg-emerald-50 data-[type=success]:text-emerald-900 dark:data-[type=success]:border-emerald-900 dark:data-[type=success]:bg-emerald-950 dark:data-[type=success]:text-emerald-100",
+  "data-[type=error]:border-red-200 data-[type=error]:bg-red-50 data-[type=error]:text-red-900 dark:data-[type=error]:border-red-900 dark:data-[type=error]:bg-red-950 dark:data-[type=error]:text-red-100",
+  "data-[type=warning]:border-amber-200 data-[type=warning]:bg-amber-50 data-[type=warning]:text-amber-900 dark:data-[type=warning]:border-amber-900 dark:data-[type=warning]:bg-amber-950 dark:data-[type=warning]:text-amber-100",
+  "data-[type=info]:border-blue-200 data-[type=info]:bg-blue-50 data-[type=info]:text-blue-900 dark:data-[type=info]:border-blue-900 dark:data-[type=info]:bg-blue-950 dark:data-[type=info]:text-blue-100",
+]
+
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
   return <ToastPrimitive.Provider {...props} />
 }
@@ -22,7 +31,7 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-4 bottom-[calc(1rem+var(--mobile-nav-height,0px))] z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
         className
       )}
       {...props}
@@ -35,6 +44,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
+        ...typeClasses,
         "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
@@ -87,7 +97,10 @@ function ToastDescription({
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn(
+        "text-sm text-muted-foreground group-data-[type=error]/toast:text-current group-data-[type=info]/toast:text-current group-data-[type=success]/toast:text-current group-data-[type=warning]/toast:text-current group-data-[type=error]/toast:opacity-80 group-data-[type=info]/toast:opacity-80 group-data-[type=success]/toast:opacity-80 group-data-[type=warning]/toast:opacity-80",
+        className
+      )}
       {...props}
     />
   )
@@ -120,7 +133,7 @@ function ToastClose({
       aria-label="Close toast"
       render={render}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground group-data-[type=error]/toast:text-current group-data-[type=info]/toast:text-current group-data-[type=success]/toast:text-current group-data-[type=warning]/toast:text-current group-data-[type=error]/toast:hover:bg-black/5 group-data-[type=info]/toast:hover:bg-black/5 group-data-[type=success]/toast:hover:bg-black/5 group-data-[type=warning]/toast:hover:bg-black/5 dark:group-data-[type=error]/toast:hover:bg-white/10 dark:group-data-[type=info]/toast:hover:bg-white/10 dark:group-data-[type=success]/toast:hover:bg-white/10 dark:group-data-[type=warning]/toast:hover:bg-white/10",
         className
       )}
       {...props}
@@ -137,25 +150,37 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
   if (type === "success") {
     icon = (
-      <CircleCheckIcon aria-hidden="true" />
+      <CircleCheckIcon
+        className="text-emerald-600 dark:text-emerald-400"
+        aria-hidden="true"
+      />
     )
   }
 
   if (type === "info") {
     icon = (
-      <InfoIcon aria-hidden="true" />
+      <InfoIcon
+        className="text-blue-600 dark:text-blue-400"
+        aria-hidden="true"
+      />
     )
   }
 
   if (type === "warning") {
     icon = (
-      <TriangleAlertIcon aria-hidden="true" />
+      <TriangleAlertIcon
+        className="text-amber-600 dark:text-amber-400"
+        aria-hidden="true"
+      />
     )
   }
 
   if (type === "error") {
     icon = (
-      <OctagonXIcon className="text-destructive" aria-hidden="true" />
+      <OctagonXIcon
+        className="text-red-600 dark:text-red-400"
+        aria-hidden="true"
+      />
     )
   }
 

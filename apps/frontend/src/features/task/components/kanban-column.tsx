@@ -17,9 +17,15 @@ interface KanbanColumnProps {
   column: Column;
   tasks: Task[];
   onAdd: (columnId: Column["id"]) => void;
+  onOpen: (taskId: string) => void;
 }
 
-export function KanbanColumn({ column, tasks, onAdd }: KanbanColumnProps) {
+export function KanbanColumn({
+  column,
+  tasks,
+  onAdd,
+  onOpen,
+}: KanbanColumnProps) {
   const {
     attributes,
     listeners,
@@ -95,7 +101,12 @@ export function KanbanColumn({ column, tasks, onAdd }: KanbanColumnProps) {
       >
         <div className="scrollbar-thin flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 pb-3 [scrollbar-color:var(--border)_transparent] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar]:w-1">
           {tasks.map((task) => (
-            <SortableTaskCard key={task.id} task={task} columnId={column.id} />
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              columnId={column.id}
+              onOpen={onOpen}
+            />
           ))}
         </div>
       </SortableContext>

@@ -18,7 +18,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Toaster, toast } from "@/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useCheckout } from "../hooks/use-checkout";
 import type { CheckoutItem, CheckoutStepId } from "../types/checkout";
@@ -83,7 +83,6 @@ export function CheckoutPage({ items }: { items?: CheckoutItem[] }) {
 
   return (
     <AppBody>
-      <Toaster />
       <div className="mx-auto flex w-full max-w-[68rem] flex-col gap-6">
         <PageHeading
           title="Checkout"

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AppBody } from "@/components/app-body";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDemoRoom } from "../hooks/use-live-room";
 import { LiveDocumentWorkspace } from "./live-document-workspace";
@@ -38,7 +37,6 @@ export function LiveDocumentPage() {
         Demo room with scripted teammates on Yjs. Switch Online off to queue
         edits and watch them merge on reconnect; nothing leaves this browser.
       </p>
-      <Toaster />
     </AppBody>
   );
 }

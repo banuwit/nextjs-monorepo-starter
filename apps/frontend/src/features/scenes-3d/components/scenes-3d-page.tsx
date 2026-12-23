@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Toaster, toast } from "@/components/ui/toast";
+import { toast } from "@/components/ui/toast";
 import { stadiumData } from "@/mocks/scenes-3d.mock";
 import { useSceneColors } from "../hooks/use-scene-colors";
 import { useWebGLSupport } from "../hooks/use-webgl-support";
@@ -266,7 +266,6 @@ export function Scenes3DPage() {
         sector={selected}
         tiers={tiers}
       />
-      <Toaster />
     </AppBody>
   );
 }

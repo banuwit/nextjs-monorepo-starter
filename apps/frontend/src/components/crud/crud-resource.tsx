@@ -1,12 +1,14 @@
 "use client";
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { PlusIcon } from "lucide-react";
 import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -24,11 +26,35 @@ import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { CrudDialog } from "./crud-dialog";
 import { CrudInlinePanel } from "./crud-inline-panel";
 import { CrudPage } from "./crud-page";
+import { panelSearch, readPanel } from "./crud-panel-url";
 import { CrudSheet } from "./crud-sheet";
 import { CrudList, type CrudColumn } from "./crud-list";
 import type { CrudFormProps, CrudRecord } from "./crud-form";
 
 type Panel<T> = { mode: "create" } | { mode: "view" | "edit"; record: T };
+
+const panelTarget = <T extends CrudRecord>(panel: Panel<T> | null) =>
+  panel && "record" in panel
+    ? { mode: panel.mode, id: panel.record.id }
+    : panel;
+
+/** Mengganti panel di alamat; entri riwayat baru hanya saat panel dibuka dari daftar. */
+function writePanelUrl<T extends CrudRecord>(
+  panel: Panel<T> | null,
+  how: "push" | "replace",
+) {
+  const { pathname, search, hash } = window.location;
+  const url = pathname + panelSearch(search, panelTarget(panel)) + hash;
+  // Tanda bahwa daftar ada tepat di belakang entri ini, jadi menutup panel cukup mundur.
+  const crudPanel =
+    how === "push" || (!!panel && !!window.history.state?.crudPanel);
+  window.history[how === "push" ? "pushState" : "replaceState"](
+    { crudPanel },
+    "",
+    url,
+  );
+}
+
 export function CrudResource<T extends CrudRecord>({
   title,
   heading,
@@ -126,6 +152,55 @@ export function CrudResource<T extends CrudRecord>({
       : newButton.current
     )?.focus();
   }, [panel, pattern]);
+  // Beberapa daftar `embedded` bisa berbagi satu halaman, jadi panelnya tidak masuk alamat.
+  const inUrl = pattern !== "page" && !embedded;
+  function show(next: Panel<T>) {
+    if (inUrl) writePanelUrl(next, panel ? "replace" : "push");
+    setPanel(next);
+  }
+  // Alamat berubah tanpa lewat tombol di halaman: link dibuka, Back, atau Forward.
+  const pathname = usePathname();
+  const syncPanel = useEffectEvent(() => {
+    // Back ke halaman lain: halaman ini segera dilepas, jangan sentuh alamat barunya.
+    if (window.location.pathname !== pathname) return;
+    const target = readPanel(window.location.search);
+    const current = panelTarget(panel);
+    if (panelSearch("", target) === panelSearch("", current)) return;
+    const record =
+      target && "id" in target
+        ? rows.find((row) => row.id === target.id)
+        : undefined;
+    const next: Panel<T> | null = !target
+      ? null
+      : "id" in target
+        ? record
+          ? { mode: target.mode, record }
+          : null
+        : target;
+    if (dirty) {
+      // Browser sudah berpindah; kembalikan alamat form sampai pengguna memilih.
+      writePanelUrl(panel, "push");
+      setNextPanel(next);
+      setDiscard(true);
+      return;
+    }
+    if (target && !next) {
+      writePanelUrl(null, "replace");
+      setNotice(`${title} tidak ditemukan. Mungkin sudah dihapus.`);
+    }
+    if (next) returnFocus.current = newButton.current;
+    setPanel(next);
+  });
+  useEffect(() => {
+    if (!inUrl || !ready) return;
+    const onPopState = () => syncPanel();
+    const initial = setTimeout(onPopState);
+    window.addEventListener("popstate", onPopState);
+    return () => {
+      clearTimeout(initial);
+      window.removeEventListener("popstate", onPopState);
+    };
+  }, [inUrl, ready]);
   function open(next: Panel<T>, trigger: HTMLElement | null) {
     returnFocus.current = trigger;
     if (dirty) {
@@ -135,11 +210,14 @@ export function CrudResource<T extends CrudRecord>({
     }
     reload();
     setDirty(false);
-    setPanel(next);
+    show(next);
   }
   function dismiss() {
     setDirty(false);
     setPanel(null);
+    if (!inUrl || !readPanel(window.location.search)) return;
+    if (window.history.state?.crudPanel) window.history.back();
+    else writePanelUrl(null, "replace");
   }
   function close() {
     setNextPanel(null);
@@ -180,7 +258,7 @@ export function CrudResource<T extends CrudRecord>({
               ? "min-h-11 touch-manipulation md:min-h-8"
               : undefined
           }
-          onClick={() => setPanel({ mode: "edit", record: panel.record })}
+          onClick={() => show({ mode: "edit", record: panel.record })}
         >
           Edit {title.toLowerCase()}
         </Button>
@@ -391,12 +469,12 @@ export function CrudResource<T extends CrudRecord>({
         onOpenChange={setDiscard}
         onDiscard={() => {
           setDiscard(false);
-          dismiss();
           if (nextPanel) {
-            setPanel(nextPanel);
+            setDirty(false);
+            show(nextPanel);
             setNextPanel(null);
             setDiscards((count) => count + 1);
-          }
+          } else dismiss();
         }}
       />
     </>

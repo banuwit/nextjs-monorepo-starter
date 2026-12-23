@@ -46,7 +46,8 @@ apps/frontend/src/
 │   ├── navigation-breadcrumb.tsx   # Wajib. Breadcrumb di header + BreadcrumbProvider
 │   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
 │   ├── person-avatar.tsx       # Saat dibutuhkan. PersonAvatar (inisial + tint gender)
-│   ├── form/                   # Saat dibutuhkan. FormSelect, FormCombobox, FormDatePicker, RequiredMark
+│   ├── form/                   # Saat dibutuhkan. FormSelect, FormCombobox, FormDatePicker, FormColorPicker, RequiredMark
+│   ├── document-preview/       # Saat dibutuhkan. PdfPreview (pratinjau, cetak, unduh PDF; output dari usePdfDocument)
 │   ├── crud/                   # Saat dibutuhkan. Empat pola CRUD global
 │   ├── data-grid/              # Saat dibutuhkan. DataGridClient / DataGridServer
 │   ├── filter/                 # Saat dibutuhkan. Filter toolbar, advanced/, group/
@@ -58,6 +59,7 @@ apps/frontend/src/
 │
 ├── hooks/                      # Wajib. Hook lintas fitur (use-mobile, …)
 ├── lib/                        # Wajib. Integrasi library: utils.ts (cn), preferences-config.ts
+│   ├── pdf/                    # Saat dibutuhkan. render-pdf-pages.ts (halaman PDF menjadi gambar)
 │   └── api/                    # Saat dibutuhkan. client.ts, server.ts, errors.ts, endpoints/<resource>.ts
 ├── providers/                  # Wajib. Provider React global (preferences-provider.tsx)
 ├── mocks/                      # Saat dibutuhkan. Data contoh frontend-only (<fitur>.mock.ts) + hook mock CRUD
@@ -214,6 +216,7 @@ export function ScrollTablePage() {
 - Tambahkan `"use client"` hanya pada komponen yang memerlukan state, efek, event handler, atau API browser; jaga komponen halaman tetap Server Component bila tidak perlu.
 - Jangan meneruskan callback dari Server Component ke Client Component; kirim data serializable dan definisikan kolom/handler di komponen client fitur.
 - Gunakan token tema, radius, dan ukuran `rem` sesuai [Panduan Preferences](./preferences.md); gunakan Data Grid dan CRUD global sesuai [Panduan Data Grid](./data-grid.md).
+- Pesan singkat memakai `toast.add({ title, type })` dari `components/ui/toast.tsx` (`success`, `error`, `warning`, `info`). `Toaster` sudah dipasang di `(backoffice)/layout.tsx`; jangan memasangnya lagi di halaman.
 - Halaman baru di shell dashboard didaftarkan di `components/layout/app-navigation.tsx`; pencarian menu (`menu-search-tree.ts`) mengikuti otomatis.
 
 ## Data: mock sekarang, API kelak
@@ -257,6 +260,6 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
 - Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline,tabs}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
 - Kerangka fitur tanpa halaman: `user/`, `payment-slip/`. Fitur tanpa route: `notification/` (tombol lonceng di header, dipasang dari `(backoffice)/layout.tsx`).
-- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,filter,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
+- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,document-preview,filter,form,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
 - Belum ada (dibuat sesuai milestone PRD): `app/api/`, `lib/api/`, `providers/query-provider.tsx`, `tests/`. Halaman resource `/users`, `/countries`, `/menus`, dll. dibuat ulang pada M4–M5 (amendemen 29 Oktober 2026); sebelum itu `/crud/*` tetap demo mock. Login nyata menunggu milestone autentikasi; `/login-*` dan `/change-password` masih pratinjau UI.
 - Perbedaan dengan PRD §6 yang disengaja: route group `(backoffice)` (bukan `(dashboard)`), `components/layout/` (bukan `components/layouts/`), lima folder selalu ada di folder halaman (bukan "hanya jika diperlukan").

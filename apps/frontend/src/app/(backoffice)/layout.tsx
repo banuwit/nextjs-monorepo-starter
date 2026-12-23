@@ -8,6 +8,7 @@ import { MobileNavigationMenu } from "@/components/layout/mobile-navigation-menu
 import { TeamSwitcherProvider } from "@/components/layout/team-switcher";
 import { BreadcrumbProvider } from "@/components/navigation-breadcrumb";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toast";
 import { WindowHidden } from "@/components/window/window-hidden";
 import { WindowLayer } from "@/components/window/window-layer";
 import { NotificationCenter } from "@/features/notification/components/notification-center";
@@ -68,6 +69,7 @@ export default function BackofficeLayout({
             </WindowHidden>
           </SidebarProvider>
         </BreadcrumbProvider>
+        <Toaster />
       </TeamSwitcherProvider>
     </UnsavedChangesProvider>
   );

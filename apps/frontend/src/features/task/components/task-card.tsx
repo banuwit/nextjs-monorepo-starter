@@ -4,6 +4,7 @@ import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
+import { taskOpenId } from "./task-detail-sheet";
 import {
   TaskDueDate,
   TaskInsights,
@@ -17,10 +18,13 @@ export function TaskCard({
   task,
   columnId,
   isOverlay = false,
+  onOpen,
 }: {
   task: Task;
   columnId?: ColumnId;
   isOverlay?: boolean;
+  /** Without it (the copy under the pointer while dragging) the title is plain text. */
+  onOpen?: (taskId: string) => void;
 }) {
   const isDone = columnId === "shipped";
   const showBuildingDetails =
@@ -36,8 +40,19 @@ export function TaskCard({
     >
       <div className="min-w-0">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 truncate font-medium text-sm leading-none">
-            {task.title}
+          <h3 className="min-w-0 font-medium text-sm">
+            {onOpen ? (
+              <button
+                type="button"
+                id={taskOpenId(task.id)}
+                className="block w-full cursor-pointer truncate rounded-sm text-left outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
+                onClick={() => onOpen(task.id)}
+              >
+                {task.title}
+              </button>
+            ) : (
+              <span className="block truncate">{task.title}</span>
+            )}
           </h3>
           <TaskPriorityBadge priority={task.priority} />
         </div>

@@ -10,6 +10,7 @@ import {
   LoaderCircleIcon,
 } from "lucide-react";
 import { AppBody } from "@/components/app-body";
+import { PdfPreview } from "@/components/document-preview/pdf-preview";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -22,14 +23,17 @@ import {
   draftPreviewStepForPath,
   validateDraftPreviewStep,
 } from "../schemas/draft-preview.schema";
+import { usePdfDocument } from "@/hooks/use-pdf-document";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import type { DraftPreview, DraftPreviewErrors } from "../types/draft-preview";
-import { calculateDraftPreview, formatMoney } from "../utils/draft-preview";
+import {
+  calculateDraftPreview,
+  draftPreviewFilename,
+  formatMoney,
+} from "../utils/draft-preview";
 import { DraftPreviewField, PartyFields } from "./draft-preview-fields";
 import { DraftPreviewItems } from "./draft-preview-items";
-import { DraftPreviewPreview } from "./draft-preview-preview";
-import { useDraftPreviewExport } from "../hooks/use-draft-preview-export";
 
 const steps = [
   {
@@ -54,6 +58,11 @@ const steps = [
   },
 ] as const;
 
+async function buildPdf(draftPreview: DraftPreview) {
+  const { createDraftPreviewPdf } = await import("./draft-preview-document");
+  return createDraftPreviewPdf(draftPreviewSchema.parse(draftPreview));
+}
+
 export function DraftPreviewPage() {
   const [draftPreview, setDraftPreview] =
     useState<DraftPreview>(draftPreviewExample);
@@ -62,8 +71,16 @@ export function DraftPreviewPage() {
   const [validatedSteps, setValidatedSteps] = useState<number[]>([]);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const errorSummary = useRef<HTMLDivElement>(null);
-  const output = useDraftPreviewExport(draftPreview);
   const validation = draftPreviewSchema.safeParse(draftPreview);
+  const output = usePdfDocument({
+    source: draftPreview,
+    enabled: validation.success,
+    build: buildPdf,
+    filename: draftPreviewFilename(
+      validation.data?.reference ?? draftPreview.reference,
+    ),
+    debounceMs: 500,
+  });
   const errors: DraftPreviewErrors = {};
   for (const index of validatedSteps)
     Object.assign(errors, validateDraftPreviewStep(index, draftPreview));
@@ -578,10 +595,12 @@ export function DraftPreviewPage() {
               or reload. Download a PDF to keep a copy.
             </p>
           </div>
-          <DraftPreviewPreview
+          <PdfPreview
             key={output.file?.url ?? "loading"}
             output={output}
-            onValidate={exportDraftPreview}
+            onDownload={exportDraftPreview}
+            label="Draft"
+            className="@min-[900px]/main:sticky @min-[900px]/main:top-28"
           />
         </div>
       </div>
