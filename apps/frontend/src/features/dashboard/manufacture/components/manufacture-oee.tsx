@@ -2,6 +2,7 @@
 
 import { Label, Pie, PieChart } from "recharts";
 
+import { InfoPopover } from "@/components/info-popover";
 import {
   Card,
   CardContent,
@@ -21,9 +22,24 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 const factors = [
-  { key: "availability", label: "Availability", className: "bg-chart-1" },
-  { key: "performance", label: "Performance", className: "bg-chart-2" },
-  { key: "quality", label: "Quality", className: "bg-chart-3" },
+  {
+    key: "availability",
+    label: "Availability",
+    className: "bg-chart-1",
+    meaning: "Running time out of planned production time.",
+  },
+  {
+    key: "performance",
+    label: "Performance",
+    className: "bg-chart-2",
+    meaning: "Actual speed compared with the ideal speed.",
+  },
+  {
+    key: "quality",
+    label: "Quality",
+    className: "bg-chart-3",
+    meaning: "Good units out of all units made.",
+  },
 ] as const;
 
 export function ManufactureOee() {
@@ -37,7 +53,23 @@ export function ManufactureOee() {
   return (
     <Card className="h-full min-w-0">
       <CardHeader>
-        <CardTitle>OEE</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+          OEE
+          <InfoPopover title="About OEE">
+            <p className="text-muted-foreground">
+              Overall equipment effectiveness: the share of planned production
+              time that makes good units at full speed.
+            </p>
+            <dl className="flex flex-col gap-1.5">
+              {factors.map((factor) => (
+                <div key={factor.key}>
+                  <dt className="font-medium">{factor.label}</dt>
+                  <dd className="text-muted-foreground">{factor.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </InfoPopover>
+        </CardTitle>
         <CardDescription>
           Availability × performance × quality, this shift
         </CardDescription>

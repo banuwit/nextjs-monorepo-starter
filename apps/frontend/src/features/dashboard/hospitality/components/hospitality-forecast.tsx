@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { InfoPopover } from "@/components/info-popover";
 import {
   Card,
   CardAction,
@@ -75,7 +76,26 @@ export function HospitalityForecast({ today }: { today: string }) {
   return (
     <Card className="h-full min-w-0">
       <CardHeader>
-        <CardTitle>Rate &amp; occupancy forecast</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+          Rate &amp; occupancy forecast
+          <InfoPopover title="About this forecast">
+            <dl className="flex flex-col gap-1.5">
+              <div>
+                <dt className="font-medium">Occupancy</dt>
+                <dd className="text-muted-foreground">
+                  Rooms sold out of all rooms. A night below{" "}
+                  {hospitalityOccupancyFloor}% is a soft night.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-medium">ADR</dt>
+                <dd className="text-muted-foreground">
+                  Average daily rate: room revenue divided by rooms sold.
+                </dd>
+              </div>
+            </dl>
+          </InfoPopover>
+        </CardTitle>
         <CardDescription aria-live="polite">
           {window === "next"
             ? `Next 7 nights on the books. ${

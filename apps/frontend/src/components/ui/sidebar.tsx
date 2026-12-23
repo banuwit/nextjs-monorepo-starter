@@ -23,7 +23,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { PanelLeftIcon } from "lucide-react"
+import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react"
+import { Kbd } from "@/components/ui/kbd"
+import { formatShortcut, isMacPlatform } from "@/utils/editor-shortcut"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -258,29 +260,52 @@ function Sidebar({
   )
 }
 
+/** Rendered only while the tooltip is open, so `navigator` is never read on the server. */
+function SidebarShortcutKeys() {
+  return formatShortcut(
+    `Mod+${SIDEBAR_KEYBOARD_SHORTCUT.toUpperCase()}`,
+    isMacPlatform()
+  ).map((key) => <Kbd key={key}>{key}</Kbd>)
+}
+
+/** The icon and label name what a click does; the tooltip adds the keyboard shortcut. */
 function SidebarTrigger({
   className,
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isMobile, open, openMobile } = useSidebar()
+  const expanded = isMobile ? openMobile : open
+  const label = expanded ? "Collapse sidebar" : "Expand sidebar"
 
   return (
-    <Button
-      data-sidebar="trigger"
-      data-slot="sidebar-trigger"
-      variant="ghost"
-      size="icon-sm"
-      className={cn(className)}
-      onClick={(event) => {
-        onClick?.(event)
-        toggleSidebar()
-      }}
-      {...props}
-    >
-      <PanelLeftIcon />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            data-sidebar="trigger"
+            data-slot="sidebar-trigger"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+            aria-expanded={expanded}
+            aria-keyshortcuts="Meta+B Control+B"
+            className={cn(className)}
+            onClick={(event) => {
+              onClick?.(event)
+              toggleSidebar()
+            }}
+            {...props}
+          />
+        }
+      >
+        {expanded ? <PanelLeftCloseIcon /> : <PanelLeftOpenIcon />}
+      </TooltipTrigger>
+      <TooltipContent side="bottom">
+        {label}
+        <SidebarShortcutKeys />
+      </TooltipContent>
+    </Tooltip>
   )
 }
 
