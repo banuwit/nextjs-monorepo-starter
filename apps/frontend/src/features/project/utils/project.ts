@@ -1,4 +1,5 @@
 import type { BadgeTone } from "@/components/status-badge";
+import { isMemberList } from "@/mocks/project-members";
 import type { Project, ProjectErrors, ProjectChange } from "../types/project";
 
 export const projectStatuses = {
@@ -34,8 +35,6 @@ export const projectPriorities = {
   low: "Rendah",
 } as const;
 
-export const projectStorageKey = "workspace.projects.v1";
-
 function isDate(value: string) {
   return (
     /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -70,6 +69,8 @@ export function getProjectErrors(project: Project): ProjectErrors {
     errors.progress = "Progres harus berupa angka bulat 0–100%.";
   else if (project.status === "completed" && project.progress !== 100)
     errors.progress = "Project selesai harus memiliki progres 100%.";
+  if (project.members !== undefined && !isMemberList(project.members))
+    errors.members = "Periksa kembali daftar anggota.";
   return errors;
 }
 

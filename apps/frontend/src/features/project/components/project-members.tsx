@@ -5,18 +5,18 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { taskProjects } from "@/mocks/task.mock";
+
+import type { ProjectMember } from "../types/project";
 
 /** Anggota yang tampil sebagai avatar; sisanya dihitung. */
 const MEMBER_LIMIT = 4;
 
-/** Anggota yang sama dengan board task. Project yang baru dibuat belum punya anggota. */
-const membersOf = (projectId: string) =>
-  taskProjects.find((project) => project.value === projectId)?.members ?? [];
-
 /** Avatar bertumpuk; nama dan peran tampil saat disorot. */
-export function ProjectMemberAvatars({ projectId }: { projectId: string }) {
-  const members = membersOf(projectId);
+export function ProjectMemberAvatars({
+  members,
+}: {
+  members: ProjectMember[];
+}) {
   if (!members.length) return null;
   const hidden = members.slice(MEMBER_LIMIT);
 
@@ -24,7 +24,7 @@ export function ProjectMemberAvatars({ projectId }: { projectId: string }) {
     <AvatarGroup
       role="img"
       aria-label={`${members.length} anggota: ${members.map(({ label }) => label).join(", ")}`}
-      className="shrink-0 -space-x-1"
+      className="relative z-10 shrink-0 -space-x-1"
     >
       {members.slice(0, MEMBER_LIMIT).map(({ label, role }) => (
         <Tooltip key={label}>
@@ -56,9 +56,7 @@ export function ProjectMemberAvatars({ projectId }: { projectId: string }) {
   );
 }
 
-export function ProjectMemberList({ projectId }: { projectId: string }) {
-  const members = membersOf(projectId);
-
+export function ProjectMemberList({ members }: { members: ProjectMember[] }) {
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-sm font-medium">Anggota ({members.length})</h3>

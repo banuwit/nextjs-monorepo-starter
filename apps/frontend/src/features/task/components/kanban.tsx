@@ -36,7 +36,8 @@ import { DataGridMoreFiltersToggle } from "@/components/data-grid/data-grid-tool
 import { SearchFilter } from "@/components/filter/search-filter";
 import { SelectFilter } from "@/components/filter/select-filter";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { initialTasks, taskProjects } from "@/mocks/task.mock";
+import { projectStorageKey, withStoredMembers } from "@/mocks/project-members";
+import { initialTasks } from "@/mocks/task.mock";
 
 import { TaskDetailSheet } from "./task-detail-sheet";
 import { TaskFormDialog, type TaskInitialValues } from "./task-form-dialog";
@@ -135,8 +136,34 @@ const KanbanCalendar = dynamic(
 
 /** Tasks of one project, as a table, a board, a Gantt chart, and a milestone calendar. */
 export function Kanban({ project }: { project: string }) {
+  const stored = React.useSyncExternalStore(
+    noSubscription,
+    readStoredProjects,
+    () => null,
+  );
+  // The server cannot read the stored members, so the board starts anew once they are known.
+  return <Board key={stored ? "stored" : "sample"} {...{ project, stored }} />;
+}
+
+/** Read once per opened board: a change in another tab must not reset the tasks here. */
+const noSubscription = () => () => {};
+function readStoredProjects() {
+  try {
+    return localStorage.getItem(projectStorageKey);
+  } catch {
+    return null;
+  }
+}
+
+function Board({
+  project,
+  stored,
+}: {
+  project: string;
+  stored: string | null;
+}) {
   // Fills the option lists before the children render, once per opened board.
-  React.useState(() => setTaskProjects(taskProjects));
+  React.useState(() => setTaskProjects(withStoredMembers(stored)));
   return (
     <TaskReferenceProvider>
       <KanbanContent project={project} />

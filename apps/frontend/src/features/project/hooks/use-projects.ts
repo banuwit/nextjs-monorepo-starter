@@ -1,12 +1,9 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { projectStorageKey } from "@/mocks/project-members";
 import { initialProjects } from "@/mocks/project.mock";
-import {
-  applyProjectChange,
-  parseProjectStorage,
-  projectStorageKey,
-} from "../utils/project";
+import { applyProjectChange, parseProjectStorage } from "../utils/project";
 import type { ProjectChange } from "../types/project";
 
 function subscribe(notify: () => void) {

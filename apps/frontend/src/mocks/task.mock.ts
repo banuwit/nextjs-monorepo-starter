@@ -18,6 +18,8 @@ const people = {
   hannah: { label: "Hannah Reed", role: "QA engineer" },
 } as const;
 type PersonId = keyof typeof people;
+/** Everyone who can be a member of a project. */
+export const projectPeople: TaskProject["members"] = Object.values(people);
 
 type ProjectLists = {
   members: PersonId[];

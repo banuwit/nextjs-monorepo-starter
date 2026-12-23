@@ -13,6 +13,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { createId } from "@/utils/create-id";
@@ -23,6 +24,8 @@ import {
   todayDate,
 } from "../utils/project";
 import type { Project, ProjectErrors } from "../types/project";
+import { membersOf } from "../utils/project-board";
+import { ProjectMembersField } from "./project-members-field";
 
 export function ProjectForm({
   project,
@@ -40,7 +43,10 @@ export function ProjectForm({
   const [status, setStatus] = useState<Project["status"]>(
     project?.status ?? "planned",
   );
-  const [progress, setProgress] = useState(String(project?.progress ?? 0));
+  const [progress, setProgress] = useState(project?.progress ?? 0);
+  const [members, setMembers] = useState(() =>
+    project ? membersOf(project) : [],
+  );
   const [errors, setErrors] = useState<ProjectErrors>({});
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -58,12 +64,8 @@ export function ProjectForm({
       priority: value("priority") as Project["priority"],
       startDate: value("startDate"),
       dueDate: value("dueDate"),
-      progress:
-        status === "completed"
-          ? 100
-          : progress.trim() === ""
-            ? NaN
-            : Number(progress),
+      progress: status === "completed" ? 100 : progress,
+      members,
     };
     const validation = getProjectErrors(next);
     setErrors(validation);
@@ -175,7 +177,7 @@ export function ProjectForm({
                 onChange={(event) => {
                   const next = event.target.value as Project["status"];
                   setStatus(next);
-                  if (next === "completed") setProgress("100");
+                  if (next === "completed") setProgress(100);
                 }}
               >
                 {Object.entries(projectStatuses).map(([value, label]) => (
@@ -236,32 +238,37 @@ export function ProjectForm({
               )}
             </Field>
           </FieldGroup>
-          <Field data-invalid={!!errors.progress}>
-            <FieldLabel htmlFor="project-progress">Progres (%) *</FieldLabel>
-            <Input
+          <Field>
+            <div className="flex items-center justify-between gap-3">
+              <FieldLabel htmlFor="project-progress">Progres</FieldLabel>
+              <span className="text-sm font-medium tabular-nums">
+                {progress}%
+              </span>
+            </div>
+            <Slider
               id="project-progress"
-              name="progress"
-              type="number"
-              min={0}
-              max={100}
-              step={1}
-              value={progress}
-              onChange={(event) => setProgress(event.target.value)}
-              readOnly={status === "completed"}
-              required
-              aria-invalid={!!errors.progress}
-              aria-describedby="project-progress-help"
+              aria-label="Progres project dalam persen"
+              value={[progress]}
+              disabled={status === "completed"}
+              onValueChange={(value) => {
+                setProgress(Array.isArray(value) ? (value[0] ?? 0) : value);
+                onDirty();
+              }}
             />
-            <p
-              id="project-progress-help"
-              className="text-xs text-muted-foreground"
-            >
-              {errors.progress ??
-                (status === "completed"
-                  ? "Project selesai otomatis memiliki progres 100%."
-                  : "Perbarui secara manual sesuai perkembangan project.")}
+            <p className="text-xs text-muted-foreground">
+              {status === "completed"
+                ? "Project selesai otomatis memiliki progres 100%."
+                : "Geser, atau pakai tombol panah, sesuai perkembangan project."}
             </p>
           </Field>
+          <ProjectMembersField
+            projectId={project?.id}
+            members={members}
+            onChange={(next) => {
+              setMembers(next);
+              onDirty();
+            }}
+          />
         </FieldGroup>
       </div>
       <div className="flex items-center justify-between gap-3 border-t bg-muted/30 p-4 sm:px-6">

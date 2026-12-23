@@ -1,5 +1,11 @@
-import { CalendarDaysIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  CalendarDaysIcon,
+  PencilIcon,
+  SquareKanbanIcon,
+  Trash2Icon,
+} from "lucide-react";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -8,6 +14,7 @@ import {
   projectPriorities,
 } from "../utils/project";
 import type { Project } from "../types/project";
+import { featuresOf, hasBoard, membersOf } from "../utils/project-board";
 import { ProjectMemberList } from "./project-members";
 import { ProjectProgress, ProjectStatus } from "./project-meta";
 
@@ -22,6 +29,8 @@ export function ProjectDetail({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const features = featuresOf(project.id);
+
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-6">
@@ -58,7 +67,24 @@ export function ProjectDetail({
           </p>
         )}
         <Separator />
-        <ProjectMemberList projectId={project.id} />
+        <ProjectMemberList members={membersOf(project)} />
+        {features.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <h3 className="text-sm font-medium">Fitur ({features.length})</h3>
+            <ul className="flex flex-wrap gap-2">
+              {features.map(({ label, taskCount }) => (
+                <li key={label}>
+                  <Badge variant="outline">
+                    {label}
+                    <span className="text-muted-foreground tabular-nums">
+                      {taskCount} task
+                    </span>
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <Separator />
         <div className="flex flex-col gap-3">
           <h3 className="text-sm font-medium">Progres keseluruhan</h3>
@@ -68,15 +94,26 @@ export function ProjectDetail({
           </p>
         </div>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t bg-muted/30 p-4 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 p-4 sm:px-6">
         <Button variant="destructive" onClick={onDelete}>
           <Trash2Icon data-icon="inline-start" />
           Hapus
         </Button>
-        <Button onClick={onEdit}>
-          <PencilIcon data-icon="inline-start" />
-          Edit project
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {hasBoard(project.id) && (
+            <Link
+              href={`/task/${project.id}`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <SquareKanbanIcon data-icon="inline-start" />
+              Buka board task
+            </Link>
+          )}
+          <Button onClick={onEdit}>
+            <PencilIcon data-icon="inline-start" />
+            Edit project
+          </Button>
+        </div>
       </div>
     </>
   );

@@ -17,6 +17,7 @@ import {
   projectPriorities,
 } from "../utils/project";
 import type { Project } from "../types/project";
+import { membersOf } from "../utils/project-board";
 import { ProjectMemberAvatars } from "./project-members";
 import { ProjectProgress, ProjectStatus } from "./project-meta";
 
@@ -41,7 +42,7 @@ export function ProjectCards({
       {projects.map((project) => {
         const overdue = !!today && isOverdue(project, today);
         return (
-          <Card key={project.id} className="min-w-0">
+          <Card key={project.id} className="relative min-w-0">
             <CardHeader className="gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <ProjectStatus status={project.status} />
@@ -53,7 +54,8 @@ export function ProjectCards({
                 <CardTitle>
                   <button
                     onClick={() => onView(project)}
-                    className="w-full break-words rounded-sm text-left underline-offset-4 hover:text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                    // Lapisan ::after membuat seluruh kartu bisa diklik; tombol lain berada di atasnya.
+                    className="w-full cursor-pointer break-words rounded-sm text-left underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-xl hover:text-primary-text hover:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
                   >
                     {project.name}
                   </button>
@@ -84,7 +86,7 @@ export function ProjectCards({
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {project.owner}
                 </span>
-                <ProjectMemberAvatars projectId={project.id} />
+                <ProjectMemberAvatars members={membersOf(project)} />
               </div>
             </CardContent>
             <CardFooter className="flex-wrap justify-between gap-2">
@@ -100,7 +102,7 @@ export function ProjectCards({
                 </span>
                 {overdue && <span className="font-medium">Lewat tenggat</span>}
               </div>
-              <div className="flex gap-1">
+              <div className="relative z-10 flex gap-1">
                 <Button
                   variant="ghost"
                   size="icon"
