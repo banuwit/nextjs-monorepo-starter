@@ -45,11 +45,18 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   filterSlot={<SelectFilter … />}   // opsional; fitur menyaring `rows` sendiri
   filtersActive={boolean}           // teks daftar kosong saat filter aktif
   pagination="simple" | "advance"   // default simple; dengan defaultPageSize, pageSizeOptions
+  headerActions={<Button />}        // opsional; tombol di kiri Add New, mis. Export
+  rowMenuItems={(row) => <DropdownMenuItem />} // opsional; di antara Edit dan Hapus, hanya pola page/dialog
+  galleryCard={(row, actions) => <Kartu />}    // opsional; menambah tombol Tabel/Grid
+  cardHeader={<h2 />}               // opsional; bar di tepi atas kartu daftar
+  embedded                          // opsional; untuk dipasang di dalam halaman lain
 />
 ```
 
 - `onSave`/`onDelete` mengembalikan `true` bila berhasil. Bila `false`, panel tetap terbuka dan pesan diambil dari `error`.
 - `expectedUpdatedAt` dipakai untuk deteksi konflik (data berubah di tab lain).
+- `embedded` menghilangkan `AppBody` dan judul halaman, dan memindahkan Add New serta `headerActions` ke toolbar daftar. Halaman pemakainya menyediakan `AppBody` dan `PageHeading`. Tidak tersedia untuk pola `inline`. Contoh: `/crud/tabs`.
+- Tampilan Grid (`galleryCard`) memakai pencarian, filter, urutan, dan pagination yang sama dengan tabel; pilihannya tidak disimpan. `actions` adalah tombol aksi baris dan harus dirender di kartu. Contoh: `/crud/new-page`.
 - `form` menerima `CrudFormProps<T>` (`layout`, `heading`, `record`, `onSave`, `onCancel`, `onDirty`, `error`). Teruskan semuanya ke `CrudForm` agar perilaku dirty/discard dan layout panel tetap bekerja.
 - `CrudForm` menerima `schema`, `fields` (`text`, `email`, `password`, `number`, `date`, `textarea`, `select`, `multiselect`, `boolean`), dan `defaults` tanpa `id`/`createdAt`/`updatedAt`. Opsi field: `dependsOn` (select bertingkat lewat `parent` opsi), `showIf`, `section` (judul kelompok di atas field; pasang pada field yang selalu tampil, bukan yang memakai `showIf`), `readOnly`, `wide` (lebar penuh di grid `fieldsClassName`), `format: "hex-color"`, `allowCustom` (multiselect). `select` memakai `FormSelect`, `date` memakai `FormDatePicker`, `multiselect` memakai `CrudSortableOptions` (disimpan sebagai string dipisah koma). Layout `sheet`/`dialog` (diteruskan `CrudResource`) menjaga footer tetap terlihat; `CrudDialog` menerima `wide` (`true`/`"xl"`) dan `fixedFrame`. Bila form butuh UI yang tidak tercakup `fields`, buat form fitur sendiri yang tetap memenuhi `CrudFormProps<T>`.
 
@@ -61,6 +68,7 @@ src/app/(backoffice)/(documentation)/crud/
 ├── modal/page.tsx                  # <ModalPage />
 ├── sheet/page.tsx                  # <SheetPage />
 ├── panel-inline/page.tsx           # <PanelInlinePage />
+├── tabs/page.tsx                   # <TabsPage /> (CrudResource embedded per tab)
 └── new-page/
     ├── page.tsx                    # <NewPageListPage />  (daftar)
     ├── new/page.tsx                # <NewPageRecordPage mode="create" />
@@ -78,6 +86,7 @@ src/features/crud/                  # induk kelompok; tanpa folder standar
 │   └── types/new-page-example.ts
 ├── modal/        # modal-page.tsx, modal-form.tsx, modal-columns.tsx, types/modal-example.ts
 ├── sheet/        # sheet-page.tsx, sheet-form.tsx, sheet-columns.tsx, types/sheet-example.ts
+├── tabs/         # tabs-page.tsx, tabs-form.tsx, tabs-columns.tsx, types/tabs-example.ts
 └── panel-inline/ # panel-inline-page.tsx, panel-inline-form.tsx, panel-inline-columns.tsx, types/panel-inline-example.ts
     # setiap varian memiliki lima folder standar (components, hooks, schemas, types, utils)
 
@@ -88,7 +97,7 @@ src/mocks/
 └── use-crud-examples.ts            # hook localStorage: data, ready, error, reload, commit
 ```
 
-Keempat route memakai satu kelompok fitur `crud` (satu subfitur per pola, masing-masing berisi form, kolom, dan tipe sendiri) dan satu sumber data di `src/mocks/`, sehingga perubahan di satu pola terlihat di pola lain.
+Semua route memakai satu kelompok fitur `crud` (satu subfitur per pola, ditambah `tabs`, masing-masing berisi form, kolom, dan tipe sendiri) dan satu sumber data di `src/mocks/`, sehingga perubahan di satu pola terlihat di pola lain.
 
 ## Langkah membuat halaman CRUD baru
 

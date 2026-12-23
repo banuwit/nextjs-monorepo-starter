@@ -15,7 +15,14 @@ import { WindowModeToggle } from "@/components/window/window-mode-toggle";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePreferences } from "@/providers/preferences-provider";
 
-export function AppHeaderActions({ children }: { children?: ReactNode }) {
+export function AppHeaderActions({
+  notifications,
+  children,
+}: {
+  /** Slot tombol notifikasi, diisi layout agar komponen shell tidak mengimpor fitur. */
+  notifications: ReactNode;
+  children?: ReactNode;
+}) {
   const { setPreference } = usePreferences();
 
   return (
@@ -39,12 +46,19 @@ export function AppHeaderActions({ children }: { children?: ReactNode }) {
         <MoonIcon className="dark:hidden" />
         <SunIcon className="hidden dark:block" />
       </Button>
+      {notifications}
       {children}
     </div>
   );
 }
 
-export function AppSidebarHeader({ user }: { user: NavUserData }) {
+export function AppSidebarHeader({
+  user,
+  notifications,
+}: {
+  user: NavUserData;
+  notifications: ReactNode;
+}) {
   const { values } = usePreferences();
   const isMobile = useIsMobile();
   if (values.sidebarStyle === "header") return null;
@@ -67,7 +81,7 @@ export function AppSidebarHeader({ user }: { user: NavUserData }) {
         </div>
         {/* Desktop: pencarian dan menu akun ada di sidebar. Mobile: ini hanya pintasan ⌘K. */}
         {isMobile && <MenuSearch />}
-        <AppHeaderActions>
+        <AppHeaderActions notifications={notifications}>
           <div className="md:hidden">
             <NavUser user={user} />
           </div>

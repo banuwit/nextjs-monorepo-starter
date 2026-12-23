@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatusBadge } from "./status-badge";
-import { downloadCsv } from "../utils/csv";
+import { downloadCsv } from "@/utils/csv";
 import { formatShortDate, initials, usdWhole } from "../utils/format";
 import type { DashboardCustomer } from "@/mocks/dashboard-main.mock";
 

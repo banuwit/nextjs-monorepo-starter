@@ -21,6 +21,7 @@ apps/frontend/src/
 │   ├── (backoffice)/           # Wajib. Halaman dengan shell dashboard
 │   │   ├── layout.tsx          # Wajib. Sidebar, header, pembungkus multi-sidebar
 │   │   ├── not-found.tsx       # Wajib. Halaman 404 di dalam shell
+│   │   ├── error.tsx           # Wajib. Halaman error di dalam shell; app/error.tsx untuk di luarnya
 │   │   ├── [...slug]/page.tsx  # Wajib. Penampung URL tanpa halaman, memanggil notFound()
 │   │   ├── (page)/             # Wajib. Section sidebar "Page"
 │   │   ├── (playground)/       # Saat dibutuhkan. Section sidebar "Playground"
@@ -125,7 +126,7 @@ apps/frontend/src/features/<fitur>/
 - Setiap varian halaman memiliki lima folder standar sendiri (setiap varian login, chart, tabel, CRUD, filter, dashboard).
 - Kode yang dipakai beberapa varian dalam satu kelompok **disalin** ke folder standar masing-masing halaman anak dan diimpor secara relatif; induk kelompok tidak menampung kode bersama. Keputusan pengguna, 29–30 Oktober 2026. Perubahan pada satu salinan perlu diterapkan ke salinan lain bila perilakunya harus sama.
 - Kode yang dipakai lintas kelompok fitur dipindahkan ke `src/components/`, `src/hooks/`, `src/types/`, atau `src/utils/`; jangan mengimpor modul internal kelompok lain hanya untuk berbagi helper.
-- Sumber data mock yang sama boleh dipakai beberapa subfitur (contoh: empat pola `/crud/*` memakai satu set mock).
+- Sumber data mock yang sama boleh dipakai beberapa subfitur (contoh: semua `/crud/*` memakai satu set mock).
 - Halaman chart: setiap kartu varian berada di file sendiri `<chart>-<varian>-card.tsx`; `<chart>-chart-page.tsx` hanya menyusun kartu.
 - Varian shell/layout baru dibuat di file baru di `src/components/layout/`, bukan dengan menambah percabangan pada komponen shell yang sudah ada.
 
@@ -254,8 +255,8 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
   - `(account)/`: `profile/`, `change-password/`.
   - `(auth)/`: `login-1` … `login-6` → `features/authentication/auth-1` … `auth-6`.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
-- Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
-- Kerangka fitur tanpa halaman: `user/`, `payment-slip/`.
-- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,filter,reui,chart,gantt,map,window}`, `src/utils/{editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
+- Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline,tabs}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
+- Kerangka fitur tanpa halaman: `user/`, `payment-slip/`. Fitur tanpa route: `notification/` (tombol lonceng di header, dipasang dari `(backoffice)/layout.tsx`).
+- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,filter,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
 - Belum ada (dibuat sesuai milestone PRD): `app/api/`, `lib/api/`, `providers/query-provider.tsx`, `tests/`. Halaman resource `/users`, `/countries`, `/menus`, dll. dibuat ulang pada M4–M5 (amendemen 29 Oktober 2026); sebelum itu `/crud/*` tetap demo mock. Login nyata menunggu milestone autentikasi; `/login-*` dan `/change-password` masih pratinjau UI.
 - Perbedaan dengan PRD §6 yang disengaja: route group `(backoffice)` (bukan `(dashboard)`), `components/layout/` (bukan `components/layouts/`), lima folder selalu ada di folder halaman (bukan "hanya jika diperlukan").

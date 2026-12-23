@@ -328,6 +328,7 @@ export function useAppNavigation(): NavigationSection[] {
             { title: "Modal", url: "/crud/modal" },
             { title: "Sheet", url: "/crud/sheet" },
             { title: "Panel Inline", url: "/crud/panel-inline" },
+            { title: "Tabs", url: "/crud/tabs" },
           ],
         },
         {

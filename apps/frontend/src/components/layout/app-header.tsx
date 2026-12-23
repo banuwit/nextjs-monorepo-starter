@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { AppHeaderMenubar } from "@/components/layout/app-header-menubar";
 import { AppHeaderActions } from "@/components/layout/app-sidebar-header";
 import { MenuSearch } from "@/components/layout/menu-search";
@@ -8,7 +10,13 @@ import { TeamSwitcher } from "@/components/layout/team-switcher";
 import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
 import { usePreferences } from "@/providers/preferences-provider";
 
-export function AppHeader({ user }: { user: NavUserData }) {
+export function AppHeader({
+  user,
+  notifications,
+}: {
+  user: NavUserData;
+  notifications: ReactNode;
+}) {
   const { values } = usePreferences();
   if (values.sidebarStyle !== "header") return null;
 
@@ -25,7 +33,7 @@ export function AppHeader({ user }: { user: NavUserData }) {
           <NavigationBreadcrumb className="min-w-0 max-md:hidden" />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <MenuSearch />
-            <AppHeaderActions>
+            <AppHeaderActions notifications={notifications}>
               <NavUser user={user} />
             </AppHeaderActions>
           </div>

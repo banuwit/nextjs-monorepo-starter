@@ -10,6 +10,7 @@ import { BreadcrumbProvider } from "@/components/navigation-breadcrumb";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { WindowHidden } from "@/components/window/window-hidden";
 import { WindowLayer } from "@/components/window/window-layer";
+import { NotificationCenter } from "@/features/notification/components/notification-center";
 import { profile } from "@/mocks/profile.mock";
 
 // Data contoh sampai session Better Auth tersedia.
@@ -35,10 +36,16 @@ export default function BackofficeLayout({
           </WindowHidden>
           <SidebarInset className="min-w-0 pb-(--mobile-nav-height)">
             <WindowHidden>
-              <AppMultiSidebarHeader user={user}>
-                <AppSidebarHeader user={user} />
+              <AppMultiSidebarHeader
+                user={user}
+                notifications={<NotificationCenter />}
+              >
+                <AppSidebarHeader
+                  user={user}
+                  notifications={<NotificationCenter />}
+                />
               </AppMultiSidebarHeader>
-              <AppHeader user={user} />
+              <AppHeader user={user} notifications={<NotificationCenter />} />
             </WindowHidden>
             <AppMultiSidebarPanel>
               {/* Mode floating window (tombol di header): window mengambang di atas konten. */}

@@ -100,6 +100,11 @@ interface DataGridClientBaseProps<TData extends RowData> {
   actions?: React.ReactNode
   /** Extra filter controls (e.g. `DateRangeFilter`), rendered after the toolbar filters. */
   filterSlot?: React.ReactNode
+  /**
+   * Render the current page's rows as something other than a table, e.g. cards.
+   * Search, filters, sorting and pagination still apply.
+   */
+  renderBody?: (rows: TData[]) => React.ReactNode
   /** Hide the toolbar's column visibility toggle. Default: true. */
   showVisibilityToggle?: boolean
   /** Use compact row spacing. Default: true. */
@@ -196,6 +201,7 @@ export function DataGridClient<TData extends RowData>({
   defaultSorting = [],
   actions,
   filterSlot,
+  renderBody,
   showVisibilityToggle = true,
   compact = true,
   striped = false,
@@ -408,6 +414,18 @@ export function DataGridClient<TData extends RowData>({
     )
   }
 
+  const statusBody =
+    bodyState === "error" ? (
+      <DataGridError message={error || "Could not load data."} onRetry={onRetry} />
+    ) : bodyState === "loading" ? (
+      <DataGridLoading />
+    ) : (
+      <DataGridEmpty
+        title={data.length === 0 ? emptyTitle : emptyFilteredTitle}
+        description={data.length === 0 ? emptyDescription : emptyFilteredDescription}
+      />
+    )
+
   const content = (
     <div className="flex flex-col gap-3">
       {renderToolbar ? renderToolbar(table) : (toolbar || showVisibilityToggle || actions || filterSlot) && (
@@ -476,6 +494,13 @@ export function DataGridClient<TData extends RowData>({
         </div>
       )}
 
+      {renderBody ? (
+        bodyState === "rows" ? (
+          renderBody(rows.map((row) => row.original))
+        ) : (
+          <div className={cn("overflow-hidden", bordered && "rounded-md border")}>{statusBody}</div>
+        )
+      ) : (
       <div className={cn("overflow-hidden", bordered && "rounded-md border")}>
         <Table {...tableProps} className={cn(columnLines && "[&_th:not(:last-child)]:border-r [&_td:not(:last-child)]:border-r", tableProps?.className)} aria-rowcount={useVirtualRows ? virtualScroll!.totalCount + 1 : tableProps?.["aria-rowcount"]}
           renderContainer={useVirtualRows || useStickyHeader ? (children) => (
@@ -528,28 +553,7 @@ export function DataGridClient<TData extends RowData>({
             ))}
           </TableHeader>
           <TableBody>
-            {bodyState === "error" ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={table.getVisibleLeafColumns().length}
-                  className="p-0"
-                >
-                  <DataGridError
-                    message={error || "Could not load data."}
-                    onRetry={onRetry}
-                  />
-                </TableCell>
-              </TableRow>
-            ) : bodyState === "loading" ? (
-              <TableRow className="hover:bg-transparent">
-                <TableCell
-                  colSpan={table.getVisibleLeafColumns().length}
-                  className="p-0"
-                >
-                  <DataGridLoading />
-                </TableCell>
-              </TableRow>
-            ) : bodyState === "rows" ? (
+            {bodyState === "rows" ? (
               useVirtualRows ? <DataGridVirtualRows rows={rows} colSpan={table.getVisibleLeafColumns().length} scrollRef={scrollRef} options={virtualScroll!} renderRow={renderRow} /> : rowGrouping ? groupDataGridRows(rows, (row) => rowGrouping.getKey(row.original)).map((group) => (
                 <React.Fragment key={group.key}>
                   <TableRow data-row-group={group.key} className="hover:bg-transparent">
@@ -573,20 +577,14 @@ export function DataGridClient<TData extends RowData>({
                   colSpan={table.getVisibleLeafColumns().length}
                   className="p-0"
                 >
-                  <DataGridEmpty
-                    title={data.length === 0 ? emptyTitle : emptyFilteredTitle}
-                    description={
-                      data.length === 0
-                        ? emptyDescription
-                        : emptyFilteredDescription
-                    }
-                  />
+                  {statusBody}
                 </TableCell>
               </TableRow>
             )}
           </TableBody>
         </Table>
       </div>
+      )}
 
       {bodyState !== "error" &&
         bodyState !== "loading" &&

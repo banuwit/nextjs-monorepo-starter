@@ -71,7 +71,7 @@ Aturan lengkap: [Struktur folder](.agents/rules/frontend/structure-folder.md). T
 | Akun       | `/profile`, `/change-password`                                                                                                                                                                     |
 | Chart      | `/chart/*` (area, bar, line, pie, sankey, treemap, waterfall, dan lainnya)                                                                                                                         |
 | Table      | `/table/base`, `column`, `scroll`, `drag-and-drop/{row,column}`, `editable/{inline,row,sheet}`, `group/{expansion,section,tree}`                                                                   |
-| CRUD       | `/crud/{new-page,modal,sheet,panel-inline}`, empat pola CRUD dengan satu sumber data                                                                                                               |
+| CRUD       | `/crud/{new-page,modal,sheet,panel-inline,tabs}`, empat pola CRUD dan contoh CRUD di dalam tab, dengan satu sumber data                                                                                                               |
 | Filter     | `/filter/{base,advance,group,sidebar}`                                                                                                                                                             |
 
 Menu navigasi didefinisikan di [app-navigation.tsx](apps/frontend/src/components/layout/app-navigation.tsx) dan pencarian menu di [menu-search-tree.ts](apps/frontend/src/components/layout/menu-search-tree.ts).

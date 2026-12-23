@@ -18,9 +18,11 @@ import { usePreferences } from "@/providers/preferences-provider";
  */
 export function AppMultiSidebarHeader({
   user,
+  notifications,
   children,
 }: {
   user: NavUserData;
+  notifications: ReactNode;
   children: ReactNode;
 }) {
   const { values, setPreference } = usePreferences();
@@ -63,6 +65,7 @@ export function AppMultiSidebarHeader({
             <MoonIcon className="dark:hidden" />
             <SunIcon className="hidden dark:block" />
           </Button>
+          {notifications}
           {/* Desktop memakai avatar di rail. */}
           {isMobile && <NavUser user={user} />}
         </div>

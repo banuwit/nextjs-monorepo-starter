@@ -48,10 +48,14 @@ export function CrudResource<T extends CrudRecord>({
   pagination,
   defaultPageSize,
   pageSizeOptions,
+  rowMenuItems,
+  galleryCard,
+  cardHeader,
+  headerActions,
+  embedded = false,
 }: {
   title: string;
   heading?: string;
-  pattern: "page" | "dialog" | "sheet" | "inline";
   basePath?: string;
   rows: T[];
   ready: boolean;
@@ -64,14 +68,30 @@ export function CrudResource<T extends CrudRecord>({
   onDelete: (record: T) => boolean;
   /** Konten di antara judul halaman dan daftar, mis. deretan angka ringkas. */
   summary?: ReactNode;
-} & Pick<
-  ComponentProps<typeof CrudList<T>>,
-  | "filterSlot"
-  | "filtersActive"
-  | "pagination"
-  | "defaultPageSize"
-  | "pageSizeOptions"
->) {
+  /** Tombol lain di kiri Add New, mis. Export. */
+  headerActions?: ReactNode;
+} & (
+  | {
+      pattern: "page" | "dialog" | "sheet";
+      /**
+       * Untuk dipasang di dalam halaman lain (mis. satu tab): tanpa `AppBody` dan judul
+       * halaman; Add New dan `headerActions` pindah ke toolbar daftar.
+       */
+      embedded?: boolean;
+    }
+  | { pattern: "inline"; embedded?: never }
+) &
+  Pick<
+    ComponentProps<typeof CrudList<T>>,
+    | "filterSlot"
+    | "filtersActive"
+    | "pagination"
+    | "defaultPageSize"
+    | "pageSizeOptions"
+    | "rowMenuItems"
+    | "galleryCard"
+    | "cardHeader"
+  >) {
   const [panel, setPanel] = useState<Panel<T> | null>(null);
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -167,60 +187,35 @@ export function CrudResource<T extends CrudRecord>({
         error,
       })
     ) : null;
-  return (
-    <CrudPage
-      title={heading ?? title}
-      sidePanel={
-        pattern === "inline" && panel ? (
-          <CrudInlinePanel
-            title={panelTitle}
-            actions={
-              panel.mode === "view" ? (
-                <Button variant="outline" onClick={close}>
-                  Batal
-                </Button>
-              ) : undefined
+  const addActions = (
+    <>
+      {headerActions}
+      {pattern === "page" ? (
+        <Button nativeButton={false} render={<Link href={`${basePath}/new`} />}>
+          <PlusIcon data-icon="inline-start" />
+          Add New
+        </Button>
+      ) : (
+        <Button
+          ref={newButton}
+          disabled={pattern !== "inline" && !!panel}
+          onClick={() => {
+            if (pattern === "inline" && dirty) {
+              setNextPanel({ mode: "create" });
+              setDiscard(true);
+            } else if (panel?.mode !== "create") {
+              open({ mode: "create" });
             }
-          >
-            <div
-              className={
-                panel.mode === "view" ? "p-4 md:p-6" : "h-full min-h-0"
-              }
-              key={panel.mode + ("record" in panel ? panel.record.id : "new")}
-            >
-              {content}
-            </div>
-          </CrudInlinePanel>
-        ) : undefined
-      }
-      actions={
-        pattern === "page" ? (
-          <Button
-            nativeButton={false}
-            render={<Link href={`${basePath}/new`} />}
-          >
-            <PlusIcon data-icon="inline-start" />
-            Add New
-          </Button>
-        ) : (
-          <Button
-            ref={newButton}
-            disabled={pattern !== "inline" && !!panel}
-            onClick={() => {
-              if (pattern === "inline" && dirty) {
-                setNextPanel({ mode: "create" });
-                setDiscard(true);
-              } else if (panel?.mode !== "create") {
-                open({ mode: "create" });
-              }
-            }}
-          >
-            <PlusIcon data-icon="inline-start" />
-            Add New
-          </Button>
-        )
-      }
-    >
+          }}
+        >
+          <PlusIcon data-icon="inline-start" />
+          Add New
+        </Button>
+      )}
+    </>
+  );
+  const body = (
+    <>
       {error && (
         <Alert variant="destructive">
           <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
@@ -251,6 +246,10 @@ export function CrudResource<T extends CrudRecord>({
         pagination={pagination}
         defaultPageSize={defaultPageSize}
         pageSizeOptions={pageSizeOptions}
+        rowMenuItems={rowMenuItems}
+        galleryCard={galleryCard}
+        cardHeader={cardHeader}
+        toolbarActions={embedded ? addActions : undefined}
         actionsMenu={pattern === "page" || pattern === "dialog"}
         onView={(row) => open({ mode: "view", record: row })}
         onEdit={(row) => open({ mode: "edit", record: row })}
@@ -372,6 +371,39 @@ export function CrudResource<T extends CrudRecord>({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+    </>
+  );
+  if (embedded)
+    return <div className="flex min-w-0 flex-col gap-4">{body}</div>;
+  return (
+    <CrudPage
+      title={heading ?? title}
+      sidePanel={
+        pattern === "inline" && panel ? (
+          <CrudInlinePanel
+            title={panelTitle}
+            actions={
+              panel.mode === "view" ? (
+                <Button variant="outline" onClick={close}>
+                  Batal
+                </Button>
+              ) : undefined
+            }
+          >
+            <div
+              className={
+                panel.mode === "view" ? "p-4 md:p-6" : "h-full min-h-0"
+              }
+              key={panel.mode + ("record" in panel ? panel.record.id : "new")}
+            >
+              {content}
+            </div>
+          </CrudInlinePanel>
+        ) : undefined
+      }
+      actions={addActions}
+    >
+      {body}
     </CrudPage>
   );
 }

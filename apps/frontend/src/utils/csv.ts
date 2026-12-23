@@ -4,8 +4,10 @@ function escapeCsv(value: CsvValue) {
   return `"${String(value).replaceAll('"', '""')}"`;
 }
 
+/** Diawali BOM, supaya Excel membaca UTF-8 dengan benar. */
 export function toCsv(header: readonly string[], rows: readonly CsvValue[][]) {
   return (
+    "\uFEFF" +
     [header, ...rows].map((row) => row.map(escapeCsv).join(",")).join("\r\n") +
     "\r\n"
   );

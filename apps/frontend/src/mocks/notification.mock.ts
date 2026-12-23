@@ -1,0 +1,88 @@
+import type { AppNotification } from "@/features/notification/types/notification";
+
+/** Reference time for "x min. ago", so the sample list never ages. */
+export const notificationsAsOf = "2026-12-24T17:30:00+07:00";
+
+/** Newest first. */
+export const initialNotifications: readonly AppNotification[] = [
+  {
+    id: "ntf-008",
+    kind: "task",
+    title: "You were assigned a task",
+    description: "Review the onboarding checklist before Monday.",
+    module: "Task",
+    href: "/task",
+    createdAt: "2026-12-24T17:22:00+07:00",
+    read: false,
+  },
+  {
+    id: "ntf-007",
+    kind: "calendar",
+    title: "Meeting starts in 30 minutes",
+    description: "Weekly product sync at 18:00.",
+    module: "Calendar",
+    href: "/calendar",
+    createdAt: "2026-12-24T17:20:00+07:00",
+    read: false,
+  },
+  {
+    id: "ntf-006",
+    kind: "finance",
+    title: "Invoice is overdue",
+    description: "One invoice is 14 days past its due date.",
+    module: "Invoice",
+    href: "/invoice",
+    createdAt: "2026-12-24T10:02:00+07:00",
+    read: false,
+  },
+  {
+    id: "ntf-005",
+    kind: "system",
+    title: "Role permissions updated",
+    description: "An administrator changed the access of the Editor role.",
+    module: "Access Management",
+    href: "/access-management",
+    createdAt: "2026-12-23T15:12:00+07:00",
+    read: false,
+  },
+  {
+    id: "ntf-004",
+    kind: "task",
+    title: "Project milestone reached",
+    description: "All tasks in the design phase are done.",
+    module: "Project",
+    href: "/project",
+    createdAt: "2026-12-22T09:00:00+07:00",
+    read: true,
+  },
+  {
+    id: "ntf-003",
+    kind: "finance",
+    title: "Payment received",
+    description: "A new receipt is ready to download.",
+    module: "Receipt",
+    href: "/receipt",
+    createdAt: "2026-12-19T15:25:00+07:00",
+    read: true,
+  },
+  {
+    id: "ntf-002",
+    kind: "task",
+    title: "New lead added",
+    description: "A lead was assigned to your team.",
+    module: "Leads",
+    href: "/leads",
+    createdAt: "2026-12-15T11:48:00+07:00",
+    read: true,
+  },
+  {
+    id: "ntf-001",
+    kind: "system",
+    title: "Password changed",
+    description: "Your account password was changed.",
+    module: "Change Password",
+    href: "/change-password",
+    createdAt: "2026-12-10T08:40:00+07:00",
+    read: true,
+  },
+];

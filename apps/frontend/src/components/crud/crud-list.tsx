@@ -1,12 +1,14 @@
 "use client";
 
-import { createContext, use, useMemo, type ReactNode } from "react";
+import { createContext, use, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   EllipsisVerticalIcon,
   EyeIcon,
+  LayoutGridIcon,
   PencilIcon,
+  TableIcon,
   Trash2Icon,
 } from "lucide-react";
 
@@ -25,6 +27,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export type CrudColumn<T> = {
   key: string;
@@ -41,6 +44,7 @@ type CrudListActions = {
   onView: (row: { id: string }) => void;
   onEdit: (row: { id: string }) => void;
   onDelete: (row: { id: string }) => void;
+  menuItems?: (row: { id: string }) => ReactNode;
 };
 
 // Aksi baris lewat context agar definisi kolom tetap stabil antar-render.
@@ -49,7 +53,8 @@ const CrudListActionsContext = createContext<CrudListActions | null>(null);
 function CrudRowActions({ row }: { row: { id: string } }) {
   const actions = use(CrudListActionsContext);
   if (!actions) return null;
-  const { label, basePath, actionsMenu, onView, onEdit, onDelete } = actions;
+  const { label, basePath, actionsMenu, onView, onEdit, onDelete, menuItems } =
+    actions;
   if (actionsMenu) {
     return (
       <DropdownMenu>
@@ -95,6 +100,12 @@ function CrudRowActions({ row }: { row: { id: string } }) {
               </>
             )}
           </DropdownMenuGroup>
+          {menuItems && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>{menuItems(row)}</DropdownMenuGroup>
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onClick={() => onDelete(row)}>
             <Trash2Icon />
@@ -176,6 +187,10 @@ export function CrudList<T extends { id: string }>({
   pagination = "simple",
   defaultPageSize,
   pageSizeOptions,
+  rowMenuItems,
+  galleryCard,
+  toolbarActions,
+  cardHeader,
 }: {
   title: string;
   rows: T[];
@@ -200,7 +215,19 @@ export function CrudList<T extends { id: string }>({
   defaultPageSize?: number;
   /** Pilihan jumlah baris di pagination advance. */
   pageSizeOptions?: number[];
+  /** `DropdownMenuItem` tambahan di antara Edit dan Hapus; hanya tampil dengan `actionsMenu`. */
+  rowMenuItems?: (row: T) => ReactNode;
+  /**
+   * Menambah tombol Tabel/Grid di toolbar. Menerima baris dan tombol aksinya, mengembalikan
+   * satu kartu. Pencarian, filter, urutan, dan pagination sama dengan tabel.
+   */
+  galleryCard?: (row: T, actions: ReactNode) => ReactNode;
+  /** Tombol di kanan toolbar. */
+  toolbarActions?: ReactNode;
+  /** Bar di tepi atas kartu daftar, di atas toolbar. */
+  cardHeader?: ReactNode;
 }) {
+  const [view, setView] = useState("table");
   const gridColumns = useMemo<ColumnDef<DataGridFeatures, T>[]>(
     () => [
       {
@@ -256,11 +283,17 @@ export function CrudList<T extends { id: string }>({
     onView,
     onEdit,
     onDelete,
+    menuItems: rowMenuItems,
   } as CrudListActions;
 
   return (
     <section aria-label={`Daftar ${title}`} className="min-w-0">
       <Card>
+        {cardHeader && (
+          <div className="border-b px-(--card-spacing) pb-(--card-spacing)">
+            {cardHeader}
+          </div>
+        )}
         <CardContent className="min-w-0">
           <CrudListActionsContext value={actions}>
             <DataGridClient
@@ -280,6 +313,54 @@ export function CrudList<T extends { id: string }>({
                   : undefined
               }
               filterSlot={filterSlot}
+              actions={
+                <>
+                  {galleryCard && (
+                    <ToggleGroup
+                      aria-label="Tampilan daftar"
+                      variant="outline"
+                      spacing={0}
+                      value={[view]}
+                      onValueChange={([next]) => {
+                        // Klik ulang pilihan aktif mengosongkan nilai; abaikan.
+                        if (next) setView(next);
+                      }}
+                    >
+                      <ToggleGroupItem
+                        value="table"
+                        aria-label="Tabel"
+                        title="Tabel"
+                      >
+                        <TableIcon />
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="gallery"
+                        aria-label="Grid"
+                        title="Grid"
+                      >
+                        <LayoutGridIcon />
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  )}
+                  {toolbarActions}
+                </>
+              }
+              renderBody={
+                galleryCard && view === "gallery"
+                  ? (galleryRows) => (
+                      <ul
+                        aria-label={`Grid ${title}`}
+                        className="grid grid-cols-1 gap-4 @xl/main:grid-cols-2 @3xl/main:grid-cols-3 @6xl/main:grid-cols-4"
+                      >
+                        {galleryRows.map((row) => (
+                          <li key={row.id} className="min-w-0">
+                            {galleryCard(row, <CrudRowActions row={row} />)}
+                          </li>
+                        ))}
+                      </ul>
+                    )
+                  : undefined
+              }
               loading={loading}
               pagination={pagination}
               defaultPageSize={defaultPageSize}
