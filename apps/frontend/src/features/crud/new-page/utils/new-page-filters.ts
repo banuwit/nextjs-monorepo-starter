@@ -1,7 +1,7 @@
 import { format } from "date-fns";
 
 import type { DateRangeValue } from "@/components/filter/date-range-filter";
-import { oneOf, type UrlParams } from "@/utils/url-params";
+import { oneOf, readDateRange, type UrlParams } from "@/utils/url-params";
 import type { NewPageExample } from "../types/new-page-example";
 
 export type NewPageFilters = {
@@ -10,18 +10,12 @@ export type NewPageFilters = {
   updated: DateRangeValue;
 };
 
-const isDate = (value: string | null): value is string =>
-  /^\d{4}-\d{2}-\d{2}$/.test(value ?? "") &&
-  !Number.isNaN(Date.parse(value ?? ""));
-
 /** Filter dari alamat halaman; nilai yang tidak dikenal diabaikan. */
 export function readNewPageFilters(params: URLSearchParams): NewPageFilters {
-  const from = params.get("updatedFrom");
-  const to = params.get("updatedTo");
   return {
     type: oneOf(params.get("type"), ["string", "number", "boolean", "json"]),
     status: oneOf(params.get("status"), ["active", "inactive"]),
-    updated: isDate(from) && isDate(to) && from <= to ? { from, to } : null,
+    updated: readDateRange(params, "updated"),
   };
 }
 

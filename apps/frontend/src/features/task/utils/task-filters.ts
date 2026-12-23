@@ -1,3 +1,5 @@
+import { readDateRange, type UrlParams } from "@/utils/url-params";
+
 import type { ColumnId, Task } from "../types/task";
 
 /** Both ends `yyyy-MM-dd`, inclusive. */
@@ -38,6 +40,56 @@ export const DEFAULT_TASK_STATUS_FILTER: ColumnId = "in-progress";
 
 /** Value of the "Unassigned" choice in the Person in Charge filter. */
 export const UNASSIGNED_PERSON = "__unassigned__";
+
+type TaskFilterState = Omit<TaskFilters, "project">;
+export type TaskFilterList = {
+  [K in keyof TaskFilterState]: TaskFilterState[K] extends string[] ? K : never;
+}[keyof TaskFilterState];
+
+/** Filters from the address; only values in `options` count. Without `status` the default applies. */
+export function readTaskFilters(
+  params: URLSearchParams,
+  options: Record<TaskFilterList, readonly { value: string }[]>,
+): TaskFilterState {
+  const pick = (list: TaskFilterList, name: string) =>
+    options[list]
+      .map((option) => option.value)
+      .filter((value) => params.getAll(name).includes(value));
+  return {
+    query: params.get("search") ?? "",
+    milestones: pick("milestones", "milestone"),
+    scopes: pick("scopes", "scope"),
+    features: pick("features", "feature"),
+    people: pick("people", "person"),
+    statuses: params.has("status")
+      ? pick("statuses", "status")
+      : [DEFAULT_TASK_STATUS_FILTER],
+    tags: pick("tags", "tag"),
+    period: readDateRange(params, "period"),
+  };
+}
+
+export function taskFilterParams(filters: TaskFilterState): UrlParams {
+  const isDefaultStatus =
+    filters.statuses.length === 1 &&
+    filters.statuses[0] === DEFAULT_TASK_STATUS_FILTER;
+  return {
+    search: filters.query || null,
+    milestone: filters.milestones,
+    scope: filters.scopes,
+    feature: filters.features,
+    person: filters.people,
+    // An empty `status=` says that the default status was cleared.
+    status: isDefaultStatus
+      ? null
+      : filters.statuses.length > 0
+        ? filters.statuses
+        : "",
+    tag: filters.tags,
+    periodFrom: filters.period?.from ?? null,
+    periodTo: filters.period?.to ?? null,
+  };
+}
 
 /** Number of filters in use besides the search box and the project. */
 export function activeFilterCount(filters: TaskFilters) {

@@ -60,15 +60,22 @@ import { KanbanGroupBoard } from "./kanban-group-board";
 import { TaskFilterBar } from "./task-filter-bar";
 import {
   activeFilterCount,
-  DEFAULT_TASK_STATUS_FILTER,
-  NO_TASK_FILTERS,
+  readTaskFilters,
+  taskFilterParams,
+  UNASSIGNED_PERSON,
   type TaskFilters,
 } from "../utils/task-filters";
 import {
   columnIds,
   columns,
+  getFeatureOptions,
+  getMemberOptions,
+  getMilestoneOptions,
   getProjectName,
+  getTagOptions,
+  scopeOptions,
   setTaskProjects,
+  statusOptions,
 } from "../utils/task-options";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
@@ -162,16 +169,22 @@ function KanbanContent({ project }: { project: string }) {
     projectId: string;
   } | null>(null);
 
-  const [filterState, setFilterState] = React.useState<
-    Omit<TaskFilters, "project">
-  >({
-    ...NO_TASK_FILTERS,
-    statuses: [DEFAULT_TASK_STATUS_FILTER],
+  const [filterState, setFilterState] = useUrlState({
+    parse: (params) =>
+      readTaskFilters(params, {
+        milestones: getMilestoneOptions(project),
+        scopes: scopeOptions,
+        features: getFeatureOptions(project),
+        people: [{ value: UNASSIGNED_PERSON }, ...getMemberOptions(project)],
+        statuses: statusOptions,
+        tags: getTagOptions(project),
+      }),
+    format: taskFilterParams,
   });
   // The search text lives in the filters; `query` is only the starting text of the search box.
   const query = filterState.query;
   const setQuery = (value: string) =>
-    setFilterState((current) => ({ ...current, query: value }));
+    setFilterState({ ...filterState, query: value });
   const filters: TaskFilters = { ...filterState, project };
   // Same pattern as the Data Grid toolbar (`toolbar.more`): the filter row hides behind a button
   // left of the search box, which keeps the count of applied filters; it starts open when some

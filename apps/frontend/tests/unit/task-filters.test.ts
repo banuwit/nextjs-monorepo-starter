@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { replaceParams } from "@/utils/url-params";
 import type { Task } from "@/features/task/types/task";
 import {
   activeFilterCount,
   matchesTaskFilters,
   NO_TASK_FILTERS,
   overlapsPeriod,
+  readTaskFilters,
+  taskFilterParams,
   UNASSIGNED_PERSON,
   type TaskFilters,
 } from "@/features/task/utils/task-filters";
@@ -104,5 +107,48 @@ describe("task without a person in charge", () => {
     expect(match(unassigned, { people: [UNASSIGNED_PERSON] })).toBe(true);
     expect(match(unassigned, { people: ["Sari"] })).toBe(false);
     expect(match(task(), { people: [UNASSIGNED_PERSON] })).toBe(false);
+  });
+});
+
+describe("task filters in the address", () => {
+  const options = {
+    milestones: [{ value: "Sprint 1, part A" }, { value: "Sprint 2" }],
+    scopes: [{ value: "issue" }],
+    features: [{ value: "Login" }],
+    people: [{ value: UNASSIGNED_PERSON }],
+    statuses: [{ value: "in-progress" }, { value: "done" }],
+    tags: [{ value: "UI & UX" }],
+  };
+  const read = (search: string) =>
+    readTaskFilters(new URLSearchParams(search), options);
+  const write = (filters: ReturnType<typeof read>) =>
+    replaceParams("?task=t1", taskFilterParams(filters));
+
+  it("round-trips every filter and keeps the open task", () => {
+    const filters = {
+      query: "form",
+      milestones: ["Sprint 1, part A", "Sprint 2"],
+      scopes: ["issue"],
+      features: ["Login"],
+      people: [UNASSIGNED_PERSON],
+      statuses: ["in-progress", "done"],
+      tags: ["UI & UX"],
+      period: { from: "2026-12-01", to: "2026-12-31" },
+    };
+    expect(read(write(filters))).toEqual(filters);
+    expect(new URLSearchParams(write(filters)).get("task")).toBe("t1");
+  });
+
+  it("tells the default status from a cleared one", () => {
+    expect(read("").statuses).toEqual(["in-progress"]);
+    expect(write(read(""))).toBe("?task=t1");
+    const cleared = { ...read(""), statuses: [] };
+    expect(read(write(cleared))).toEqual(cleared);
+  });
+
+  it("ignores values the project does not have", () => {
+    expect(
+      read("milestone=Old&tag=x&scope=&periodFrom=2026-12-31&periodTo=2026-1"),
+    ).toEqual(read(""));
   });
 });
