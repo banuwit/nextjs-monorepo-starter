@@ -77,6 +77,13 @@ import {
   setTaskProjects,
   statusOptions,
 } from "../utils/task-options";
+import {
+  kanbanTabs,
+  readTaskView,
+  taskViewParams,
+  taskViews,
+} from "../utils/task-view-url";
+import { oneOf } from "@/utils/url-params";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { SheetDraft } from "../utils/task-sheet";
@@ -86,7 +93,6 @@ import {
   groupOptions,
   isGroupField,
   updateTaskDraft,
-  type GroupField,
 } from "../utils/task-table";
 import {
   boardFromTasks,
@@ -126,21 +132,6 @@ const KanbanCalendar = dynamic(
     ),
   },
 );
-
-/** The tabs above the card; the Task tab has its own Table / Board / Gantt switch inside the card. */
-const kanbanTabs = ["task", "calendar"] as const;
-const taskViews = ["table", "board", "gantt"] as const;
-
-type KanbanTab = (typeof kanbanTabs)[number];
-type TaskView = (typeof taskViews)[number];
-
-function isKanbanTab(value: unknown): value is KanbanTab {
-  return kanbanTabs.includes(value as KanbanTab);
-}
-
-function isTaskView(value: unknown): value is TaskView {
-  return taskViews.includes(value as TaskView);
-}
 
 /** Tasks of one project, as a table, a board, a Gantt chart, and a milestone calendar. */
 export function Kanban({ project }: { project: string }) {
@@ -198,7 +189,11 @@ function KanbanContent({ project }: { project: string }) {
     parse: (params) => params.get("task"),
     format: (task: string | null) => ({ task }),
   });
-  const [groupBy, setGroupBy] = React.useState<GroupField | null>("columnId");
+  const [viewState, setViewState] = useUrlState({
+    parse: readTaskView,
+    format: taskViewParams,
+  });
+  const { tab, taskView, groupBy } = viewState;
   const [addTo, setAddTo] = React.useState<ColumnId>("not-started");
   const [addOpen, setAddOpen] = React.useState(false);
   const [addInitial, setAddInitial] = React.useState<TaskInitialValues>();
@@ -246,16 +241,15 @@ function KanbanContent({ project }: { project: string }) {
 
   /**
    * Gives a task a group value (grouped board or Gantt section) and places it in the one manual
-   * order next to `placement`. A null `groupBy` means the status sections.
+   * order next to `placement`.
    */
   function moveToGroup(taskId: string, value: string, placement: Placement) {
-    const field: GroupField = groupBy ?? "columnId";
     setBoard((current) => {
       const tasks = flattenBoard(current);
       const task = tasks.find((item) => item.id === taskId);
       const changed =
-        task && getTaskFieldValue(task, field) !== value
-          ? updateTaskDraft(tasks, taskId, field, value)
+        task && getTaskFieldValue(task, groupBy) !== value
+          ? updateTaskDraft(tasks, taskId, groupBy, value)
           : tasks;
       return boardFromTasks(placeTask(changed, taskId, placement));
     });
@@ -266,8 +260,6 @@ function KanbanContent({ project }: { project: string }) {
   }
 
   const columnOrder: ColumnId[] = columnIds;
-  const [tab, setTab] = React.useState<KanbanTab>("task");
-  const [taskView, setTaskView] = React.useState<TaskView>("table");
   // What is on screen: one of the three task views, or the Calendar tab.
   const view = tab === "task" ? taskView : tab;
 
@@ -432,9 +424,12 @@ function KanbanContent({ project }: { project: string }) {
               and Calendar. */}
           <Tabs
             value={tab}
-            onValueChange={(next) => {
-              if (isKanbanTab(next)) setTab(next);
-            }}
+            onValueChange={(next) =>
+              setViewState({
+                ...viewState,
+                tab: oneOf(next, kanbanTabs) ?? tab,
+              })
+            }
           >
             {/* The line runs the whole content width; the active tab underline sits on it. */}
             <div className="w-full border-b">
@@ -475,9 +470,12 @@ function KanbanContent({ project }: { project: string }) {
               {tab === "task" ? (
                 <Tabs
                   value={taskView}
-                  onValueChange={(next) => {
-                    if (isTaskView(next)) setTaskView(next);
-                  }}
+                  onValueChange={(next) =>
+                    setViewState({
+                      ...viewState,
+                      taskView: oneOf(next, taskViews) ?? taskView,
+                    })
+                  }
                 >
                   <TabsList aria-label="Task view">
                     <TabsTrigger value="table" className="px-3">
@@ -504,7 +502,8 @@ function KanbanContent({ project }: { project: string }) {
                   value={groupBy}
                   clearable={false}
                   onValueChange={(value) => {
-                    if (isGroupField(value)) setGroupBy(value);
+                    if (isGroupField(value))
+                      setViewState({ ...viewState, groupBy: value });
                   }}
                 />
               ) : null}
@@ -554,7 +553,7 @@ function KanbanContent({ project }: { project: string }) {
                   // stretches the whole page sideways.
                   className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  {groupBy && groupBy !== "columnId" ? (
+                  {groupBy !== "columnId" ? (
                     <KanbanGroupBoard
                       project={project}
                       tasks={flattenBoard(visibleBoard)}
