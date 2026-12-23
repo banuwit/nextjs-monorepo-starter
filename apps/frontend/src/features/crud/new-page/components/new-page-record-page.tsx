@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
+import { useReturnHref } from "@/hooks/use-return-href";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useGuardedNavigate } from "@/providers/unsaved-changes-provider";
 import { newPageColumns, newPageOverrideColumns } from "./new-page-columns";
@@ -49,6 +50,7 @@ export function NewPageRecordPage({
         ? "Edit data"
         : "Detail data";
   const back = mode === "edit" ? `${basePath}/${id}` : basePath;
+  const listHref = useReturnHref(basePath);
 
   useUnsavedChanges(dirty);
 
@@ -74,7 +76,7 @@ export function NewPageRecordPage({
               Data mungkin sudah dihapus dari browser ini.
             </EmptyDescription>
           </EmptyHeader>
-          <Button nativeButton={false} render={<Link href={basePath} />}>
+          <Button nativeButton={false} render={<Link href={listHref} />}>
             Kembali ke daftar
           </Button>
         </Empty>
@@ -156,7 +158,7 @@ export function NewPageRecordPage({
                 record={mode === "edit" ? record : undefined}
                 error={error}
                 onDirty={() => setDirty(true)}
-                onCancel={() => navigate(back)}
+                onCancel={() => navigate(mode === "edit" ? back : listHref)}
                 onSave={(next, original) => {
                   if (
                     !commit({

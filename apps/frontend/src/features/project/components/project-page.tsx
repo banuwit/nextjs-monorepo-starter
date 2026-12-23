@@ -47,6 +47,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { useUrlState } from "@/hooks/use-url-state";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   isOverdue,
@@ -55,6 +56,13 @@ import {
   selectProjects,
   todayDate,
 } from "../utils/project";
+import {
+  emptyProjectList,
+  projectListParams,
+  projectViews,
+  readProjectList,
+} from "../utils/project-list-url";
+import { oneOf } from "@/utils/url-params";
 import type { Project } from "../types/project";
 import { useProjects } from "../hooks/use-projects";
 import { ProjectDetail } from "./project-detail";
@@ -85,13 +93,13 @@ export function ProjectPage() {
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   useUnsavedChanges(dirty);
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("all");
-  const [priority, setPriority] = useState("all");
-  const [overdueOnly, setOverdueOnly] = useState(false);
-  const [page, setPage] = useState(0);
+  const [list, setList] = useUrlState({
+    parse: readProjectList,
+    format: projectListParams,
+  });
+  const { query, status, priority, overdueOnly, page, view } = list;
+  const setPage = (next: number) => setList({ ...list, page: next });
   const pageSize = 10;
-  const [view, setView] = useState("table");
   // Kalender dan Gantt memuat semua hasil filter, tanpa halaman.
   const isSchedule = view === "calendar" || view === "gantt";
   const [today, setToday] = useState("");
@@ -152,11 +160,7 @@ export function ProjectPage() {
   }
 
   function resetFilters() {
-    setQuery("");
-    setStatus("all");
-    setPriority("all");
-    setOverdueOnly(false);
-    setPage(0);
+    setList({ ...emptyProjectList, view });
   }
 
   const stats = [
@@ -232,8 +236,7 @@ export function ProjectPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                resetFilters();
-                setOverdueOnly(true);
+                setList({ ...emptyProjectList, view, overdueOnly: true });
               }}
             >
               Lihat project terlambat
@@ -271,8 +274,9 @@ export function ProjectPage() {
             variant="outline"
             spacing={0}
             value={[view]}
-            onValueChange={(values) => {
-              if (values[0]) setView(values[0]);
+            onValueChange={([next]) => {
+              const picked = oneOf(next ?? null, projectViews);
+              if (picked) setList({ ...list, view: picked });
             }}
           >
             <ToggleGroupItem value="table" aria-label="Table">
@@ -303,19 +307,17 @@ export function ProjectPage() {
               aria-label="Cari project"
               placeholder="Cari project, klien, atau penanggung jawab…"
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(0);
-              }}
+              onChange={(event) =>
+                setList({ ...list, query: event.target.value, page: 0 })
+              }
             />
           </InputGroup>
           <SelectFilter
             placeholder="Status"
             value={status === "all" ? null : status}
-            onValueChange={(value) => {
-              setStatus(value ?? "all");
-              setPage(0);
-            }}
+            onValueChange={(value) =>
+              setList({ ...list, status: value ?? "all", page: 0 })
+            }
             options={Object.entries(projectStatuses).map(([value, label]) => ({
               value,
               label,
@@ -324,10 +326,9 @@ export function ProjectPage() {
           <SelectFilter
             placeholder="Prioritas"
             value={priority === "all" ? null : priority}
-            onValueChange={(value) => {
-              setPriority(value ?? "all");
-              setPage(0);
-            }}
+            onValueChange={(value) =>
+              setList({ ...list, priority: value ?? "all", page: 0 })
+            }
             options={Object.entries(projectPriorities).map(
               ([value, label]) => ({
                 value,

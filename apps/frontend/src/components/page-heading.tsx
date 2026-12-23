@@ -1,9 +1,7 @@
-import Link from "next/link";
-import { ArrowLeftIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { BackButton } from "@/components/back-button";
 import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
-import { Button } from "@/components/ui/button";
 
 type PageHeadingProps = {
   title: string;
@@ -37,18 +35,7 @@ export function PageHeading({
       >
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2.5">
-            {backHref && (
-              <Button
-                variant="outline"
-                size="icon-sm"
-                nativeButton={false}
-                aria-label="Back"
-                title="Back"
-                render={<Link href={backHref} />}
-              >
-                <ArrowLeftIcon />
-              </Button>
-            )}
+            {backHref && <BackButton href={backHref} />}
             <h1
               className={
                 titleClassName ?? "text-2xl font-semibold tracking-tight"
@@ -61,7 +48,9 @@ export function PageHeading({
             <div className="text-sm text-muted-foreground">{description}</div>
           )}
         </div>
-        {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+        {children && (
+          <div className="flex flex-wrap items-center gap-2">{children}</div>
+        )}
       </div>
     </div>
   );

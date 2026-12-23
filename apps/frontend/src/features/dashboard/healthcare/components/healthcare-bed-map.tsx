@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { XIcon } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -22,21 +24,15 @@ import { healthcareBeds } from "@/mocks/dashboard-healthcare.mock";
 import type { HealthcareWard } from "../types/healthcare";
 import { bedStateOrder, bedStateStyles } from "../utils/healthcare";
 
-type WardFilter = "all" | HealthcareWard;
-
-const wardLabels: Record<WardFilter, string> = {
-  all: "All wards",
+const wardLabels: Record<HealthcareWard, string> = {
   A: "Ward A",
   B: "Ward B",
   ICU: "ICU",
 };
 
 export function HealthcareBedMap() {
-  const [ward, setWard] = useState<WardFilter>("all");
-  const beds =
-    ward === "all"
-      ? healthcareBeds
-      : healthcareBeds.filter((bed) => bed.ward === ward);
+  const [ward, setWard] = useState<HealthcareWard | null>(null);
+  const beds = healthcareBeds.filter((bed) => !ward || bed.ward === ward);
   const counts = bedStateOrder.map((state) => ({
     state,
     count: beds.filter((bed) => bed.state === state).length,
@@ -47,26 +43,31 @@ export function HealthcareBedMap() {
       <CardHeader>
         <CardTitle>Bed map</CardTitle>
         <CardDescription aria-live="polite">
-          {wardLabels[ward]}, {beds.length} beds
+          {ward ? wardLabels[ward] : "All wards"}, {beds.length} beds
         </CardDescription>
-        <CardAction>
+        <CardAction className="flex items-center gap-1">
+          {ward && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Clear ward"
+              title="Clear ward"
+              onClick={() => setWard(null)}
+            >
+              <XIcon />
+            </Button>
+          )}
           <ToggleGroup
-            value={[ward]}
-            onValueChange={(value) => {
-              const next = value[0];
-              if (
-                next === "all" ||
-                next === "A" ||
-                next === "B" ||
-                next === "ICU"
+            value={ward ? [ward] : []}
+            onValueChange={([next]) =>
+              setWard(
+                next === "A" || next === "B" || next === "ICU" ? next : null,
               )
-                setWard(next);
-            }}
+            }
             variant="outline"
             size="sm"
             aria-label="Ward"
           >
-            <ToggleGroupItem value="all">All</ToggleGroupItem>
             <ToggleGroupItem value="A">A</ToggleGroupItem>
             <ToggleGroupItem value="B">B</ToggleGroupItem>
             <ToggleGroupItem value="ICU">ICU</ToggleGroupItem>

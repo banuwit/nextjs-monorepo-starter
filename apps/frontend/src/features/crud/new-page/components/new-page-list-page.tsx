@@ -11,10 +11,12 @@ import type { SelectOption } from "@/components/filter/types";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { crudExampleDeleteBlock } from "@/mocks/crud-examples-change";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
+import { useUrlState } from "@/hooks/use-url-state";
 import type { NewPageExample } from "../types/new-page-example";
 import {
-  emptyNewPageFilters,
   filterNewPageExamples,
+  newPageFilterParams,
+  readNewPageFilters,
 } from "../utils/new-page-filters";
 import { NewPageCard } from "./new-page-card";
 import { newPageColumns } from "./new-page-columns";
@@ -45,7 +47,10 @@ const presetLabels = {
 
 export function NewPageListPage() {
   const { data, ready, error, reload, commit } = useCrudExamples();
-  const [filters, setFilters] = useState(emptyNewPageFilters);
+  const [filters, setFilters] = useUrlState({
+    parse: readNewPageFilters,
+    format: newPageFilterParams,
+  });
   const [presets] = useState(() =>
     dateRangePresets(new Date(), { labels: presetLabels }),
   );

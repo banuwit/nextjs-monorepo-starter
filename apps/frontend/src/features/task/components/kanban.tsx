@@ -70,6 +70,7 @@ import {
   getProjectName,
   setTaskProjects,
 } from "../utils/task-options";
+import { useUrlState } from "@/hooks/use-url-state";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { SheetDraft } from "../utils/task-sheet";
 import { useTaskBoard } from "../hooks/use-task-board";
@@ -179,7 +180,11 @@ function KanbanContent({ project }: { project: string }) {
   const appliedFilters = activeFilterCount(filters);
   const [filtersOpen, setFiltersOpen] = React.useState(appliedFilters > 0);
   const projectName = getProjectName(project);
-  const [detailId, setDetailId] = React.useState<string | null>(null);
+  // In the address (`?task=<id>`), so the open task can be linked to and survives a reload.
+  const [detailId, setDetailId] = useUrlState({
+    parse: (params) => params.get("task"),
+    format: (task: string | null) => ({ task }),
+  });
   const [groupBy, setGroupBy] = React.useState<GroupField | null>("columnId");
   const [addTo, setAddTo] = React.useState<ColumnId>("not-started");
   const [addOpen, setAddOpen] = React.useState(false);
@@ -222,7 +227,9 @@ function KanbanContent({ project }: { project: string }) {
   }
 
   const detailColumnId = detailId ? findColumnId(board, detailId) : undefined;
-  const detailTask = detailId ? findTask(board, detailId) : undefined;
+  const foundTask = detailId ? findTask(board, detailId) : undefined;
+  // The board holds the tasks of every project; an address may name one of another project.
+  const detailTask = foundTask?.projectId === project ? foundTask : undefined;
 
   /**
    * Gives a task a group value (grouped board or Gantt section) and places it in the one manual

@@ -346,6 +346,10 @@ Yang perlu diperhatikan saat membaca atau mengirim JSON ini:
 - Aturan React Compiler (`react-hooks/set-state-in-effect`, `react-hooks/refs`, `react-hooks/exhaustive-deps`) dimatikan khusus `src/components/reui/**` di `eslint.config.js`. Jangan memperluas override ini ke kode aplikasi.
 - Jangan memasang Data Grid ReUI; gunakan `DataGridClient`/`DataGridServer` global.
 
+## Menyimpan filter di alamat
+
+Daftar mode client yang mengurus filternya sendiri memakai `useUrlState({ parse, format })` dari `src/hooks/use-url-state.ts`, agar reload, Back, dan link yang dibagikan mengembalikan filternya. `format` mengembalikan semua parameter miliknya (`null` bila bawaan); `parse` memvalidasi dengan `oneOf`/`readPage` dari `src/utils/url-params.ts`. Contoh: `/project`, `/task`, dan `/crud/new-page`. Satu nama parameter hanya boleh dimiliki satu pemakai di halaman yang sama.
+
 ## Yang tidak boleh dilakukan
 
 - Menyalin komponen filter, editor, atau kompiler query ke `features/*`; perluas komponen global.

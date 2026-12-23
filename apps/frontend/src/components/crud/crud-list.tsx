@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  use,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, use, useMemo, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
@@ -19,6 +12,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
+import { PAGE_SIZE, PAGE_SIZE_OPTIONS } from "@/components/data-grid/constants";
 import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
 import { DataGridHeader } from "@/components/data-grid/data-grid-header";
@@ -36,6 +30,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useUrlState } from "@/hooks/use-url-state";
+import { listStateParams, readListState } from "./crud-list-url";
 
 /** Kelipatan 12, agar baris kartu terakhir penuh di grid 2, 3, maupun 4 kolom. */
 const GALLERY_PAGE_SIZE = 12;
@@ -225,6 +221,7 @@ export function CrudList<T extends { id: string }>({
   cardHeader,
   searchPlaceholder,
   pinFirstColumn = false,
+  inUrl = false,
 }: {
   title: string;
   rows: T[];
@@ -273,8 +270,22 @@ export function CrudList<T extends { id: string }>({
    * samping. Tidak berlaku di mobile: kolom terpin akan menutup hampir seluruh layar.
    */
   pinFirstColumn?: boolean;
+  /** Simpan pencarian, urutan, halaman, dan tampilan di alamat; hanya untuk satu daftar per halaman. */
+  inUrl?: boolean;
 }) {
-  const [view, setView] = useState("table");
+  const [list, setList, listVersion] = useUrlState({
+    enabled: inUrl,
+    parse: (params) =>
+      readListState(params, {
+        sortKeys: columns.map((column) => column.key),
+        gallery: !!galleryCard,
+        pageSizes: {
+          table: pageSizeOptions ?? PAGE_SIZE_OPTIONS,
+          gallery: GALLERY_PAGE_SIZE_OPTIONS,
+        },
+      }),
+    format: listStateParams,
+  });
   const gridColumns = useMemo<ColumnDef<DataGridFeatures, T>[]>(
     () => [
       {
@@ -326,7 +337,10 @@ export function CrudList<T extends { id: string }>({
   const searchColumn = columns[0];
   const isMobile = useIsMobile();
   const pinStart = pinFirstColumn && !isMobile && !!searchColumn;
-  const gallery = !!galleryCard && view === "gallery";
+  const gallery = !!galleryCard && list.view === "gallery";
+  const basePageSize = gallery
+    ? GALLERY_PAGE_SIZE
+    : (defaultPageSize ?? PAGE_SIZE);
   const actions = {
     basePath,
     actionsMenu,
@@ -348,8 +362,36 @@ export function CrudList<T extends { id: string }>({
         <CardContent className="min-w-0">
           <CrudListActionsContext value={actions}>
             <DataGridClient
-              // Pin awal hanya dibaca saat mount: pasang ulang saat berganti ke/dari mobile.
-              key={pinStart ? "pinned" : "unpinned"}
+              // Pin dan tampilan awal hanya dibaca saat mount: pasang ulang saat berganti
+              // ke/dari mobile dan saat alamat berubah dari luar daftar.
+              key={`${pinStart ? "pinned" : "unpinned"}-${listVersion}`}
+              defaultView={{
+                columnFilters:
+                  searchColumn && list.search
+                    ? [{ id: searchColumn.key, value: list.search }]
+                    : [],
+                sorting: list.sort
+                  ? [{ id: list.sort.key, desc: list.sort.desc }]
+                  : [],
+                pagination: {
+                  pageIndex: list.page - 1,
+                  pageSize: list.pageSize ?? basePageSize,
+                },
+              }}
+              onViewChange={({ columnFilters, sorting, pagination }) =>
+                setList({
+                  ...list,
+                  search: String(columnFilters[0]?.value ?? ""),
+                  sort: sorting[0]
+                    ? { key: sorting[0].id, desc: sorting[0].desc }
+                    : null,
+                  page: pagination.pageIndex + 1,
+                  pageSize:
+                    pagination.pageSize === basePageSize
+                      ? null
+                      : pagination.pageSize,
+                })
+              }
               columns={gridColumns}
               data={rows}
               getRowId={(row) => row.id}
@@ -378,10 +420,16 @@ export function CrudList<T extends { id: string }>({
                       aria-label="Tampilan daftar"
                       variant="outline"
                       spacing={0}
-                      value={[view]}
+                      value={[list.view]}
                       onValueChange={([next]) => {
                         // Klik ulang pilihan aktif mengosongkan nilai; abaikan.
-                        if (next) setView(next);
+                        if (next === "table" || next === "gallery")
+                          setList({
+                            ...list,
+                            view: next,
+                            page: 1,
+                            pageSize: null,
+                          });
                       }}
                     >
                       <ToggleGroupItem
@@ -421,7 +469,7 @@ export function CrudList<T extends { id: string }>({
               }
               loading={loading}
               pagination={pagination}
-              defaultPageSize={gallery ? GALLERY_PAGE_SIZE : defaultPageSize}
+              defaultPageSize={basePageSize}
               pageSizeOptions={
                 gallery ? GALLERY_PAGE_SIZE_OPTIONS : pageSizeOptions
               }

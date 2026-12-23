@@ -63,6 +63,13 @@ export interface DataGridColumnState {
   onPinningChange: OnChangeFn<ColumnPinningState>
 }
 
+/** What the user searched, sorted, and paged to. */
+export interface DataGridView {
+  columnFilters: ColumnFiltersState
+  sorting: SortingState
+  pagination: PaginationState
+}
+
 interface DataGridClientBaseProps<TData extends RowData> {
   columns: ColumnDef<DataGridFeatures, TData>[]
   data: TData[]
@@ -97,6 +104,10 @@ interface DataGridClientBaseProps<TData extends RowData> {
   /** Replace the default toolbar while using the same table instance. */
   renderToolbar?: (table: ReactTable<DataGridFeatures, TData>) => React.ReactNode
   defaultSorting?: SortingState
+  /** View on first render, e.g. read from the address. Remount with a new `key` to apply another one. */
+  defaultView?: DataGridView
+  /** Runs after mount and after every change of search, filters, sorting, or page. */
+  onViewChange?: (view: DataGridView) => void
   /** Extra buttons rendered to the right of the visibility toggle. */
   actions?: React.ReactNode
   /** Extra filter controls (e.g. `DateRangeFilter`), rendered after the toolbar filters. */
@@ -211,6 +222,8 @@ export function DataGridClient<TData extends RowData>({
   columnState,
   renderToolbar,
   defaultSorting = [],
+  defaultView,
+  onViewChange,
   actions,
   filterSlot,
   moreFilterSlot,
@@ -276,9 +289,9 @@ export function DataGridClient<TData extends RowData>({
     return columns.map(configure)
   }, [columns, facets, toolbarFilterKeys])
 
-  const [sorting, setSorting] = React.useState<SortingState>(defaultSorting)
+  const [sorting, setSorting] = React.useState<SortingState>(defaultView?.sorting ?? defaultSorting)
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    [],
+    defaultView?.columnFilters ?? [],
   )
   const [columnVisibility, setColumnVisibility] =
     React.useState<ColumnVisibilityState>({})
@@ -289,7 +302,7 @@ export function DataGridClient<TData extends RowData>({
     () => defaultColumnOrder ?? [],
   )
   const [paginationState, setPaginationState] = React.useState<PaginationState>(
-    {
+    defaultView?.pagination ?? {
       pageIndex: 0,
       pageSize: defaultPageSize,
     },
@@ -305,6 +318,13 @@ export function DataGridClient<TData extends RowData>({
     setAppliedResetKey(resetPageKey)
     setPaginationState((current) => ({ ...current, pageIndex: 0 }))
   }
+
+  const reportView = React.useEffectEvent(() =>
+    onViewChange?.({ columnFilters, sorting, pagination: paginationState }),
+  )
+  React.useEffect(() => {
+    reportView()
+  }, [columnFilters, sorting, paginationState])
 
   const resetPage = () => {
     setPaginationState((current) => ({ ...current, pageIndex: 0 }))
@@ -348,8 +368,9 @@ export function DataGridClient<TData extends RowData>({
   })
 
   // Fewer rows than before (e.g. after a delete) can leave the current page empty.
+  // Not while loading: the rows of the page to restore are still to come.
   const lastPageIndex = Math.max(0, table.getPageCount() - 1)
-  if (paginate && paginationState.pageIndex > lastPageIndex) {
+  if (paginate && !loading && paginationState.pageIndex > lastPageIndex) {
     setPaginationState((current) => ({ ...current, pageIndex: lastPageIndex }))
   }
 

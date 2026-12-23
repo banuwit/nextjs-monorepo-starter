@@ -224,7 +224,17 @@ export function CrudResource<T extends CrudRecord>({
     setDirty(false);
     setPanel(null);
     if (!inUrl || !readPanel(window.location.search)) return;
-    if (window.history.state?.crudPanel) window.history.back();
+    if (window.history.state?.crudPanel) {
+      // Daftar di pola inline tetap bisa disaring saat panel terbuka; bawa hasilnya ke entri di belakang.
+      const { pathname: path, search } = window.location;
+      const listUrl = path + panelSearch(search, null);
+      window.addEventListener(
+        "popstate",
+        () => window.history.replaceState(null, "", listUrl),
+        { once: true },
+      );
+      window.history.back();
+    }
     else writePanelUrl(null, "replace");
   }
   function close() {
@@ -368,6 +378,7 @@ export function CrudResource<T extends CrudRecord>({
         cardHeader={cardHeader}
         searchPlaceholder={searchPlaceholder}
         pinFirstColumn={pinFirstColumn}
+        inUrl={!embedded}
         toolbarActions={embedded ? addActions : undefined}
         actionsMenu={pattern === "page" || pattern === "dialog"}
         onView={(row, trigger) => open({ mode: "view", record: row }, trigger)}

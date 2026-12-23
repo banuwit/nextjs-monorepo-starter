@@ -42,6 +42,7 @@ apps/frontend/src/
 │   ├── layout/                 # Wajib. Sidebar, header, menubar, multi-sidebar, nav, menu search, Preferences
 │   ├── app-body.tsx            # Wajib. Pembungkus konten halaman
 │   ├── app-logo.tsx            # Wajib. Logo aplikasi
+│   ├── back-button.tsx         # Wajib. BackButton (kembali ke halaman induk dengan filter terakhirnya), dipakai PageHeading
 │   ├── page-heading.tsx        # Wajib. <h1>, tombol kembali (backHref), nama halaman untuk breadcrumb
 │   ├── navigation-breadcrumb.tsx   # Wajib. Breadcrumb di header + BreadcrumbProvider
 │   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
@@ -62,7 +63,7 @@ apps/frontend/src/
 │
 ├── proxy.ts                    # Wajib. Mengirim Content-Security-Policy dengan nonce
 ├── instrumentation-client.ts   # Wajib. Konfigurasi Zod di browser agar sesuai CSP
-├── hooks/                      # Wajib. Hook lintas fitur (use-mobile, …)
+├── hooks/                      # Wajib. Hook lintas fitur (use-mobile, use-url-state, use-return-href, …)
 ├── lib/                        # Wajib. Integrasi library: utils.ts (cn), preferences-config.ts, csp.ts
 │   ├── pdf/                    # Saat dibutuhkan. render-pdf-pages.ts (halaman PDF menjadi gambar)
 │   └── api/                    # Saat dibutuhkan. client.ts, server.ts, errors.ts, endpoints/<resource>.ts
@@ -265,6 +266,6 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
 - Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline,tabs}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
 - Kerangka fitur tanpa halaman: `user/`, `payment-slip/`. Fitur tanpa route: `notification/` (tombol lonceng di header, dipasang dari `(backoffice)/layout.tsx`).
-- Folder global yang sudah ada selain yang Wajib: `components/{calendar,crud,data-grid,document-preview,filter,form,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,download,excel,editor-link,editor-shortcut,flexible-date,tree,workspace-today}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
+- Folder global yang sudah ada selain yang Wajib: `components/{calendar,crud,data-grid,document-preview,filter,form,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,download,excel,editor-link,editor-shortcut,flexible-date,tree,url-params,workspace-today}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
 - Belum ada (dibuat sesuai milestone PRD): `app/api/`, `lib/api/`, `providers/query-provider.tsx`. Halaman resource `/users`, `/countries`, `/menus`, dll. dibuat ulang pada M4–M5 (amendemen 29 Oktober 2026); sebelum itu `/crud/*` tetap demo mock. Login nyata menunggu milestone autentikasi; `/login-*` dan `/change-password` masih pratinjau UI.
 - Perbedaan dengan PRD §6 yang disengaja: route group `(backoffice)` (bukan `(dashboard)`), `components/layout/` (bukan `components/layouts/`), lima folder selalu ada di folder halaman (bukan "hanya jika diperlukan").

@@ -24,7 +24,9 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUrlState } from "@/hooks/use-url-state";
 import { initialProjects } from "@/mocks/project.mock";
+import { oneOf, pageParam, readPage, type UrlParams } from "@/utils/url-params";
 
 import type { TaskPageProject } from "../types/project";
 import {
@@ -74,14 +76,49 @@ const filterFields = [
 type Filters = Record<(typeof filterFields)[number]["key"], string | null>;
 const NO_FILTERS: Filters = { status: null, client: null, owner: null };
 
+const views = ["cards", "calendar", "gantt"] as const;
+type ListState = {
+  view: (typeof views)[number];
+  query: string;
+  filters: Filters;
+  page: number;
+};
+
+/** The list as named in the address; unknown values are ignored. */
+function readList(params: URLSearchParams): ListState {
+  const pick = (key: keyof Filters) =>
+    oneOf(
+      params.get(key),
+      filterFields
+        .filter((field) => field.key === key)
+        .flatMap((field) => field.options.map((option) => option.value)),
+    );
+  return {
+    view: oneOf(params.get("view"), views) ?? "cards",
+    query: params.get("search") ?? "",
+    filters: {
+      status: pick("status"),
+      client: pick("client"),
+      owner: pick("owner"),
+    },
+    page: readPage(params),
+  };
+}
+
+const listParams = ({ view, query, filters, page }: ListState): UrlParams => ({
+  view: view === "cards" ? null : view,
+  search: query || null,
+  ...filters,
+  page: pageParam(page),
+});
+
 /** Task landing page: pick a project, then its tasks open at `/task/<id>`. */
 export function TaskPage() {
-  const [view, setView] = useState("cards");
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const [list, setList] = useUrlState({ parse: readList, format: listParams });
+  const { view, query, filters, page } = list;
+  const setPage = (next: number) => setList({ ...list, page: next });
   // Remounts the search box, which keeps its own text, on reset.
   const [searchKey, setSearchKey] = useState(0);
-  const [page, setPage] = useState(1);
 
   const search = query.trim().toLowerCase();
   const rows = projects.filter(
@@ -107,10 +144,9 @@ export function TaskPage() {
             key={searchKey}
             placeholder="Search projects…"
             defaultValue={query}
-            onValueChange={(value) => {
-              setQuery(value);
-              setPage(1);
-            }}
+            onValueChange={(value) =>
+              setList({ ...list, query: value, page: 1 })
+            }
           />
           {filterFields.map(({ key, placeholder, options }) => (
             <ComboboxFilter
@@ -120,23 +156,30 @@ export function TaskPage() {
               searchPlaceholder={`Search ${placeholder.toLowerCase()}…`}
               options={options}
               value={filters[key]}
-              onValueChange={(value) => {
-                setFilters((current) => ({ ...current, [key]: value }));
-                setPage(1);
-              }}
+              onValueChange={(value) =>
+                setList({
+                  ...list,
+                  filters: { ...filters, [key]: value },
+                  page: 1,
+                })
+              }
             />
           ))}
           {query || filterFields.some(({ key }) => filters[key]) ? (
             <ResetFiltersButton
               onClick={() => {
-                setFilters(NO_FILTERS);
-                setQuery("");
+                setList({ ...list, filters: NO_FILTERS, query: "", page: 1 });
                 setSearchKey((current) => current + 1);
-                setPage(1);
               }}
             />
           ) : null}
-          <Tabs className="ms-auto" value={view} onValueChange={setView}>
+          <Tabs
+            className="ms-auto"
+            value={view}
+            onValueChange={(next) =>
+              setList({ ...list, view: oneOf(next, views) ?? view })
+            }
+          >
             <TabsList aria-label="Project view">
               <TabsTrigger value="cards" className="px-3">
                 <LayoutGridIcon data-icon="inline-start" />

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { dateRangePresets } from "@/components/filter/date-range-presets";
 import {
-  emptyNewPageFilters,
   filterNewPageExamples,
+  type NewPageFilters,
 } from "@/features/crud/new-page/utils/new-page-filters";
 import { initialCrudExamples } from "@/mocks/crud-examples.mock";
 
@@ -39,8 +39,8 @@ describe("filterNewPageExamples", () => {
     { ...seed, id: "b", isActive: false, updatedAt: "2024-03-31T23:59:59" },
     { ...seed, id: "c", isActive: false, updatedAt: "2024-04-01T00:00:00" },
   ];
-  const ids = (filters: Partial<typeof emptyNewPageFilters>) =>
-    filterNewPageExamples(rows, { ...emptyNewPageFilters, ...filters }).map(
+  const ids = (filters: Partial<NewPageFilters>) =>
+    filterNewPageExamples(rows, { type: null, status: null, updated: null, ...filters }).map(
       (row) => row.id,
     );
 
