@@ -69,7 +69,9 @@ export function useCrudExamples() {
         current,
         change.type === "save"
           ? { ...change, record: crudSchemas.parameters.parse(change.record) }
-          : change,
+          : change.type === "import"
+            ? { ...change, records: schema.parse(change.records) }
+            : change,
       );
       localStorage.setItem(storageKey, JSON.stringify(next));
       reload();

@@ -13,6 +13,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { leadFormFields, leadFormSchema, type LeadFormValues } from "../schemas/lead-form.schema";
 import type { Lead, Pipeline } from "../types/leads";
 import { fieldErrors, focusFirstInvalid } from "../utils/form-errors";
@@ -62,7 +63,9 @@ function LeadForm({
 }: LeadFormDialogProps & { onCancel: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [dirty, setDirty] = useState(false);
   const stages = openStages(pipeline);
+  useUnsavedChanges(dirty);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -97,7 +100,7 @@ function LeadForm({
   });
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex min-h-0 flex-col gap-4">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} onChange={() => setDirty(true)} className="flex min-h-0 flex-col gap-4">
       <FieldGroup className="grid max-h-[60dvh] grid-cols-1 gap-4 overflow-y-auto p-0.5 sm:grid-cols-2">
         {field("company", "Perusahaan", <Input {...aria("company")} defaultValue={lead?.company} autoComplete="organization" />)}
         {field("name", "Nama kontak", <Input {...aria("name")} defaultValue={lead?.name} autoComplete="name" />)}

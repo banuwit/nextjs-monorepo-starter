@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { createId } from "@/utils/create-id";
 import {
   calendars,
@@ -40,6 +41,7 @@ export function EventFormDialog({
   finalFocus: React.RefObject<HTMLButtonElement | null>;
 }) {
   const [value, setValue] = useState(initialValue);
+  useUnsavedChanges(value !== initialValue);
   const [errors, setErrors] = useState<
     Partial<Record<keyof EventForm, string>>
   >({});

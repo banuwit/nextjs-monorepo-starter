@@ -13,6 +13,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { lostReasonSchema, type LostReasonValues } from "../schemas/lost-reason.schema";
 import { fieldErrors, focusFirstInvalid } from "../utils/form-errors";
 
@@ -36,6 +37,14 @@ export function LostReasonDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
 
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
+
+  function reset() {
+    setErrors({});
+    setDirty(false);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -49,7 +58,7 @@ export function LostReasonDialog({
       focusFirstInvalid(formRef.current, ["reason", "note"] as const, next);
       return;
     }
-    setErrors({});
+    reset();
     onConfirm(result.data);
   }
 
@@ -57,7 +66,7 @@ export function LostReasonDialog({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) setErrors({});
+        if (!next) reset();
         onOpenChange(next);
       }}
     >
@@ -68,7 +77,7 @@ export function LostReasonDialog({
             Catat alasan “{leadLabel}” kalah agar tim bisa mempelajari polanya.
           </DialogDescription>
         </DialogHeader>
-        <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form ref={formRef} noValidate onSubmit={handleSubmit} onChange={() => setDirty(true)} className="flex flex-col gap-4">
           <FieldGroup>
             <Field data-invalid={Boolean(errors.reason)}>
               <FieldLabel htmlFor="lost-reason">Alasan</FieldLabel>
@@ -97,7 +106,10 @@ export function LostReasonDialog({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={() => {
+                reset();
+                onOpenChange(false);
+              }}>
               Batal
             </Button>
             <Button type="submit" variant="destructive">

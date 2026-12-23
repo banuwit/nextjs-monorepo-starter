@@ -184,6 +184,8 @@ export function CrudList<T extends { id: string }>({
   actionsMenu = false,
   filterSlot,
   filtersActive = false,
+  moreFilters,
+  moreFiltersActive = 0,
   pagination = "simple",
   defaultPageSize,
   pageSizeOptions,
@@ -209,6 +211,10 @@ export function CrudList<T extends { id: string }>({
   filterSlot?: ReactNode;
   /** True bila filter di `filterSlot` aktif, untuk teks daftar kosong. */
   filtersActive?: boolean;
+  /** Filter tambahan di baris sendiri, dibuka lewat tombol ikon filter; `rows` disaring oleh fitur. */
+  moreFilters?: ReactNode;
+  /** Jumlah filter aktif di `moreFilters`: badge di tombol dan teks daftar kosong. */
+  moreFiltersActive?: number;
   /** Gaya pagination; default "simple". */
   pagination?: "simple" | "advance";
   /** Jumlah baris awal per halaman; default `PAGE_SIZE` grid. */
@@ -275,6 +281,7 @@ export function CrudList<T extends { id: string }>({
     ],
     [columns],
   );
+  const hasFilters = filtersActive || moreFiltersActive > 0;
   const searchColumn = columns[0];
   const actions = {
     basePath,
@@ -313,6 +320,8 @@ export function CrudList<T extends { id: string }>({
                   : undefined
               }
               filterSlot={filterSlot}
+              moreFilterSlot={moreFilters}
+              moreFilterSlotActive={moreFiltersActive}
               actions={
                 <>
                   {galleryCard && (
@@ -372,12 +381,12 @@ export function CrudList<T extends { id: string }>({
                 end: pinActions ? ["actions"] : [],
               }}
               emptyTitle={
-                filtersActive
+                hasFilters
                   ? `${title} tidak ditemukan`
                   : `Belum ada ${title.toLowerCase()}`
               }
               emptyDescription={
-                filtersActive
+                hasFilters
                   ? "Ubah atau hapus filter."
                   : "Tambahkan data pertama Anda."
               }

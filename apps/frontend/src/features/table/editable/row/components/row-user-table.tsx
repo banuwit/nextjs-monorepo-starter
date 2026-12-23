@@ -32,9 +32,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import type { User } from "@/mocks/user.mock";
 import {
+  getChangedUserCount,
   getUserEditErrors,
   getRowEditRows,
   rowEditReducer,
@@ -234,6 +236,7 @@ export function RowUserTable({ users }: { users: User[] }) {
   });
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const rows = getRowEditRows(state);
+  useUnsavedChanges(getChangedUserCount(rows, state.rows) > 0);
   const errors = state.editing ? getUserEditErrors(rows) : {};
   const deleting = state.rows.find((row) => row.id === deleteId);
 

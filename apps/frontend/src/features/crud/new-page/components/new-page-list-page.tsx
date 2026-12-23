@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CircleCheckIcon, CircleMinusIcon, DownloadIcon } from "lucide-react";
+import { CircleCheckIcon, CircleMinusIcon } from "lucide-react";
 
 import { CrudResource } from "@/components/crud/crud-resource";
 import { DateRangeFilter } from "@/components/filter/date-range-filter";
 import { dateRangePresets } from "@/components/filter/date-range-presets";
 import { SelectFilter } from "@/components/filter/select-filter";
-import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { downloadCsv } from "@/utils/csv";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import type { NewPageExample } from "../types/new-page-example";
 import {
@@ -18,6 +16,7 @@ import {
 } from "../utils/new-page-filters";
 import { NewPageCard } from "./new-page-card";
 import { newPageColumns } from "./new-page-columns";
+import { NewPageDataActions } from "./new-page-data-actions";
 import { NewPageForm } from "./new-page-form";
 import { NewPageSummary } from "./new-page-summary";
 
@@ -62,22 +61,12 @@ export function NewPageListPage() {
       columns={newPageColumns}
       label={(row) => row.key}
       headerActions={
-        <Button
-          variant="outline"
-          disabled={!ready || rows.length === 0}
-          onClick={() =>
-            downloadCsv(
-              "data.csv",
-              newPageColumns.map((column) => column.label),
-              rows.map((row) =>
-                newPageColumns.map((column) => String(column.value(row))),
-              ),
-            )
-          }
-        >
-          <DownloadIcon data-icon="inline-start" />
-          Export
-        </Button>
+        <NewPageDataActions
+          data={data}
+          rows={rows}
+          ready={ready}
+          commit={commit}
+        />
       }
       rowMenuItems={(row) => (
         <DropdownMenuItem
@@ -102,7 +91,7 @@ export function NewPageListPage() {
         <NewPageCard row={row} actions={actions} />
       )}
       summary={<NewPageSummary rows={ready ? data : []} />}
-      filtersActive={!!(filters.type || filters.status || filters.updated)}
+      filtersActive={!!(filters.type || filters.status)}
       filterSlot={
         <>
           <SelectFilter
@@ -117,14 +106,17 @@ export function NewPageListPage() {
             value={filters.status}
             onValueChange={(status) => setFilters({ ...filters, status })}
           />
-          <DateRangeFilter
-            placeholder="Diperbarui"
-            presets={presets}
-            value={filters.updated}
-            onValueChange={(updated) => setFilters({ ...filters, updated })}
-          />
         </>
       }
+      moreFilters={
+        <DateRangeFilter
+          placeholder="Diperbarui"
+          presets={presets}
+          value={filters.updated}
+          onValueChange={(updated) => setFilters({ ...filters, updated })}
+        />
+      }
+      moreFiltersActive={filters.updated ? 1 : 0}
       pagination="advance"
       defaultPageSize={5}
       pageSizeOptions={[5, 10, 20]}

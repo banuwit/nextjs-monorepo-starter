@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { User } from "@/mocks/user.mock";
 import { getUserEditErrors } from "../utils/user-editing";
 import { userEditsSchema } from "../schemas/user-editing.schema";
@@ -59,6 +60,7 @@ export function SheetUserForm({
   }[];
 }) {
   const [draft, setDraft] = useState(editor.draft);
+  useUnsavedChanges(draft !== editor.draft);
   const [submitted, setSubmitted] = useState(false);
   const candidate =
     editor.mode === "details"

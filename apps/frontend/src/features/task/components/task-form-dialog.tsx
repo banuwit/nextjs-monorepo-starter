@@ -18,6 +18,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   columns,
   taskTeams,
@@ -40,6 +41,13 @@ export function TaskFormDialog({
   onCreate: (task: Task, columnId: ColumnId) => void;
 }) {
   const [formKey, setFormKey] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
+
+  function changeOpen(next: boolean) {
+    if (!next) setDirty(false);
+    onOpenChange(next);
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -61,11 +69,11 @@ export function TaskFormDialog({
     if (!task.title || !task.owner.name || !task.dueDate) return;
     onCreate(task, target);
     setFormKey((value) => value + 1);
-    onOpenChange(false);
+    changeOpen(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add task</DialogTitle>
@@ -76,6 +84,7 @@ export function TaskFormDialog({
         <form
           key={`${formKey}-${columnId}`}
           onSubmit={submit}
+          onChange={() => setDirty(true)}
           className="flex flex-col gap-5"
         >
           <FieldGroup>
@@ -156,7 +165,7 @@ export function TaskFormDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => changeOpen(false)}
             >
               Cancel
             </Button>

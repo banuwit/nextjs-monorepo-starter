@@ -44,8 +44,10 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   summary={<Ringkasan />}           // opsional, di antara judul dan daftar
   filterSlot={<SelectFilter … />}   // opsional; fitur menyaring `rows` sendiri
   filtersActive={boolean}           // teks daftar kosong saat filter aktif
+  moreFilters={<DateRangeFilter … />} // opsional; baris filter kedua di balik tombol ikon filter
+  moreFiltersActive={number}        // jumlah filter aktif di moreFilters (badge tombol)
   pagination="simple" | "advance"   // default simple; dengan defaultPageSize, pageSizeOptions
-  headerActions={<Button />}        // opsional; tombol di kiri Add New, mis. Export
+  headerActions={<Button />}        // opsional; tombol di kiri Add New, mis. Import/Export
   rowMenuItems={(row) => <DropdownMenuItem />} // opsional; di antara Edit dan Hapus, hanya pola page/dialog
   galleryCard={(row, actions) => <Kartu />}    // opsional; menambah tombol Tabel/Grid
   cardHeader={<h2 />}               // opsional; bar di tepi atas kartu daftar
@@ -55,6 +57,7 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
 
 - `onSave`/`onDelete` mengembalikan `true` bila berhasil. Bila `false`, panel tetap terbuka dan pesan diambil dari `error`.
 - `expectedUpdatedAt` dipakai untuk deteksi konflik (data berubah di tab lain).
+- Import CSV milik fitur, bukan komponen global. Contoh: `new-page-data-actions.tsx` dan `utils/new-page-csv.ts` di `/crud/new-page` (template, validasi per baris, satu baris salah membatalkan semua). Baca dan tulis file dengan `parseCsv`/`downloadCsv` dari `src/utils/csv.ts`; `toCsv` mengubah isian berawalan `=`, `+`, `-`, atau `@` menjadi teks agar tidak dijalankan Excel sebagai formula.
 - `embedded` menghilangkan `AppBody` dan judul halaman, dan memindahkan Add New serta `headerActions` ke toolbar daftar. Halaman pemakainya menyediakan `AppBody` dan `PageHeading`. Tidak tersedia untuk pola `inline`. Contoh: `/crud/tabs`.
 - Tampilan Grid (`galleryCard`) memakai pencarian, filter, urutan, dan pagination yang sama dengan tabel; pilihannya tidak disimpan. `actions` adalah tombol aksi baris dan harus dirender di kartu. Contoh: `/crud/new-page`.
 - `form` menerima `CrudFormProps<T>` (`layout`, `heading`, `record`, `onSave`, `onCancel`, `onDirty`, `error`). Teruskan semuanya ke `CrudForm` agar perilaku dirty/discard dan layout panel tetap bekerja.

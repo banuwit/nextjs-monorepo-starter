@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   createPipelineFormSchema,
   type PipelineFormValues,
@@ -62,6 +63,8 @@ function PipelineForm({
 }: Omit<PipelineFormDialogProps, "open" | "onOpenChange"> & { onCancel: () => void }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
   const [movement, setMovement] = useState<MovementRule>("sequential");
   const [stagesText, setStagesText] = useState("Initial\nQualified\nProposal\nNegotiation");
   const [wonLabel, setWonLabel] = useState("Won");
@@ -94,7 +97,7 @@ function PipelineForm({
     errors[name] && <FieldError id={`pipeline-${name}-error`}>{errors[name]}</FieldError>;
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form ref={formRef} noValidate onSubmit={handleSubmit} onChange={() => setDirty(true)} className="flex flex-col gap-4">
       <FieldGroup className="max-h-[60dvh] gap-4 overflow-y-auto p-0.5">
         <Field data-invalid={Boolean(errors.name)}>
           <FieldLabel htmlFor="pipeline-name">Nama pipeline</FieldLabel>

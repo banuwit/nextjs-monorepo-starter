@@ -42,6 +42,7 @@ import {
   ContextMenuItem,
   ContextMenuLabel,
 } from "@/components/ui/context-menu";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import type { User } from "@/mocks/user.mock";
 import {
@@ -412,6 +413,8 @@ export function SheetUserTable({ users }: { users: User[] }) {
     past: [],
     future: [],
   });
+  // Undo sampai awal mengembalikan array `users` yang sama, jadi peringatan ikut hilang.
+  useUnsavedChanges(state.rows !== users);
   const [filters, setFilters] = useState<UserFilter[]>([]);
   const [showFilters, setShowFilters] = useState(false);
   const [search, setSearch] = useState("");

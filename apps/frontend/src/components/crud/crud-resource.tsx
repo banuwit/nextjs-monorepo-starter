@@ -45,6 +45,8 @@ export function CrudResource<T extends CrudRecord>({
   summary,
   filterSlot,
   filtersActive,
+  moreFilters,
+  moreFiltersActive,
   pagination,
   defaultPageSize,
   pageSizeOptions,
@@ -85,6 +87,8 @@ export function CrudResource<T extends CrudRecord>({
     ComponentProps<typeof CrudList<T>>,
     | "filterSlot"
     | "filtersActive"
+    | "moreFilters"
+    | "moreFiltersActive"
     | "pagination"
     | "defaultPageSize"
     | "pageSizeOptions"
@@ -243,6 +247,8 @@ export function CrudResource<T extends CrudRecord>({
         pinActions={pattern === "inline"}
         filterSlot={filterSlot}
         filtersActive={filtersActive}
+        moreFilters={moreFilters}
+        moreFiltersActive={moreFiltersActive}
         pagination={pagination}
         defaultPageSize={defaultPageSize}
         pageSizeOptions={pageSizeOptions}
