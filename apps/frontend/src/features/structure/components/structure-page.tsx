@@ -207,7 +207,7 @@ function StructureEditor() {
     <section
       data-slot="app-body"
       aria-label="Structure"
-      className="structure mx-auto flex h-[calc(100svh-3rem)] min-h-[520px] w-full min-w-0 flex-col"
+      className="structure mx-auto flex h-[calc(100svh-var(--app-chrome-height))] min-h-[520px] w-full min-w-0 flex-col"
     >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3">
         <div className="flex min-w-0 items-center gap-2">

@@ -26,7 +26,7 @@ export function LiveDocumentPage() {
           <div
             role="status"
             aria-label="Opening the document"
-            className="flex h-[calc(100svh-6.5rem)] min-h-[32rem] flex-col gap-4 rounded-xl border bg-muted/25 p-4"
+            className="flex h-[calc(100svh-var(--app-chrome-height)-3.5rem)] min-h-[32rem] flex-col gap-4 rounded-xl border bg-muted/25 p-4"
           >
             <Skeleton className="h-8 w-56" />
             <Skeleton className="h-7 w-96 max-w-full" />

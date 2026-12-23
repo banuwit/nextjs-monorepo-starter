@@ -91,7 +91,7 @@ export function CornerChatPage() {
         <button
           type="button"
           onClick={chat.restore}
-          className="fixed right-4 bottom-4 z-50 flex items-center gap-2 rounded-full border border-border bg-card py-1.5 pr-4 pl-1.5 text-sm font-medium text-card-foreground shadow-lg outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="fixed right-4 bottom-[calc(1rem+var(--mobile-nav-height))] z-50 flex items-center gap-2 rounded-full border border-border bg-card py-1.5 pr-4 pl-1.5 text-sm font-medium text-card-foreground shadow-lg outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <SparklesIcon className="size-4" aria-hidden="true" />
@@ -104,7 +104,7 @@ export function CornerChatPage() {
       {!chat.open && (
         <Button
           size="icon-lg"
-          className="fixed right-4 bottom-4 z-50 size-12 rounded-full shadow-lg"
+          className="fixed right-4 bottom-[calc(1rem+var(--mobile-nav-height))] z-50 size-12 rounded-full shadow-lg"
           aria-label="Buka asisten"
           onClick={chat.launch}
         >

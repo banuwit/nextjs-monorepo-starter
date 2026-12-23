@@ -88,7 +88,7 @@ export function ProductBuyBox({
         </div>
       )}
       <div className="flex flex-col gap-2">
-        <div className="sticky bottom-0 z-10 flex flex-col bg-background py-2 @4xl/main:static @4xl/main:p-0">
+        <div className="sticky bottom-(--mobile-nav-height) z-10 flex flex-col bg-background py-2 @4xl/main:static @4xl/main:p-0">
           {product.inStock && size ? (
             <Button
               size="lg"

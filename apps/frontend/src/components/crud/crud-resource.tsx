@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -35,6 +41,12 @@ export function CrudResource<T extends CrudRecord>({
   form,
   onSave,
   onDelete,
+  summary,
+  filterSlot,
+  filtersActive,
+  pagination,
+  defaultPageSize,
+  pageSizeOptions,
 }: {
   title: string;
   heading?: string;
@@ -49,7 +61,16 @@ export function CrudResource<T extends CrudRecord>({
   form: (props: CrudFormProps<T>) => ReactNode;
   onSave: (record: T, isNew: boolean, expectedUpdatedAt?: string) => boolean;
   onDelete: (record: T) => boolean;
-}) {
+  /** Konten di antara judul halaman dan daftar, mis. deretan angka ringkas. */
+  summary?: ReactNode;
+} & Pick<
+  ComponentProps<typeof CrudList<T>>,
+  | "filterSlot"
+  | "filtersActive"
+  | "pagination"
+  | "defaultPageSize"
+  | "pageSizeOptions"
+>) {
   const [panel, setPanel] = useState<Panel<T> | null>(null);
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -214,6 +235,7 @@ export function CrudResource<T extends CrudRecord>({
       >
         {notice}
       </p>
+      {summary}
       <CrudList
         title={title}
         rows={ready ? rows : []}
@@ -222,6 +244,11 @@ export function CrudResource<T extends CrudRecord>({
         label={label}
         basePath={basePath}
         pinActions={pattern === "inline"}
+        filterSlot={filterSlot}
+        filtersActive={filtersActive}
+        pagination={pagination}
+        defaultPageSize={defaultPageSize}
+        pageSizeOptions={pageSizeOptions}
         actionsMenu={pattern === "page" || pattern === "dialog"}
         onView={(row) => open({ mode: "view", record: row })}
         onEdit={(row) => open({ mode: "edit", record: row })}

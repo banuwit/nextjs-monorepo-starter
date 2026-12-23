@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
@@ -8,6 +7,7 @@ import {
   useAppNavigation,
 } from "@/components/layout/app-navigation";
 import { isNavigationItemActive } from "@/components/layout/navigation-active";
+import { NavigationLink } from "@/components/layout/navigation-link";
 import {
   Menubar,
   MenubarContent,
@@ -58,7 +58,7 @@ function NavigationMenuItem({
       data-active={active}
       className="data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
       render={
-        <Link href={item.url} aria-current={active ? "page" : undefined} />
+        <NavigationLink menuTitle={item.title} href={item.url} aria-current={active ? "page" : undefined} />
       }
     >
       {item.icon}

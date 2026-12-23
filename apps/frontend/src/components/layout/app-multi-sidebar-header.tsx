@@ -8,7 +8,7 @@ import { NavUser, type NavUserData } from "@/components/layout/nav-user";
 import { PreferencesMenu } from "@/components/layout/preferences";
 import { TeamSwitcher } from "@/components/layout/team-switcher";
 import { Button } from "@/components/ui/button";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { WindowModeToggle } from "@/components/window/window-mode-toggle";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePreferences } from "@/providers/preferences-provider";
 
@@ -36,14 +36,14 @@ export function AppMultiSidebarHeader({
         data-slot="app-header"
         className="flex h-12 shrink-0 items-center gap-2 border-b px-2"
       >
-        {/* Desktop tanpa trigger: layer 2 selalu tampil. Mobile membuka drawer. */}
-        <SidebarTrigger className="-ml-1 md:hidden" />
+        {/* Tanpa trigger: layer 2 selalu tampil; mobile memakai MobileNavigationMenu. */}
         {/* Logo sudah tampil di rail. */}
         <TeamSwitcher placement="header" showLogo={false} />
         <div className="flex min-w-0 flex-1 justify-center">
-          <MenuSearch iconOnly={isMobile} />
+          <MenuSearch />
         </div>
         <div className="flex items-center gap-1 sm:gap-2">
+          <WindowModeToggle />
           <PreferencesMenu />
           <Button
             variant="ghost"

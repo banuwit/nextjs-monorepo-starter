@@ -39,7 +39,7 @@ apps/frontend/src/
 │   ├── layout/                 # Wajib. Sidebar, header, menubar, multi-sidebar, nav, menu search, Preferences
 │   ├── app-body.tsx            # Wajib. Pembungkus konten halaman
 │   ├── app-logo.tsx            # Wajib. Logo aplikasi
-│   ├── page-heading.tsx        # Wajib. Breadcrumb + <h1>
+│   ├── page-heading.tsx        # Wajib. Breadcrumb + <h1>, tombol kembali (backHref)
 │   ├── navigation-breadcrumb.tsx   # Wajib
 │   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
 │   ├── person-avatar.tsx       # Saat dibutuhkan. PersonAvatar (inisial + tint gender)
@@ -50,6 +50,7 @@ apps/frontend/src/
 │   ├── reui/                   # Saat dibutuhkan. Kode vendor ReUI (jangan diedit manual)
 │   ├── chart/                  # Saat dibutuhkan. ChartCard, ChartLegendToggle
 │   ├── gantt/                  # Saat dibutuhkan
+│   ├── window/                 # Saat dibutuhkan. Floating window (WindowLayer, WindowBridge)
 │   └── map/                    # Saat dibutuhkan. Tema MapLibre
 │
 ├── hooks/                      # Wajib. Hook lintas fitur (use-mobile, …)
@@ -253,6 +254,6 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
 - Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
 - Kerangka fitur tanpa halaman: `user/`, `payment-slip/`.
-- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,filter,reui,chart,gantt,map}`, `src/utils/{editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
+- Folder global yang sudah ada selain yang Wajib: `components/{crud,data-grid,filter,reui,chart,gantt,map,window}`, `src/utils/{editor-link,editor-shortcut}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
 - Belum ada (dibuat sesuai milestone PRD): `app/api/`, `lib/api/`, `providers/query-provider.tsx`, `tests/`. Halaman resource `/users`, `/countries`, `/menus`, dll. dibuat ulang pada M4–M5 (amendemen 29 Oktober 2026); sebelum itu `/crud/*` tetap demo mock. Login nyata menunggu milestone autentikasi; `/login-*` dan `/change-password` masih pratinjau UI.
 - Perbedaan dengan PRD §6 yang disengaja: route group `(backoffice)` (bukan `(dashboard)`), `components/layout/` (bukan `components/layouts/`), lima folder selalu ada di folder halaman (bukan "hanya jika diperlukan").

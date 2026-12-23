@@ -26,6 +26,7 @@ src/components/filter/
 ├── combobox-filter.tsx      # ComboboxFilter (input/popup × single/multiple)
 ├── faceted-filter.tsx       # FacetedFilter
 ├── date-range-filter.tsx    # DateRangeFilter (rentang tanggal + preset), dipasang lewat `filterSlot` Data Grid
+├── date-range-presets.ts    # dateRangePresets(now, { labels, keys }) untuk prop `presets` DateRangeFilter
 ├── combobox-remote.tsx      # helper opsi server untuk ComboboxFilter/FormCombobox (`ComboboxRemote`)
 ├── trigger-styles.ts        # kelas trigger bersama (kosong/aktif, badge jumlah)
 ├── advanced/                # helper filter chip ReUI (/filter/advance)

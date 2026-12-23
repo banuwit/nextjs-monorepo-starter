@@ -362,6 +362,67 @@
   display: block;
 }
 
+/* Ukuran shell backoffice, dipakai konten setinggi layar dan elemen sticky/fixed.
+   --app-shell-height: header (gaya Header: + menubar; Floating: + celah atas).
+   --app-shell-margin: jumlah margin atas dan bawah kartu konten (Inset, Multi).
+   --mobile-nav-height: bar navigasi bawah, hanya di mobile. */
+:root {
+  --app-shell-height: 3rem;
+  --app-shell-margin: 0rem;
+  --mobile-nav-height: calc(
+    3.25rem + max(0.5rem, env(safe-area-inset-bottom))
+  );
+  --app-chrome-height: calc(
+    var(--app-shell-height) + var(--app-shell-margin) + var(--mobile-nav-height)
+  );
+}
+
+[data-sidebar-style="floating"] {
+  --app-shell-height: 3.5rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mobile-nav-height: 0rem;
+  }
+
+  [data-sidebar-style="header"] {
+    --app-shell-height: calc(5rem + 1px);
+  }
+
+  [data-sidebar-style="inset"],
+  [data-sidebar-style="multi"] {
+    --app-shell-margin: 1rem;
+  }
+
+  /* WindowLayer memasang data-taskbar selama taskbar tampil. */
+  [data-slot="sidebar-inset"]:has([data-taskbar]) {
+    --window-taskbar-height: 2.75rem;
+    padding-bottom: var(--window-taskbar-height);
+  }
+}
+
+/* Halaman di dalam floating window (lihat embedScript): tanpa shell di semua lebar.
+   Shell hasil prerender disembunyikan sampai React melepasnya. */
+html[data-embed] {
+  --app-shell-height: 0rem;
+  --app-shell-margin: 0rem;
+  --mobile-nav-height: 0rem;
+}
+
+html[data-embed]
+  :is(
+    [data-slot="sidebar"],
+    [data-slot="app-multi-sidebar-rail"],
+    [data-slot="app-multi-sidebar-panel"],
+    [data-slot="app-sidebar-header-shell"],
+    [data-slot="app-header-layout-shell"],
+    [data-slot="app-multi-sidebar-header-shell"],
+    [data-slot="mobile-navigation-menu"]
+  ) {
+  display: none;
+}
+
 [data-slot="app-body"],
 [data-sidebar-style="floating"] [data-slot="sidebar-container"] {
   background-color: transparent;

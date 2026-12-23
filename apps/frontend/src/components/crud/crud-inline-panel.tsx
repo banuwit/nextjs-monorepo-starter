@@ -44,7 +44,7 @@ export function CrudInlinePanel({
     <section
       aria-label={title}
       data-slot="crud-inline-panel"
-      className="flex h-[calc(100dvh-3rem)] w-full min-w-0 flex-col bg-background md:border-l"
+      className="flex h-[calc(100dvh-var(--app-chrome-height)-var(--window-taskbar-height,0rem))] w-full min-w-0 flex-col bg-background md:border-l"
     >
       {actions && <CrudInlinePanelHeader title={title} actions={actions} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

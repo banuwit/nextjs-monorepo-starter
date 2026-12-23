@@ -203,7 +203,7 @@ function Calendar() {
                   (calendar) => calendar.value === event.extendedProps.calendar,
                 )?.color,
               }))}
-              height="max(34rem, calc(100svh - 15rem))"
+              height="max(34rem, calc(100svh - var(--app-chrome-height) - 12rem))"
               firstDay={1}
               nowIndicator
               eventDisplay="block"

@@ -373,7 +373,7 @@ function ProcessCanvas() {
 
   return (
     <div
-      className="process flex h-[calc(100svh-4rem)] min-h-128 min-w-0 flex-col overflow-hidden bg-background"
+      className="process flex h-[calc(100svh-var(--app-chrome-height)-1rem)] min-h-128 min-w-0 flex-col overflow-hidden bg-background"
       onKeyDown={onKeyDown}
     >
       <header className="flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-3">

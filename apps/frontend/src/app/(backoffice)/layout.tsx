@@ -4,8 +4,11 @@ import { AppMultiSidebar } from "@/components/layout/app-multi-sidebar";
 import { AppMultiSidebarHeader } from "@/components/layout/app-multi-sidebar-header";
 import { AppMultiSidebarPanel } from "@/components/layout/app-multi-sidebar-panel";
 import { AppSidebarHeader } from "@/components/layout/app-sidebar-header";
+import { MobileNavigationMenu } from "@/components/layout/mobile-navigation-menu";
 import { TeamSwitcherProvider } from "@/components/layout/team-switcher";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { WindowHidden } from "@/components/window/window-hidden";
+import { WindowLayer } from "@/components/window/window-layer";
 import { profile } from "@/mocks/profile.mock";
 
 // Data contoh sampai session Better Auth tersedia.
@@ -23,20 +26,31 @@ export default function BackofficeLayout({
         Skip to main content
       </a>
       <SidebarProvider>
-        <AppMultiSidebar user={user}>
-          <AppSidebar />
-        </AppMultiSidebar>
-        <SidebarInset className="min-w-0">
-          <AppMultiSidebarHeader user={user}>
-            <AppSidebarHeader user={user} />
-          </AppMultiSidebarHeader>
-          <AppHeader user={user} />
+        <WindowHidden>
+          <AppMultiSidebar user={user}>
+            <AppSidebar />
+          </AppMultiSidebar>
+        </WindowHidden>
+        <SidebarInset className="min-w-0 pb-(--mobile-nav-height)">
+          <WindowHidden>
+            <AppMultiSidebarHeader user={user}>
+              <AppSidebarHeader user={user} />
+            </AppMultiSidebarHeader>
+            <AppHeader user={user} />
+          </WindowHidden>
           <AppMultiSidebarPanel>
+            {/* Mode floating window (tombol di header): window mengambang di atas konten. */}
+            <WindowHidden>
+              <WindowLayer />
+            </WindowHidden>
             {/* Target skip link: sesudah header dan menu, tepat sebelum konten. */}
             <span id="main-content" tabIndex={-1} className="outline-none" />
             {children}
           </AppMultiSidebarPanel>
         </SidebarInset>
+        <WindowHidden>
+          <MobileNavigationMenu />
+        </WindowHidden>
       </SidebarProvider>
     </TeamSwitcherProvider>
   );

@@ -84,7 +84,7 @@ export function DraftPreviewPreview({
         <div
           data-draft-preview-preview-stage
           aria-busy={output.busy}
-          className="relative flex h-[clamp(16rem,calc(100dvh-18rem),50rem)] items-center justify-center overflow-hidden bg-muted/60 p-4 sm:p-6"
+          className="relative flex h-[clamp(16rem,calc(100dvh-var(--app-chrome-height)-15rem),50rem)] items-center justify-center overflow-hidden bg-muted/60 p-4 sm:p-6"
         >
           {page ? (
             <figure className="contents">

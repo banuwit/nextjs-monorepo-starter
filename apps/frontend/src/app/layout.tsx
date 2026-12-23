@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { cookies } from "next/headers";
+import { WindowBridge } from "@/components/window/window-bridge";
+import { embedScript } from "@/components/window/window-config";
 import { cn } from "@/lib/utils";
 import {
   readPreferences,
@@ -109,12 +111,15 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: preferencesBootScript(values),
+            // embedScript terakhir: halaman di dalam floating window mengikuti induknya.
+            __html: preferencesBootScript(values) + embedScript(),
           }}
         />
       </head>
       <body>
         <PreferencesProvider initialValues={values}>
+          {/* Hanya bekerja di halaman yang dimuat di dalam floating window. */}
+          <WindowBridge />
           {children}
         </PreferencesProvider>
       </body>

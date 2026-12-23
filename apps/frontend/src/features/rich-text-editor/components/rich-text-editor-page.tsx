@@ -241,7 +241,7 @@ export function RichTextEditorPage() {
       <TooltipProvider delay={300}>
         <section
           aria-label="Rich Text Editor"
-          className="rich-text-editor flex h-[calc(100svh-6.5rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-xl border bg-muted/25"
+          className="rich-text-editor flex h-[calc(100svh-var(--app-chrome-height)-3.5rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-xl border bg-muted/25"
         >
           <header className="flex shrink-0 items-center justify-between gap-3 px-4 py-3">
             <div className="min-w-0">

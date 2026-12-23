@@ -300,7 +300,7 @@ export function LiveDocumentWorkspace({
   return (
     <section
       aria-label="Live document"
-      className="live-document flex h-[calc(100svh-6.5rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-xl border bg-muted/25"
+      className="live-document flex h-[calc(100svh-var(--app-chrome-height)-3.5rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-xl border bg-muted/25"
     >
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="min-w-0">
@@ -437,7 +437,7 @@ export function LiveDocumentWorkspace({
           {panelOpen && (
             <aside
               aria-label="Comments"
-              className="sticky top-8 mt-8 hidden max-h-[calc(100svh-15rem)] w-80 shrink-0 flex-col rounded-xl border bg-card shadow-xs lg:flex"
+              className="sticky top-8 mt-8 hidden max-h-[calc(100svh-var(--app-chrome-height)-12rem)] w-80 shrink-0 flex-col rounded-xl border bg-card shadow-xs lg:flex"
             >
               {comments}
             </aside>

@@ -1,17 +1,22 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
 import { cn } from "@/lib/utils";
 
 export function CrudPage({
   title,
+  backHref,
+  onBack,
   actions,
   children,
   sidePanel,
 }: {
   title: string;
+  /** Halaman induk; lihat `PageHeading`. */
+  backHref?: string;
+  onBack?: (event: MouseEvent<HTMLElement>) => void;
   actions?: ReactNode;
   children: ReactNode;
   sidePanel?: ReactNode;
@@ -53,6 +58,8 @@ export function CrudPage({
           <PageHeading
             title={title}
             currentPage={title}
+            backHref={backHref}
+            onBack={onBack}
           >
             {actions}
           </PageHeading>
@@ -64,7 +71,7 @@ export function CrudPage({
           data-slot="crud-side-panel"
           inert={!open}
           className={cn(
-            "order-first w-full min-w-0 shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:sticky md:top-12 md:order-last",
+            "order-first w-full min-w-0 shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none md:sticky md:top-(--app-shell-height) md:order-last",
             open && visible ? "md:w-[min(28rem,45cqw)]" : "md:w-0",
             open
               ? "max-md:animate-in max-md:fade-in max-md:duration-200"

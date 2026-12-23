@@ -90,7 +90,7 @@ export function MapLocationPage() {
       </Collapsible>
 
       <Card className="min-w-0 overflow-hidden py-0">
-        <CardContent className="flex flex-col p-0 lg:h-[calc(100svh-16rem)] lg:min-h-[26rem] lg:flex-row">
+        <CardContent className="flex flex-col p-0 lg:h-[calc(100svh-var(--app-chrome-height)-13rem)] lg:min-h-[26rem] lg:flex-row">
           <div className="relative h-[26rem] min-w-0 flex-1 lg:h-auto">
             <CustomerLocationMap
               data={customers}

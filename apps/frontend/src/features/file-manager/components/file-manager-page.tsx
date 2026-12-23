@@ -267,7 +267,7 @@ export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
     <AppBody>
       <section
         aria-label="File Manager"
-        className="flex min-h-[40rem] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground lg:h-[calc(100svh-7rem)] lg:min-h-[38rem] lg:flex-none"
+        className="flex min-h-[40rem] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground lg:h-[calc(100svh-var(--app-chrome-height)-4rem)] lg:min-h-[38rem] lg:flex-none"
       >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
           <div>

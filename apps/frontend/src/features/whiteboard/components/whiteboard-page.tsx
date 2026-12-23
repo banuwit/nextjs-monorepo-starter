@@ -25,7 +25,7 @@ export function WhiteboardPage() {
     <AppBody>
       <h1 className="sr-only">Whiteboard</h1>
       <section
-        className="whiteboard-shell relative flex h-[calc(100svh-5rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-lg border bg-background text-foreground"
+        className="whiteboard-shell relative flex h-[calc(100svh-var(--app-chrome-height)-2rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden rounded-lg border bg-background text-foreground"
         aria-label="Whiteboard"
       >
         <WhiteboardEditor />

@@ -171,6 +171,11 @@ export function CrudList<T extends { id: string }>({
   basePath,
   pinActions = false,
   actionsMenu = false,
+  filterSlot,
+  filtersActive = false,
+  pagination = "simple",
+  defaultPageSize,
+  pageSizeOptions,
 }: {
   title: string;
   rows: T[];
@@ -185,6 +190,16 @@ export function CrudList<T extends { id: string }>({
   pinActions?: boolean;
   /** Aksi baris dalam dropdown ikon ellipsis, bukan deretan tombol. */
   actionsMenu?: boolean;
+  /** Kontrol filter tambahan di toolbar (mis. `SelectFilter`, `DateRangeFilter`); `rows` disaring oleh fitur. */
+  filterSlot?: ReactNode;
+  /** True bila filter di `filterSlot` aktif, untuk teks daftar kosong. */
+  filtersActive?: boolean;
+  /** Gaya pagination; default "simple". */
+  pagination?: "simple" | "advance";
+  /** Jumlah baris awal per halaman; default `PAGE_SIZE` grid. */
+  defaultPageSize?: number;
+  /** Pilihan jumlah baris di pagination advance. */
+  pageSizeOptions?: number[];
 }) {
   const gridColumns = useMemo<ColumnDef<DataGridFeatures, T>[]>(
     () => [
@@ -264,16 +279,27 @@ export function CrudList<T extends { id: string }>({
                     }
                   : undefined
               }
+              filterSlot={filterSlot}
               loading={loading}
-              pagination="simple"
+              pagination={pagination}
+              defaultPageSize={defaultPageSize}
+              pageSizeOptions={pageSizeOptions}
               showVisibilityToggle={false}
               showHeaderVisibilityToggle={false}
               defaultColumnPinning={{
                 start: [],
                 end: pinActions ? ["actions"] : [],
               }}
-              emptyTitle={`Belum ada ${title.toLowerCase()}`}
-              emptyDescription="Tambahkan data pertama Anda."
+              emptyTitle={
+                filtersActive
+                  ? `${title} tidak ditemukan`
+                  : `Belum ada ${title.toLowerCase()}`
+              }
+              emptyDescription={
+                filtersActive
+                  ? "Ubah atau hapus filter."
+                  : "Tambahkan data pertama Anda."
+              }
               emptyFilteredTitle={`${title} tidak ditemukan`}
               emptyFilteredDescription="Coba kata kunci lain atau hapus pencarian."
             />

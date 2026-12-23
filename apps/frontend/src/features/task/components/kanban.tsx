@@ -245,7 +245,7 @@ export function Kanban({ initialBoard }: KanbanProps) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-3rem)] min-h-0 min-w-0 flex-col overflow-hidden">
+    <div className="flex h-[calc(100dvh-var(--app-chrome-height))] min-h-0 min-w-0 flex-col overflow-hidden">
       <h1 className="sr-only">Task</h1>
       <div className="flex shrink-0 flex-col gap-3 border-b px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-6">
         <div className="flex flex-wrap items-center gap-3">

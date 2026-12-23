@@ -238,7 +238,7 @@ export function ConnectedAppsChatPage() {
           data-slot="composer-frame"
           className={cn(
             "rounded-2xl border border-border bg-muted p-1",
-            started && "sticky bottom-4 mt-auto shadow-lg",
+            started && "sticky bottom-[calc(1rem+var(--mobile-nav-height))] mt-auto shadow-lg",
           )}
         >
           <ChatComposer

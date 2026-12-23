@@ -188,7 +188,7 @@ export function NotePage() {
         aria-label="Notes"
         className="note-page min-w-0 flex-1 bg-background"
       >
-        <header className="sticky top-12 z-10 flex flex-wrap items-center justify-between gap-3 bg-background px-4 py-3">
+        <header className="sticky top-(--app-shell-height) z-10 flex flex-wrap items-center justify-between gap-3 bg-background px-4 py-3">
           <div className="min-w-0 flex-1">
             <input
               aria-label="Note title"

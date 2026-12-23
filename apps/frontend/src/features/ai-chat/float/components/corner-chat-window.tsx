@@ -144,9 +144,9 @@ export function CornerChatWindow({ chat }: { chat: CornerChat }) {
         if (event.key === "Escape" && !event.defaultPrevented) chat.minimize();
       }}
       className={cn(
-        "fixed inset-x-2 top-14 bottom-2 z-50 flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-2xl",
-        "sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-4 sm:h-[min(40rem,calc(100dvh-6rem))] sm:w-96",
-        "data-expanded:sm:h-[calc(100dvh-6rem)] data-expanded:sm:w-[min(44rem,calc(100vw-2rem))]",
+        "fixed inset-x-2 top-14 bottom-[calc(0.5rem+var(--mobile-nav-height))] z-50 flex flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-2xl",
+        "sm:inset-x-auto sm:top-auto sm:right-4 sm:bottom-[calc(1rem+var(--mobile-nav-height))] sm:h-[min(40rem,calc(100dvh-var(--mobile-nav-height)-6rem))] sm:w-96",
+        "data-expanded:sm:h-[calc(100dvh-var(--mobile-nav-height)-6rem)] data-expanded:sm:w-[min(44rem,calc(100vw-2rem))]",
       )}
     >
       <header className="flex shrink-0 flex-col gap-2 border-b p-3">

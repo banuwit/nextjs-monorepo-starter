@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavigationSection } from "@/components/layout/app-navigation";
 import { isNavigationItemActive } from "@/components/layout/navigation-active";
+import { NavigationLink } from "@/components/layout/navigation-link";
 
 import {
   Collapsible,
@@ -87,7 +87,8 @@ export function NavMain({ items }: { items: NavigationSection[] }) {
                                     activePath,
                                   )}
                                   render={
-                                    <Link
+                                    <NavigationLink
+                                      menuTitle={grandchild.title}
                                       href={grandchild.url}
                                       aria-current={
                                         isNavigationItemActive(
@@ -114,7 +115,8 @@ export function NavMain({ items }: { items: NavigationSection[] }) {
                               activePath,
                             )}
                             render={
-                              <Link
+                              <NavigationLink
+                                menuTitle={child.title}
                                 href={child.url}
                                 aria-current={
                                   isNavigationItemActive(child, activePath)
@@ -191,7 +193,8 @@ export function NavMain({ items }: { items: NavigationSection[] }) {
                                       activePath,
                                     )}
                                     render={
-                                      <Link
+                                      <NavigationLink
+                                        menuTitle={grandchild.title}
                                         href={grandchild.url}
                                         aria-current={
                                           isNavigationItemActive(
@@ -217,7 +220,8 @@ export function NavMain({ items }: { items: NavigationSection[] }) {
                             className="w-[calc(100%+1.5rem)]"
                             isActive={isNavigationItemActive(child, activePath)}
                             render={
-                              <Link
+                              <NavigationLink
+                                menuTitle={child.title}
                                 href={child.url}
                                 aria-current={
                                   isNavigationItemActive(child, activePath)
@@ -242,7 +246,8 @@ export function NavMain({ items }: { items: NavigationSection[] }) {
                 isActive={isNavigationItemActive(item, activePath)}
                 tooltip={item.title}
                 render={
-                  <Link
+                  <NavigationLink
+                    menuTitle={item.title}
                     href={item.url}
                     aria-label={item.title}
                     aria-current={

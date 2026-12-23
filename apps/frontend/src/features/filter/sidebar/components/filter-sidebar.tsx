@@ -82,7 +82,7 @@ export function FilterSidebar({
     <aside
       id={id}
       aria-label="Product filters"
-      className="flex flex-col rounded-lg border bg-card text-card-foreground md:max-h-[calc(100dvh-5rem)]"
+      className="flex flex-col rounded-lg border bg-card text-card-foreground md:max-h-[calc(100dvh-var(--app-chrome-height)-2rem)]"
     >
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <h3 className="text-base font-semibold">Filters</h3>

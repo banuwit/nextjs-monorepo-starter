@@ -41,6 +41,10 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   form={(props) => <ResourceForm {...props} />}
   onSave={(record, isNew, expectedUpdatedAt) => boolean}
   onDelete={(record) => boolean}
+  summary={<Ringkasan />}           // opsional, di antara judul dan daftar
+  filterSlot={<SelectFilter … />}   // opsional; fitur menyaring `rows` sendiri
+  filtersActive={boolean}           // teks daftar kosong saat filter aktif
+  pagination="simple" | "advance"   // default simple; dengan defaultPageSize, pageSizeOptions
 />
 ```
 
@@ -94,7 +98,7 @@ Keempat route memakai satu kelompok fitur `crud` (satu subfitur per pola, masing
 4. **Sumber data (hook).** Kontrak hook: `{ data, ready, error, reload, commit }`. Saat ini contoh memakai hook mock di `src/mocks/`; saat API tersedia, buat `features/<resource>/hooks/use-<resource>.ts` berbasis TanStack Query yang memanggil `lib/api/endpoints/<resource>.ts`, lalu ganti sumber data tanpa mengubah komponen.
 5. **Form.** `components/<resource>-form.tsx`: definisikan `fields` dan bungkus `CrudForm` dengan `schema` dan `defaults`.
 6. **Daftar.** `components/<resource>-page.tsx` (`"use client"`): definisikan `columns` dan render `CrudResource` dengan pola terpilih. Kolom dengan `render` JSX tetap di `components/`; helper murni (format, mapper) di `utils/`.
-7. **Pola page saja.** Buat `components/<resource>-record-page.tsx` dengan `CrudPage` untuk mode `create`/`view`/`edit`, mengikuti `NewPageRecordPage`: guard `beforeunload` saat dirty, konfirmasi buang perubahan, state loading (`Skeleton`), data tidak ditemukan (`Empty`), error + tombol muat ulang, lalu `router.push` ke detail setelah simpan.
+7. **Pola page saja.** Buat `components/<resource>-record-page.tsx` dengan `CrudPage` untuk mode `create`/`view`/`edit`, mengikuti `NewPageRecordPage`: guard `beforeunload` saat dirty, konfirmasi buang perubahan, state loading (`Skeleton`), tombol kembali (`backHref` + `onBack` yang memanggil `preventDefault()` saat dirty), data tidak ditemukan (`Empty`), error + tombol muat ulang, lalu `router.push` ke detail setelah simpan.
 8. **Route.** `page.tsx` tipis dengan `metadata`; untuk `[id]`, `await params` lalu render dengan `key={id}`.
 9. **Navigasi.** Daftarkan di `components/layout/app-navigation.tsx` dan `menu-search-tree.ts`.
 10. **Verifikasi.** `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint`, lalu cek manual: tambah, lihat, edit, hapus, validasi field, konfirmasi buang perubahan, konflik antar-tab, keyboard/fokus, mobile, light/dark.
@@ -118,6 +122,6 @@ Keempat route memakai satu kelompok fitur `crud` (satu subfitur per pola, masing
 
 ## Batasan saat ini
 
-- `CrudList` memakai `DataGridClient` (mode client) karena data contoh ada di browser. Search hanya pada kolom pertama `columns` (search client bersifat per kolom), jadi taruh kolom identitas (key/nama) di urutan pertama. Facet/filter tambahan dan mode `DataGridServer` belum tersedia lewat `CrudResource`; saat API tersedia, perluas `CrudList` alih-alih membuat tabel baru di fitur.
+- `CrudList` memakai `DataGridClient` (mode client) karena data contoh ada di browser. Search hanya pada kolom pertama `columns` (search client bersifat per kolom), jadi taruh kolom identitas (key/nama) di urutan pertama. Filter tambahan dipasang lewat `filterSlot` (contoh: `/crud/new-page`). Mode `DataGridServer` belum tersedia lewat `CrudResource`; saat API tersedia, perluas `CrudList` alih-alih membuat tabel baru di fitur.
 - Belum ada permissions (`create`/`update`/`delete`) pada `CrudResource`; PRD mensyaratkannya bersama auth server.
 - Semua data adalah contoh di browser (localStorage); reload tidak menghapusnya, tetapi tidak ada sinkronisasi server.
