@@ -22,7 +22,7 @@ export type WindowMessage =
     };
 
 /** Shortcut app shell (⌘/Ctrl + tombol ini) yang diteruskan dari dalam window ke induk. */
-export const SHELL_SHORTCUT_KEYS = ["j", "b"];
+export const SHELL_SHORTCUT_KEYS = ["k", "b"];
 
 /** Path internal saja: bukan `//host` atau `/\host`, yang dibaca browser sebagai situs lain. */
 export const isInternalPath = (url: string) => /^\/(?![/\\])/.test(url);

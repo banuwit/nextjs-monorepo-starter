@@ -82,6 +82,7 @@ import {
   createBoardTemplate,
   whiteboardTitle,
 } from "@/mocks/whiteboard.mock";
+import { createId } from "@/utils/create-id";
 import { getFrames, parseBoard, prependVersion } from "../utils/whiteboard";
 import { savedBoardSchema } from "../schemas/whiteboard.schema";
 import type { BoardVersion } from "../types/whiteboard";
@@ -345,7 +346,7 @@ export default function WhiteboardEditor() {
   function saveVersion() {
     if (!latest.current.scene) return;
     const next = prependVersion(latest.current.versions, {
-      id: crypto.randomUUID(),
+      id: createId(),
       name: `Version ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
       createdAt: new Date().toISOString(),
       scene: latest.current.scene,

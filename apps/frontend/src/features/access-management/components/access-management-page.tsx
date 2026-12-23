@@ -7,7 +7,7 @@ import {
   PencilIcon,
   PlusIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
@@ -30,6 +30,7 @@ import {
   initialAccessMatrix,
   permissionPages,
 } from "@/mocks/access-management.mock";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { NewRoleValues } from "../schemas/new-role.schema";
 import type { AccessMatrix } from "../types/access-management";
 import {
@@ -64,12 +65,7 @@ export function AccessManagementPage() {
     ),
   ).length;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   function handleToggle(
     roleId: string,

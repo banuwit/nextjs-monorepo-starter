@@ -7,7 +7,7 @@ import {
   type NavigationItem,
   useAppNavigation,
 } from "@/components/layout/app-navigation";
-import { filterMenuTree } from "@/components/layout/menu-search-tree";
+import { filterNavigation } from "@/components/layout/menu-search-tree";
 import {
   Command,
   CommandDialog,
@@ -78,8 +78,8 @@ function useVisualViewportVars(active: boolean) {
 }
 
 /**
- * Dialog command untuk mencari dan membuka halaman. Dipakai MenuSearch (header,
- * ⌘J) dan MobileNavigationMenu (tab Search); pemicunya dipegang pemanggil.
+ * Dialog command untuk mencari dan membuka halaman. Dipakai MenuSearch (header),
+ * SidebarMenuSearch (⌘K, sidebar diciutkan), dan MobileNavigationMenu (tab Search); pemicunya dipegang pemanggil.
  */
 export function MenuSearchDialog({
   open,
@@ -92,16 +92,7 @@ export function MenuSearchDialog({
   const router = useRouter();
   const windowMode = useWindowModeActive();
   const [search, setSearch] = useState("");
-  const menuGroups = navigation
-    .map((section) => ({
-      title: section.title,
-      items: filterMenuTree(
-        section.items,
-        search,
-        section.title.toLowerCase().includes(search.trim().toLowerCase()),
-      ),
-    }))
-    .filter((section) => section.items.length > 0);
+  const menuGroups = filterNavigation(navigation, search);
   useVisualViewportVars(open);
 
   return (

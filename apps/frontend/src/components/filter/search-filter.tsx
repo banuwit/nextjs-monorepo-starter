@@ -96,7 +96,14 @@ export function SearchFilter({
             size="icon-xs"
             variant="ghost"
             aria-label="Clear search"
-            onClick={() => update("", true)}
+            onClick={(event) => {
+              // This button disappears on clear; keep keyboard focus on the search box.
+              event.currentTarget
+                .closest("[data-slot=input-group]")
+                ?.querySelector("input")
+                ?.focus();
+              update("", true);
+            }}
           >
             <X />
           </InputGroupButton>

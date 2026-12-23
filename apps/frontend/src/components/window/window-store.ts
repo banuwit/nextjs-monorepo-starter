@@ -15,6 +15,7 @@ import {
   type Snap,
 } from "@/components/window/window-geometry";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { createId } from "@/utils/create-id";
 
 const rectSchema = z.object({
   x: z.number(),
@@ -169,7 +170,7 @@ export function openWindow({ url, title }: { url: string; title: string }) {
     w: Math.max(window.innerWidth - 320, 480),
     h: Math.max(window.innerHeight - 120, 320),
   };
-  const id = `w-${crypto.randomUUID()}`;
+  const id = `w-${createId()}`;
   focusRequest = id;
   commit({
     ...now,

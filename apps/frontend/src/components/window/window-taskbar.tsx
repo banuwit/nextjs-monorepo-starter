@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import {
   activateWindow,
   type AppWindowState,
-  closeWindow,
   setAllMinimized,
 } from "@/components/window/window-store";
 import { cn } from "@/lib/utils";
@@ -20,10 +19,12 @@ export function WindowTaskbar({
   windows,
   focusedId,
   icons,
+  onClose,
 }: {
   windows: AppWindowState[];
   focusedId?: string;
   icons: Map<string, ReactNode>;
+  onClose: (id: string) => void;
 }) {
   const anyShown = windows.some((item) => !item.minimized);
   const allLabel = anyShown ? "Minimize all windows" : "Show all windows";
@@ -62,7 +63,7 @@ export function WindowTaskbar({
               type="button"
               aria-label={`Close ${item.title}`}
               title="Close"
-              onClick={() => closeWindow(item.id)}
+              onClick={() => onClose(item.id)}
               // Taskbar sempit: tombol tutup hanya di window aktif, supaya judul terbaca.
               className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-foreground/10 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 @max-xl/taskbar:group-[:not([data-focused])]/task:hidden"
             >

@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Page not found | Workspace" };
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-4 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-4 text-center">
       <svg
         aria-hidden="true"
         viewBox="0 0 320 200"
@@ -48,6 +48,6 @@ export default function NotFound() {
       <Button nativeButton={false} render={<Link href="/dashboard" />}>
         Go to dashboard
       </Button>
-    </main>
+    </div>
   );
 }

@@ -9,7 +9,13 @@ import { crudSchemas } from "@/mocks/crud-model";
 import type { NewPageExample } from "../types/new-page-example";
 
 const fields: CrudField<NewPageExample>[] = [
-  { name: "key", label: "Key", required: true, placeholder: "app.name" },
+  {
+    name: "key",
+    label: "Key",
+    section: "Identitas",
+    required: true,
+    placeholder: "app.name",
+  },
   {
     name: "type",
     label: "Tipe",
@@ -23,6 +29,7 @@ const fields: CrudField<NewPageExample>[] = [
   {
     name: "value",
     label: "Nilai",
+    section: "Isi parameter",
     type: "textarea",
     description:
       "Boolean: true / false. JSON harus valid. Jangan isi password, token, atau secret.",

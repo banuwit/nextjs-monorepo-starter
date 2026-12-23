@@ -75,6 +75,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { initialProcess } from "@/mocks/process.mock";
+import { createId } from "@/utils/create-id";
 import {
   canConnect,
   graphReducer,
@@ -208,7 +209,7 @@ function ProcessCanvas() {
           y: (rect?.top ?? 0) + (rect?.height ?? 600) / 2,
         });
     const node: StepNode = {
-      id: crypto.randomUUID(),
+      id: createId(),
       type: "step",
       position,
       data: {
@@ -228,7 +229,7 @@ function ProcessCanvas() {
       ? [
           ...graph.edges,
           {
-            id: crypto.randomUUID(),
+            id: createId(),
             source: source.id,
             target: node.id,
             sourceHandle,
@@ -252,7 +253,7 @@ function ProcessCanvas() {
     if (!source || locked || running) return;
     const node: StepNode = {
       ...source,
-      id: crypto.randomUUID(),
+      id: createId(),
       position: { x: source.position.x + 40, y: source.position.y + 140 },
       selected: true,
       data: {

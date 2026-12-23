@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { MapPinIcon, StoreIcon, TruckIcon, UserRoundIcon, MapIcon } from "lucide-react";
 
 import {
@@ -27,19 +26,8 @@ type FleetCommandProps = {
   onSelect: (target: FleetCommandTarget) => void;
 };
 
-/** ⌘K / Ctrl+K palette over vehicles, drivers, stops, merchants and areas. */
+/** Search palette over vehicles, drivers, stops, merchants and areas. */
 export function FleetCommand({ state, open, onOpenChange, onSelect }: FleetCommandProps) {
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        onOpenChange(!open);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onOpenChange]);
-
   const pick = (target: FleetCommandTarget) => {
     onSelect(target);
     onOpenChange(false);

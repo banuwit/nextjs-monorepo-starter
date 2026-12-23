@@ -78,7 +78,7 @@ Menu navigasi didefinisikan di [app-navigation.tsx](apps/frontend/src/components
 
 ### Shell backoffice
 
-[Layout backoffice](<apps/frontend/src/app/(backoffice)/layout.tsx>) merender sidebar, header, dan pembungkus gaya Multi untuk setiap route backoffice. Setiap halaman memakai [AppBody](apps/frontend/src/components/app-body.tsx) sebagai pembungkus konten dan [PageHeading](apps/frontend/src/components/page-heading.tsx) untuk breadcrumb serta `<h1>` (`parents` untuk induk bertaut, `children` untuk teks/badge di bawah judul).
+[Layout backoffice](<apps/frontend/src/app/(backoffice)/layout.tsx>) merender sidebar, header, dan pembungkus gaya Multi untuk setiap route backoffice. Setiap halaman memakai [AppBody](apps/frontend/src/components/app-body.tsx) sebagai pembungkus konten dan [PageHeading](apps/frontend/src/components/page-heading.tsx) untuk `<h1>` dan nama halaman di breadcrumb header (`parents` untuk induk bertaut, `children` untuk teks/badge di bawah judul).
 
 ### Komponen global
 

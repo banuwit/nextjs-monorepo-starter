@@ -6,6 +6,7 @@ import { AppMultiSidebarPanel } from "@/components/layout/app-multi-sidebar-pane
 import { AppSidebarHeader } from "@/components/layout/app-sidebar-header";
 import { MobileNavigationMenu } from "@/components/layout/mobile-navigation-menu";
 import { TeamSwitcherProvider } from "@/components/layout/team-switcher";
+import { BreadcrumbProvider } from "@/components/navigation-breadcrumb";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { WindowHidden } from "@/components/window/window-hidden";
 import { WindowLayer } from "@/components/window/window-layer";
@@ -25,33 +26,35 @@ export default function BackofficeLayout({
       >
         Skip to main content
       </a>
-      <SidebarProvider>
-        <WindowHidden>
-          <AppMultiSidebar user={user}>
-            <AppSidebar />
-          </AppMultiSidebar>
-        </WindowHidden>
-        <SidebarInset className="min-w-0 pb-(--mobile-nav-height)">
+      <BreadcrumbProvider>
+        <SidebarProvider>
           <WindowHidden>
-            <AppMultiSidebarHeader user={user}>
-              <AppSidebarHeader user={user} />
-            </AppMultiSidebarHeader>
-            <AppHeader user={user} />
+            <AppMultiSidebar user={user}>
+              <AppSidebar user={user} />
+            </AppMultiSidebar>
           </WindowHidden>
-          <AppMultiSidebarPanel>
-            {/* Mode floating window (tombol di header): window mengambang di atas konten. */}
+          <SidebarInset className="min-w-0 pb-(--mobile-nav-height)">
             <WindowHidden>
-              <WindowLayer />
+              <AppMultiSidebarHeader user={user}>
+                <AppSidebarHeader user={user} />
+              </AppMultiSidebarHeader>
+              <AppHeader user={user} />
             </WindowHidden>
-            {/* Target skip link: sesudah header dan menu, tepat sebelum konten. */}
-            <span id="main-content" tabIndex={-1} className="outline-none" />
-            {children}
-          </AppMultiSidebarPanel>
-        </SidebarInset>
-        <WindowHidden>
-          <MobileNavigationMenu />
-        </WindowHidden>
-      </SidebarProvider>
+            <AppMultiSidebarPanel>
+              {/* Mode floating window (tombol di header): window mengambang di atas konten. */}
+              <WindowHidden>
+                <WindowLayer />
+              </WindowHidden>
+              {/* Target skip link: sesudah header dan menu, tepat sebelum konten. */}
+              <span id="main-content" tabIndex={-1} className="outline-none" />
+              {children}
+            </AppMultiSidebarPanel>
+          </SidebarInset>
+          <WindowHidden>
+            <MobileNavigationMenu />
+          </WindowHidden>
+        </SidebarProvider>
+      </BreadcrumbProvider>
     </TeamSwitcherProvider>
   );
 }

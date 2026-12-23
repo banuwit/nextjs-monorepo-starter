@@ -43,6 +43,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   isOverdue,
   projectPriorities,
@@ -65,6 +66,7 @@ export function ProjectPage() {
   const [pendingDelete, setPendingDelete] = useState<Project | null>(null);
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
+  useUnsavedChanges(dirty);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");

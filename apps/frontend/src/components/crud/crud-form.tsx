@@ -1,6 +1,6 @@
 "use client";
 import { RequiredMark } from "@/components/form/required-mark";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
 import type { z } from "zod";
 import { FormDatePicker } from "@/components/form/form-date-picker";
 import { FormSelect } from "@/components/form/form-select";
@@ -17,6 +17,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { createId } from "@/utils/create-id";
 import { CrudInlinePanelHeader } from "./crud-inline-panel";
 import { CrudSortableOptions } from "./crud-sortable-options";
 
@@ -45,6 +46,8 @@ export type CrudField<T> = {
   }[];
   /** Select field that narrows this one: only options whose `parent` matches stay. */
   dependsOn?: keyof T & string;
+  /** Starts a new group: a heading shown above this field. */
+  section?: string;
   description?: string;
   placeholder?: string;
   required?: boolean;
@@ -157,7 +160,7 @@ export function CrudForm<T extends CrudRecord>({
           ...defaults,
           ...original,
           ...values,
-          id: original?.id ?? crypto.randomUUID(),
+          id: original?.id ?? createId(),
           createdAt: original?.createdAt ?? now,
           updatedAt: now,
         });
@@ -235,127 +238,133 @@ export function CrudForm<T extends CrudRecord>({
             required: field.required,
           };
           return (
-            <Field
-              key={field.name}
-              data-invalid={!!errors[field.name]}
-              orientation={
-                layout === "panel" && field.type === "boolean"
-                  ? "horizontal"
-                  : "vertical"
-              }
-              className={cn(
-                layout === "panel" &&
-                  field.type === "boolean" &&
-                  "relative min-h-11",
-                field.wide && "sm:col-span-full",
+            <Fragment key={field.name}>
+              {field.section && (
+                <h3 className="font-heading text-sm font-semibold not-first:border-t not-first:pt-5 sm:col-span-full">
+                  {field.section}
+                </h3>
               )}
-            >
-              <FieldLabel
-                id={`${id}-label`}
-                htmlFor={field.type === "multiselect" ? undefined : id}
+              <Field
+                data-invalid={!!errors[field.name]}
+                orientation={
+                  layout === "panel" && field.type === "boolean"
+                    ? "horizontal"
+                    : "vertical"
+                }
+                className={cn(
+                  layout === "panel" &&
+                    field.type === "boolean" &&
+                    "relative min-h-11",
+                  field.wide && "sm:col-span-full",
+                )}
               >
-                {field.label}
-                {field.required && <RequiredMark />}
-              </FieldLabel>
-              {field.type === "select" ? (
-                <FormSelect
-                  {...props}
-                  // Remount when the parent changes so a stale pick is dropped.
-                  key={field.dependsOn ? currentValue(field.dependsOn) : "self"}
-                  options={
-                    field.dependsOn
-                      ? (field.options ?? []).filter(
-                          (option) =>
-                            option.parent === currentValue(field.dependsOn!),
-                        )
-                      : (field.options ?? [])
-                  }
-                  defaultValue={
-                    field.dependsOn &&
-                    currentValue(field.dependsOn) !==
-                      initialValue(field.dependsOn)
-                      ? ""
-                      : String(value ?? "")
-                  }
-                  disabled={
-                    pending ||
-                    (!!field.dependsOn && !currentValue(field.dependsOn))
-                  }
-                  placeholder={field.required ? "Pilih…" : "Tanpa parent"}
-                  emptyLabel={field.required ? undefined : "Tanpa parent"}
-                  onValueChange={(next) => {
-                    setPicked((current) => ({
-                      ...current,
-                      [field.name]: next,
-                    }));
-                    onDirty?.();
-                  }}
-                />
-              ) : field.type === "multiselect" ? (
-                <CrudSortableOptions
-                  id={id}
-                  labelledBy={`${id}-label`}
-                  name={field.name}
-                  options={field.options ?? []}
-                  allowCustom={field.allowCustom}
-                  selected={String(value ?? "")
-                    .split(",")
-                    .filter(Boolean)}
-                  disabled={pending}
-                  onChange={onDirty}
-                />
-              ) : field.type === "boolean" ? (
-                <Switch
-                  {...props}
-                  defaultChecked={Boolean(value)}
-                  onCheckedChange={onDirty}
-                />
-              ) : field.type === "date" ? (
-                <FormDatePicker
-                  id={props.id}
-                  name={props.name}
-                  disabled={props.disabled}
-                  aria-invalid={props["aria-invalid"]}
-                  aria-describedby={props["aria-describedby"]}
-                  defaultValue={String(value ?? "")}
-                  clearable={!field.required}
-                  fromYear={1900}
-                  toYear={new Date().getFullYear() + 10}
-                  onValueChange={() => onDirty?.()}
-                />
-              ) : field.type === "textarea" ? (
-                <Textarea
-                  {...props}
-                  defaultValue={String(value ?? "")}
-                  placeholder={field.placeholder}
-                  rows={4}
-                />
-              ) : (
-                <Input
-                  {...props}
-                  type={field.type ?? "text"}
-                  readOnly={field.readOnly}
-                  className={field.readOnly ? "bg-muted" : undefined}
-                  defaultValue={field.type === "password" ? "" : String(value ?? "")}
-                  placeholder={field.placeholder}
-                  autoComplete={
-                    field.type === "email"
-                      ? "email"
-                      : field.type === "password"
-                        ? "new-password"
-                        : "off"
-                  }
-                />
-              )}
-              {field.description && (
-                <FieldDescription id={`${id}-help`}>
-                  {field.description}
-                </FieldDescription>
-              )}
-              {errors[field.name] && (
-                <FieldError id={`${id}-error`}>{errors[field.name]}</FieldError>
-              )}
-            </Field>
+                <FieldLabel
+                  id={`${id}-label`}
+                  htmlFor={field.type === "multiselect" ? undefined : id}
+                >
+                  {field.label}
+                  {field.required && <RequiredMark />}
+                </FieldLabel>
+                {field.type === "select" ? (
+                  <FormSelect
+                    {...props}
+                    // Remount when the parent changes so a stale pick is dropped.
+                    key={field.dependsOn ? currentValue(field.dependsOn) : "self"}
+                    options={
+                      field.dependsOn
+                        ? (field.options ?? []).filter(
+                            (option) =>
+                              option.parent === currentValue(field.dependsOn!),
+                          )
+                        : (field.options ?? [])
+                    }
+                    defaultValue={
+                      field.dependsOn &&
+                      currentValue(field.dependsOn) !==
+                        initialValue(field.dependsOn)
+                        ? ""
+                        : String(value ?? "")
+                    }
+                    disabled={
+                      pending ||
+                      (!!field.dependsOn && !currentValue(field.dependsOn))
+                    }
+                    placeholder={field.required ? "Pilih…" : "Tanpa parent"}
+                    emptyLabel={field.required ? undefined : "Tanpa parent"}
+                    onValueChange={(next) => {
+                      setPicked((current) => ({
+                        ...current,
+                        [field.name]: next,
+                      }));
+                      onDirty?.();
+                    }}
+                  />
+                ) : field.type === "multiselect" ? (
+                  <CrudSortableOptions
+                    id={id}
+                    labelledBy={`${id}-label`}
+                    name={field.name}
+                    options={field.options ?? []}
+                    allowCustom={field.allowCustom}
+                    selected={String(value ?? "")
+                      .split(",")
+                      .filter(Boolean)}
+                    disabled={pending}
+                    onChange={onDirty}
+                  />
+                ) : field.type === "boolean" ? (
+                  <Switch
+                    {...props}
+                    defaultChecked={Boolean(value)}
+                    onCheckedChange={onDirty}
+                  />
+                ) : field.type === "date" ? (
+                  <FormDatePicker
+                    id={props.id}
+                    name={props.name}
+                    disabled={props.disabled}
+                    aria-invalid={props["aria-invalid"]}
+                    aria-describedby={props["aria-describedby"]}
+                    defaultValue={String(value ?? "")}
+                    clearable={!field.required}
+                    fromYear={1900}
+                    toYear={new Date().getFullYear() + 10}
+                    onValueChange={() => onDirty?.()}
+                  />
+                ) : field.type === "textarea" ? (
+                  <Textarea
+                    {...props}
+                    defaultValue={String(value ?? "")}
+                    placeholder={field.placeholder}
+                    rows={4}
+                  />
+                ) : (
+                  <Input
+                    {...props}
+                    type={field.type ?? "text"}
+                    readOnly={field.readOnly}
+                    className={field.readOnly ? "bg-muted" : undefined}
+                    defaultValue={field.type === "password" ? "" : String(value ?? "")}
+                    placeholder={field.placeholder}
+                    autoComplete={
+                      field.type === "email"
+                        ? "email"
+                        : field.type === "password"
+                          ? "new-password"
+                          : "off"
+                    }
+                  />
+                )}
+                {field.description && (
+                  <FieldDescription id={`${id}-help`}>
+                    {field.description}
+                  </FieldDescription>
+                )}
+                {errors[field.name] && (
+                  <FieldError id={`${id}-error`}>{errors[field.name]}</FieldError>
+                )}
+              </Field>
+            </Fragment>
           );
         })}
       </FieldGroup>

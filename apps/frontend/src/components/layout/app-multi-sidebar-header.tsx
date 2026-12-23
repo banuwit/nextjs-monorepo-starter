@@ -3,10 +3,10 @@
 import type { ReactNode } from "react";
 import { MoonIcon, SunIcon } from "lucide-react";
 
-import { MenuSearch } from "@/components/layout/menu-search";
 import { NavUser, type NavUserData } from "@/components/layout/nav-user";
 import { PreferencesMenu } from "@/components/layout/preferences";
 import { TeamSwitcher } from "@/components/layout/team-switcher";
+import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
 import { Button } from "@/components/ui/button";
 import { WindowModeToggle } from "@/components/window/window-mode-toggle";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -38,11 +38,12 @@ export function AppMultiSidebarHeader({
       >
         {/* Tanpa trigger: layer 2 selalu tampil; mobile memakai MobileNavigationMenu. */}
         {/* Logo sudah tampil di rail. */}
-        <TeamSwitcher placement="header" showLogo={false} />
-        <div className="flex min-w-0 flex-1 justify-center">
-          <MenuSearch />
+        {/* Selebar layer 2, supaya breadcrumb sejajar dengan konten. */}
+        <div className="flex min-w-0 md:w-(--sidebar-width) md:shrink-0">
+          <TeamSwitcher placement="header" showLogo={false} />
         </div>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <NavigationBreadcrumb className="min-w-0 max-md:hidden" />
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <WindowModeToggle />
           <PreferencesMenu />
           <Button

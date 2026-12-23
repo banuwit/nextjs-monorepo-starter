@@ -20,6 +20,8 @@ apps/frontend/src/
 │   ├── (auth)/                 # Wajib. Halaman tanpa shell dashboard (login)
 │   ├── (backoffice)/           # Wajib. Halaman dengan shell dashboard
 │   │   ├── layout.tsx          # Wajib. Sidebar, header, pembungkus multi-sidebar
+│   │   ├── not-found.tsx       # Wajib. Halaman 404 di dalam shell
+│   │   ├── [...slug]/page.tsx  # Wajib. Penampung URL tanpa halaman, memanggil notFound()
 │   │   ├── (page)/             # Wajib. Section sidebar "Page"
 │   │   ├── (playground)/       # Saat dibutuhkan. Section sidebar "Playground"
 │   │   ├── (documentation)/    # Saat dibutuhkan. Section sidebar "Documentation"
@@ -39,8 +41,8 @@ apps/frontend/src/
 │   ├── layout/                 # Wajib. Sidebar, header, menubar, multi-sidebar, nav, menu search, Preferences
 │   ├── app-body.tsx            # Wajib. Pembungkus konten halaman
 │   ├── app-logo.tsx            # Wajib. Logo aplikasi
-│   ├── page-heading.tsx        # Wajib. Breadcrumb + <h1>, tombol kembali (backHref)
-│   ├── navigation-breadcrumb.tsx   # Wajib
+│   ├── page-heading.tsx        # Wajib. <h1>, tombol kembali (backHref), nama halaman untuk breadcrumb
+│   ├── navigation-breadcrumb.tsx   # Wajib. Breadcrumb di header + BreadcrumbProvider
 │   ├── status-badge.tsx        # Saat dibutuhkan. StatusBadge (tone emerald/blue/amber/orange/violet/rose/slate)
 │   ├── person-avatar.tsx       # Saat dibutuhkan. PersonAvatar (inisial + tint gender)
 │   ├── form/                   # Saat dibutuhkan. FormSelect, FormCombobox, FormDatePicker, RequiredMark

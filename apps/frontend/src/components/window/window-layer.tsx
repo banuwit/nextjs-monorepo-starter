@@ -7,16 +7,28 @@ import {
   type NavigationItem,
   useAppNavigation,
 } from "@/components/layout/app-navigation";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import { AppWindow } from "@/components/window/app-window";
 import { MAX_WINDOWS } from "@/components/window/window-config";
 import { type Size, type Snap, snapRect } from "@/components/window/window-geometry";
 import { WindowTaskbar } from "@/components/window/window-taskbar";
 import {
   clearWindowLimit,
+  closeWindow,
   setWorkspaceSize,
   useWindowModeActive,
   useWindowState,
 } from "@/components/window/window-store";
+import { hasUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 
 /** Ikon tiap URL menu; sub menu tanpa ikon memakai ikon induknya. */
@@ -47,6 +59,8 @@ export function WindowLayer() {
   const areaRef = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<Size | null>(null);
   const [gesture, setGesture] = useState<{ snap: Snap | null } | null>(null);
+  /** Window yang ditutup selagi punya isian belum disimpan: menunggu konfirmasi. */
+  const [closing, setClosing] = useState<string | null>(null);
   // Area sedang berubah ukuran: animasi posisi window dimatikan agar tidak tertinggal.
   const [resizing, setResizing] = useState(false);
   // Iframe baru dimuat setelah mode pernah aktif; sesudah itu mode mati hanya
@@ -84,6 +98,14 @@ export function WindowLayer() {
   }, [limitReached]);
 
   if (!mounted) return null;
+
+  function requestClose(id: string) {
+    const frame = areaRef.current?.querySelector<HTMLIFrameElement>(
+      `iframe[data-app-window="${id}"]`,
+    );
+    if (hasUnsavedChanges(frame?.contentWindow)) setClosing(id);
+    else closeWindow(id);
+  }
 
   const icons = new Map<string, ReactNode>();
   for (const section of navigation) collectIcons(section.items, section.icon, icons);
@@ -129,6 +151,7 @@ export function WindowLayer() {
                 focused={focusedId === item.id}
                 icon={icons.get(item.menuUrl)}
                 onGesture={setGesture}
+                onClose={() => requestClose(item.id)}
               />
             ))}
           {area && gesture?.snap && (
@@ -159,9 +182,39 @@ export function WindowLayer() {
           </p>
         </div>
         {windows.length > 0 && (
-          <WindowTaskbar windows={windows} focusedId={focusedId} icons={icons} />
+          <WindowTaskbar
+            windows={windows}
+            focusedId={focusedId}
+            icons={icons}
+            onClose={requestClose}
+          />
         )}
       </div>
+      <AlertDialog
+        open={closing !== null}
+        onOpenChange={(open) => !open && setClosing(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Changes in this window have not been saved and will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (closing) closeWindow(closing);
+                setClosing(null);
+              }}
+            >
+              Close window
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

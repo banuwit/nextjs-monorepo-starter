@@ -73,7 +73,7 @@ export function WindowBridge() {
       characterData: true,
     });
     const onPointerDown = () => post({ type: WINDOW_MESSAGE, kind: "focus" });
-    // Shortcut shell (pencarian ⌘J, sidebar ⌘B) ditangani halaman induk; ketikan di
+    // Shortcut shell (pencarian ⌘K, sidebar ⌘B) ditangani halaman induk; ketikan di
     // dalam iframe tidak sampai ke sana.
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();

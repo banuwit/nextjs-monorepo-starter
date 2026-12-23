@@ -1,6 +1,11 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Versi yang dikunci Excalidraw punya celah keamanan; hapus bila Excalidraw sudah memperbaruinya.
+overrides:
+  "@excalidraw/excalidraw>nanoid": ^3.3.18
+  "@excalidraw/mermaid-to-excalidraw>nanoid": ^5.1.16
+  "lodash-es@<4.18.1": ^4.18.1
 minimumReleaseAgeExclude:
   - '@full-ui/headless-calendar@7.1.3'
   - '@fullcalendar/core@7.1.3'

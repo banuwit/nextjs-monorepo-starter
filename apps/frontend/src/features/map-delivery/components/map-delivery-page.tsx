@@ -24,7 +24,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Kbd } from "@/components/ui/kbd";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useDarkMode } from "../hooks/use-dark-mode";
@@ -170,7 +169,6 @@ export function MapDeliveryPage() {
       >
         <Button variant="outline" size="sm" onClick={() => setCommandOpen(true)}>
           <SearchIcon /> Search
-          <Kbd className="ml-1 border px-1.5 text-[10px]">⌘K</Kbd>
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>

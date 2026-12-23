@@ -1,6 +1,13 @@
 "use client";
 
-import { Fragment } from "react";
+import {
+  createContext,
+  Fragment,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { usePathname } from "next/navigation";
 
 import {
@@ -36,8 +43,41 @@ function findNavigationTrail(
   }
 }
 
-export function NavigationBreadcrumb({ currentPage }: { currentPage: string }) {
+type CurrentPage = { pathname: string; title: string };
+
+const CurrentPageContext = createContext<{
+  page: CurrentPage | null;
+  setPage: (page: CurrentPage) => void;
+} | null>(null);
+
+/** Membawa nama halaman detail (mis. nama produk) dari PageHeading ke breadcrumb di header. */
+export function BreadcrumbProvider({ children }: { children: ReactNode }) {
+  const [page, setPage] = useState<CurrentPage | null>(null);
+  return (
+    <CurrentPageContext.Provider value={{ page, setPage }}>
+      {children}
+    </CurrentPageContext.Provider>
+  );
+}
+
+/**
+ * Jejak menu halaman aktif. Di desktop tampil di header; PageHeading menampilkannya di
+ * atas judul hanya di mobile dan di dalam floating window, yang tidak punya header itu.
+ */
+export function NavigationBreadcrumb({
+  currentPage,
+  className,
+}: {
+  /** Diisi PageHeading; tanpa ini nama halaman diambil dari BreadcrumbProvider. */
+  currentPage?: string;
+  className?: string;
+}) {
   const pathname = usePathname();
+  const context = useContext(CurrentPageContext);
+  const setPage = context?.setPage;
+  useEffect(() => {
+    if (currentPage) setPage?.({ pathname, title: currentPage });
+  }, [currentPage, pathname, setPage]);
   const navigation = useAppNavigation();
   const currentPath = pathname === "/dashboard" ? "/dashboard/main" : pathname;
   const trail = navigation
@@ -49,26 +89,41 @@ export function NavigationBreadcrumb({ currentPage }: { currentPage: string }) {
   const lastItem = trail.at(-1)!;
   const isNavigationPage = currentPath === lastItem.url;
   const parents = isNavigationPage ? trail.slice(0, -1) : trail;
-  const page = isNavigationPage ? lastItem.title : currentPage;
+  const shared =
+    context?.page?.pathname === pathname ? context.page.title : undefined;
+  const page = isNavigationPage ? lastItem.title : (currentPage ?? shared);
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList className="text-xs">
-        {parents.map((item) => (
+    <Breadcrumb className={className}>
+      <BreadcrumbList className="flex-nowrap text-xs whitespace-nowrap">
+        {parents.map((item, index) => (
           <Fragment key={`${item.title}:${item.url}`}>
-            <BreadcrumbItem className="hidden md:block">
+            {/* Mobile: hanya induk terdekat; nama halaman sudah ada di <h1>. */}
+            <BreadcrumbItem
+              className={
+                index === parents.length - 1
+                  ? "min-w-0"
+                  : "min-w-0 max-md:hidden"
+              }
+            >
               {item.url.startsWith("/") ? (
-                <BreadcrumbLink href={item.url}>{item.title}</BreadcrumbLink>
+                <BreadcrumbLink href={item.url} className="truncate">
+                  {item.title}
+                </BreadcrumbLink>
               ) : (
-                <span>{item.title}</span>
+                <span className="truncate">{item.title}</span>
               )}
             </BreadcrumbItem>
-            <BreadcrumbSeparator className="hidden md:block" />
+            {page && <BreadcrumbSeparator className="max-md:hidden" />}
           </Fragment>
         ))}
-        <BreadcrumbItem>
-          <BreadcrumbPage>{page}</BreadcrumbPage>
-        </BreadcrumbItem>
+        {page && (
+          <BreadcrumbItem
+            className={parents.length ? "min-w-0 max-md:hidden" : "min-w-0"}
+          >
+            <BreadcrumbPage className="truncate">{page}</BreadcrumbPage>
+          </BreadcrumbItem>
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

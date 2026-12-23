@@ -53,6 +53,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { toast } from "@/components/ui/toast";
 import { structureEmployees } from "@/mocks/structure.mock";
+import { createId } from "@/utils/create-id";
 import {
   directReports,
   insertEmployee,
@@ -121,7 +122,7 @@ function StructureEditor() {
     setPositions({});
   }
   function addEmployee(parent?: string, target?: string) {
-    const id = `emp_${crypto.randomUUID().slice(0, 8)}`;
+    const id = `emp_${createId().slice(0, 8)}`;
     const attachTo = parent ?? selectedId ?? employees.find((employee) => !employee.parent)?.id;
     if (!attachTo) return;
     changeEmployees(insertEmployee(employees, id, attachTo, target));

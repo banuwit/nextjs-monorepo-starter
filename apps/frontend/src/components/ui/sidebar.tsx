@@ -106,6 +106,9 @@ function SidebarProvider({
       ) {
         return
       }
+      // Header and Multi styles hide the sidebar on desktop: nothing to toggle there.
+      const sidebar = document.querySelector('[data-slot="sidebar"]')
+      if (sidebar && !sidebar.checkVisibility()) return
       event.preventDefault()
       toggleSidebar()
     }

@@ -29,7 +29,11 @@ export function PageHeading({
 }: PageHeadingProps) {
   return (
     <div className="flex flex-col">
-      <NavigationBreadcrumb currentPage={currentPage} />
+      {/* Desktop: breadcrumb ada di header; di dalam floating window tidak ada header. */}
+      <NavigationBreadcrumb
+        currentPage={currentPage}
+        className="md:[html:not([data-embed])_&]:hidden"
+      />
       <div
         data-slot="page-heading-content"
         className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"

@@ -1,28 +1,25 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { MoonIcon, SunIcon } from "lucide-react";
 
 import { MenuSearch } from "@/components/layout/menu-search";
 import { NavUser, type NavUserData } from "@/components/layout/nav-user";
 import { PreferencesMenu } from "@/components/layout/preferences";
 import { TeamSwitcher } from "@/components/layout/team-switcher";
+import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { WindowModeToggle } from "@/components/window/window-mode-toggle";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePreferences } from "@/providers/preferences-provider";
 
-export function AppHeaderActions({
-  user,
-  showSearch = false,
-}: {
-  user: NavUserData;
-  showSearch?: boolean;
-}) {
+export function AppHeaderActions({ children }: { children?: ReactNode }) {
   const { setPreference } = usePreferences();
 
   return (
     <div className="ml-auto flex items-center gap-1 sm:gap-2">
-      {showSearch && <MenuSearch />}
       <WindowModeToggle />
       <PreferencesMenu />
       <Button
@@ -42,13 +39,14 @@ export function AppHeaderActions({
         <MoonIcon className="dark:hidden" />
         <SunIcon className="hidden dark:block" />
       </Button>
-      <NavUser user={user} />
+      {children}
     </div>
   );
 }
 
 export function AppSidebarHeader({ user }: { user: NavUserData }) {
   const { values } = usePreferences();
+  const isMobile = useIsMobile();
   if (values.sidebarStyle === "header") return null;
 
   return (
@@ -61,12 +59,19 @@ export function AppSidebarHeader({ user }: { user: NavUserData }) {
         className="border-b flex h-12 shrink-0 items-center gap-2 px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12"
       >
         <SidebarTrigger className="-ml-1 max-md:hidden" />
+        <Separator orientation="vertical" className="my-4 max-md:hidden" />
+        <NavigationBreadcrumb className="min-w-0 max-md:hidden" />
         {/* Mobile: sidebar diganti MobileNavigationMenu, jadi header memuat logo dan tim. */}
         <div className="flex min-w-0 flex-1 md:hidden">
           <TeamSwitcher placement="header" />
         </div>
-        <MenuSearch />
-        <AppHeaderActions user={user} />
+        {/* Desktop: pencarian dan menu akun ada di sidebar. Mobile: ini hanya pintasan ⌘K. */}
+        {isMobile && <MenuSearch />}
+        <AppHeaderActions>
+          <div className="md:hidden">
+            <NavUser user={user} />
+          </div>
+        </AppHeaderActions>
       </header>
     </div>
   );

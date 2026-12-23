@@ -26,6 +26,7 @@ import {
   type Priority,
   type Task,
 } from "@/mocks/task.mock";
+import { createId } from "@/utils/create-id";
 
 export function TaskFormDialog({
   open,
@@ -45,7 +46,7 @@ export function TaskFormDialog({
     const form = new FormData(event.currentTarget);
     const target = String(form.get("status")) as ColumnId;
     const task: Task = {
-      id: crypto.randomUUID(),
+      id: createId(),
       title: String(form.get("title")).trim(),
       description: String(form.get("description")).trim(),
       priority: String(form.get("priority")) as Priority,

@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { createId } from "@/utils/create-id";
 import {
   getProjectErrors,
   projectPriorities,
@@ -48,7 +49,7 @@ export function ProjectForm({
     const values = new FormData(form);
     const value = (key: string) => String(values.get(key) ?? "").trim();
     const next: Project = {
-      id: project?.id ?? crypto.randomUUID(),
+      id: project?.id ?? createId(),
       name: value("name"),
       description: value("description"),
       client: value("client"),

@@ -30,7 +30,6 @@ import {
 } from "@/components/window/window-geometry";
 import {
   type AppWindowState,
-  closeWindow,
   focusWindow,
   minimizeWindow,
   placeWindow,
@@ -113,6 +112,7 @@ export function AppWindow({
   focused,
   icon,
   onGesture,
+  onClose,
 }: {
   win: AppWindowState;
   /** Ukuran area kerja; semua rect relatif terhadapnya. */
@@ -123,6 +123,7 @@ export function AppWindow({
   icon?: ReactNode;
   /** Gesture geser/resize sedang berlangsung, dengan zona tempel yang akan dipakai. */
   onGesture: (gesture: { snap: Snap | null } | null) => void;
+  onClose: () => void;
 }) {
   // src dikunci saat mount: win.url ikut berubah saat pengguna bernavigasi di dalam
   // window, dan mengganti src akan memuat ulang halamannya.
@@ -348,7 +349,7 @@ export function AppWindow({
             size="icon-sm"
             aria-label={`Close ${win.title}`}
             title="Close"
-            onClick={() => closeWindow(win.id)}
+            onClick={onClose}
           >
             <XIcon />
           </Button>
@@ -364,7 +365,7 @@ export function AppWindow({
         {activated && (
           <iframe
             ref={frame}
-            data-app-window
+            data-app-window={win.id}
             src={src}
             title={win.title}
             onLoad={() => setLoaded(true)}

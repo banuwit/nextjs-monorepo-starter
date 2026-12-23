@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { User } from "@/mocks/user.mock";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   getChangedUserCount,
   getUserEditErrors,
@@ -149,6 +150,7 @@ export function InlineUserTable({ users }: { users: User[] }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [message, setMessage] = useState("No unsaved changes.");
   const changed = getChangedUserCount(drafts, saved);
+  useUnsavedChanges(changed > 0);
   const errors = getUserEditErrors(drafts);
   const errorCount = Object.values(errors).reduce(
     (count, row) => count + Object.keys(row).length,

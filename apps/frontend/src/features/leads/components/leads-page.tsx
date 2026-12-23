@@ -23,6 +23,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { leadOwners, lostReasons } from "@/mocks/leads.mock";
+import { createId } from "@/utils/create-id";
 import { useLeads } from "../hooks/use-leads";
 import { useToday } from "../hooks/use-today";
 import type { Lead, LeadsView } from "../types/leads";
@@ -279,7 +280,7 @@ export function LeadsPage() {
           } else {
             saveLead(
               buildLead(values, {
-                id: `lead-${crypto.randomUUID().slice(0, 8)}`,
+                id: `lead-${createId().slice(0, 8)}`,
                 pipelineId: pipeline.id,
                 at: new Date().toISOString(),
                 by: CURRENT_USER,
@@ -320,7 +321,7 @@ export function LeadsPage() {
         onOpenChange={setPipelineOpen}
         existingNames={pipelines.map((item) => item.name)}
         onCreate={(values) => {
-          const created = buildPipeline(values, `pipeline-${crypto.randomUUID().slice(0, 8)}`);
+          const created = buildPipeline(values, `pipeline-${createId().slice(0, 8)}`);
           addPipeline(created);
           setPipelineId(created.id);
           setPipelineOpen(false);

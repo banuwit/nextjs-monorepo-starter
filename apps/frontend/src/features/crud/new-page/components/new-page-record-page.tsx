@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PencilIcon } from "lucide-react";
@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { newPageColumns } from "./new-page-columns";
 import { NewPageForm } from "./new-page-form";
 
@@ -56,12 +57,7 @@ export function NewPageRecordPage({
         : "Detail data";
   const back = mode === "edit" ? `${basePath}/${id}` : basePath;
 
-  useEffect(() => {
-    if (!dirty) return;
-    const prevent = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", prevent);
-    return () => window.removeEventListener("beforeunload", prevent);
-  }, [dirty]);
+  useUnsavedChanges(dirty);
 
   function cancel() {
     if (dirty) setDiscard(true);

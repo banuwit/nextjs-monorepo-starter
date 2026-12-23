@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { CrudDialog } from "./crud-dialog";
 import { CrudInlinePanel } from "./crud-inline-panel";
 import { CrudPage } from "./crud-page";
@@ -75,6 +76,7 @@ export function CrudResource<T extends CrudRecord>({
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
+  useUnsavedChanges(dirty);
   // Panel tujuan bila konfirmasi buang perubahan dipicu tombol Add New (inline).
   const [nextPanel, setNextPanel] = useState<Panel<T> | null>(null);
   const [notice, setNotice] = useState("");

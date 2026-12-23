@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { createId } from "@/utils/create-id";
 import {
   calendars,
   calendarOwners,
@@ -68,7 +69,7 @@ export function EventFormDialog({
             );
             return;
           }
-          onSave(createCalendarEvent(parsed.data, crypto.randomUUID()));
+          onSave(createCalendarEvent(parsed.data, createId()));
         }}
       >
         <FieldGroup>

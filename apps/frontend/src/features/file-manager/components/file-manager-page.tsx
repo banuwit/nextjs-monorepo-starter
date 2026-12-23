@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/sheet";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { initialDriveEntries } from "@/mocks/file-manager.mock";
+import { createId } from "@/utils/create-id";
 import type { DriveAction, DriveEntry, DriveLocation } from "../types/drive";
 import {
   ancestors,
@@ -174,7 +175,7 @@ export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
         const name = entryNameSchema.parse(file.name);
         assertUniqueName(next, name, folderId);
         const entry: DriveEntry = {
-          id: crypto.randomUUID(),
+          id: createId(),
           name,
           kind: fileKind(file),
           parentId: folderId,
@@ -206,7 +207,7 @@ export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
       setEntries([
         ...entries,
         {
-          id: crypto.randomUUID(),
+          id: createId(),
           name: value,
           kind: "folder",
           parentId: folderId,

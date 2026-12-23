@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { createId } from "@/utils/create-id";
 import type { DraftPreview, DraftPreviewErrors } from "../types/draft-preview";
 import { calculateDraftPreview, formatMoney } from "../utils/draft-preview";
 
@@ -221,7 +222,7 @@ export function DraftPreviewItems({
           onChange([
             ...draftPreview.items,
             {
-              id: crypto.randomUUID(),
+              id: createId(),
               description: "",
               quantity: 1,
               unit: "item",

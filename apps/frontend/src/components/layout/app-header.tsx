@@ -2,8 +2,10 @@
 
 import { AppHeaderMenubar } from "@/components/layout/app-header-menubar";
 import { AppHeaderActions } from "@/components/layout/app-sidebar-header";
-import type { NavUserData } from "@/components/layout/nav-user";
+import { MenuSearch } from "@/components/layout/menu-search";
+import { NavUser, type NavUserData } from "@/components/layout/nav-user";
 import { TeamSwitcher } from "@/components/layout/team-switcher";
+import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
 import { usePreferences } from "@/providers/preferences-provider";
 
 export function AppHeader({ user }: { user: NavUserData }) {
@@ -20,11 +22,12 @@ export function AppHeader({ user }: { user: NavUserData }) {
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <TeamSwitcher placement="header" />
           </div>
-          <div className="ml-auto flex items-center gap-1 sm:gap-2">
-            <AppHeaderActions
-              user={user}
-              showSearch
-            />
+          <NavigationBreadcrumb className="min-w-0 max-md:hidden" />
+          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+            <MenuSearch />
+            <AppHeaderActions>
+              <NavUser user={user} />
+            </AppHeaderActions>
           </div>
         </header>
         <AppHeaderMenubar />

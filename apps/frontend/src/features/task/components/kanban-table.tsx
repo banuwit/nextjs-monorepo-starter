@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { columns, taskOwners } from "@/mocks/task.mock";
+import { createId } from "@/utils/create-id";
 import type { BoardState, ColumnId, TaskPriority } from "../types/task";
 import {
   boardFromTasks,
@@ -33,7 +34,7 @@ interface KanbanTableProps {
 function createEmptyTask(): BoardTask {
   const column = columns[0];
   return {
-    id: `task-${crypto.randomUUID()}`,
+    id: `task-${createId()}`,
     title: "Untitled task",
     description: "",
     priority: "Medium",
