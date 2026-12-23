@@ -41,6 +41,7 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   form={(props) => <ResourceForm {...props} />}
   onSave={(record, isNew, expectedUpdatedAt) => boolean}
   onDelete={(record) => boolean}
+  deleteBlockedReason={(record) => string | undefined} // opsional; alasan baris belum boleh dihapus
   summary={<Ringkasan />}           // opsional, di antara judul dan daftar
   filterSlot={<SelectFilter … />}   // opsional; fitur menyaring `rows` sendiri
   filtersActive={boolean}           // teks daftar kosong saat filter aktif
@@ -59,6 +60,7 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
 ```
 
 - `onSave`/`onDelete` mengembalikan `true` bila berhasil. Bila `false`, panel tetap terbuka dan pesan diambil dari `error`.
+- `deleteBlockedReason` mengganti konfirmasi hapus dengan alasan penolakan dan satu tombol Tutup. Ini hanya tampilan: sumber data wajib menolak penghapusan yang sama (contoh: `crudExampleDeleteBlock` di `crud-examples-change.ts`, untuk parameter yang masih punya "Nilai per lingkungan").
 - `expectedUpdatedAt` dipakai untuk deteksi konflik (data berubah di tab lain).
 - Import data milik fitur, bukan komponen global. Contoh: `new-page-import-dialog.tsx` dan `utils/new-page-csv.ts` di `/crud/new-page` (template, file Excel atau CSV, atau tempel dari spreadsheet, pratinjau dengan kesalahan per baris, laporan kesalahan yang bisa diperbaiki lalu di-import lagi). Satu baris salah menahan seluruh import. Baca dan tulis file dengan `parseCsv`/`downloadCsv` dari `src/utils/csv.ts`; `toCsv` mengubah isian berawalan `=`, `+`, `-`, atau `@` menjadi teks agar tidak dijalankan Excel sebagai formula. Untuk Excel pakai `downloadExcel`/`readExcel` dari `src/utils/excel.ts`; `exceljs` baru dimuat saat dipakai. Isi file Excel diubah ke CSV dulu, sehingga pemeriksaannya sama. Hanya lembar pertama yang dibaca, dan `.xls` lama tidak didukung.
 - Baris milik satu record (mis. daftar provinsi di form negara) memakai field `type: "rows"` dengan `renderRows: (control) => <CrudChildTable {...control} … />` dari `components/crud/crud-child-table.tsx`. Tambah, ubah, dan hapus baris hanya mengubah isian; semuanya tersimpan sebagai array bersama record saat form disimpan. Validasi per baris memakai `schema` baris; aturan antarbaris (mis. tidak boleh kembar) ditulis di schema record dengan `path: [namaField]`, sehingga pesannya tampil di bawah tabel. Untuk halaman detail pakai `readOnly`. Contoh: "Nilai per lingkungan" di `/crud/new-page`.

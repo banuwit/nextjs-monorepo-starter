@@ -1,0 +1,197 @@
+"use client";
+
+import type { ColumnDef } from "@tanstack/react-table";
+import { ChevronRightIcon, ListChecksIcon } from "lucide-react";
+import { createContext, use, useState } from "react";
+
+import { DataGridClient } from "@/components/data-grid/data-grid-client";
+import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
+import { DataGridHeader } from "@/components/data-grid/data-grid-header";
+import { StatusBadge } from "@/components/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+import type { MyTask, MyTaskGroup, MyTaskStatus } from "../types/my-task";
+import {
+  checklistProgress,
+  formatDate,
+  groupKey,
+  isOverdue,
+  sortMyTasks,
+  taskScopes,
+  taskStatuses,
+} from "../utils/my-task";
+import { MyTaskStatusSelect, type StatusChange } from "./my-task-status-select";
+
+type Actions = {
+  today: string;
+  onOpen: (id: string) => void;
+  onStatusChange: StatusChange;
+};
+/** Kept in context so the column definitions stay stable. */
+const TaskActionsContext = createContext<Actions>({
+  today: "",
+  onOpen: () => {},
+  onStatusChange: () => {},
+});
+
+function TitleCell({ task }: { task: MyTask }) {
+  const { onOpen } = use(TaskActionsContext);
+  const { done, total } = checklistProgress(task);
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className="max-w-80 truncate rounded-sm text-left font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+        title={task.title}
+        onClick={() => onOpen(task.id)}
+      >
+        {task.title}
+      </button>
+      {total > 0 && (
+        <span
+          className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums"
+          title={`${done} of ${total} to-do items done`}
+        >
+          <ListChecksIcon aria-hidden="true" className="size-3.5" />
+          {done}/{total}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function DueCell({ task }: { task: MyTask }) {
+  const overdue = isOverdue(task, use(TaskActionsContext).today);
+  return (
+    <span
+      className={cn("tabular-nums", overdue && "font-medium text-destructive")}
+    >
+      {formatDate(task.dueDate)}
+      {overdue && <span className="sr-only"> (overdue)</span>}
+    </span>
+  );
+}
+
+function StatusCell({ task }: { task: MyTask }) {
+  const { onStatusChange } = use(TaskActionsContext);
+  return <MyTaskStatusSelect task={task} onChange={onStatusChange} />;
+}
+
+const columns: ColumnDef<DataGridFeatures, MyTask>[] = [
+  {
+    id: "title",
+    header: () => <DataGridHeader title="Task" />,
+    cell: ({ row }) => <TitleCell task={row.original} />,
+  },
+  {
+    accessorKey: "projectName",
+    header: () => <DataGridHeader title="Project" />,
+  },
+  {
+    accessorKey: "milestone",
+    header: () => <DataGridHeader title="Milestone" />,
+  },
+  {
+    id: "scope",
+    header: () => <DataGridHeader title="Scope" />,
+    cell: ({ row }) => {
+      const { label, tone } = taskScopes[row.original.scope];
+      return <StatusBadge tone={tone}>{label}</StatusBadge>;
+    },
+  },
+  {
+    id: "startDate",
+    header: () => <DataGridHeader title="Start date" />,
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatDate(row.original.startDate)}</span>
+    ),
+  },
+  {
+    id: "dueDate",
+    header: () => <DataGridHeader title="Due date" />,
+    cell: ({ row }) => <DueCell task={row.original} />,
+  },
+  {
+    id: "status",
+    header: () => <DataGridHeader title="Status" />,
+    cell: ({ row }) => <StatusCell task={row.original} />,
+  },
+];
+
+export function MyTaskTable({
+  tasks,
+  groupBy,
+  filtered,
+  ...actions
+}: Actions & { tasks: MyTask[]; groupBy: MyTaskGroup; filtered: boolean }) {
+  // Finished work starts folded away. Status ids and project ids never clash.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
+    new Set(["done", "cancel"]),
+  );
+
+  function toggle(key: string) {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  }
+
+  return (
+    <TaskActionsContext value={actions}>
+      <DataGridClient
+        columns={columns}
+        data={sortMyTasks(tasks, groupBy)}
+        getRowId={(task) => task.id}
+        pagination="none"
+        showVisibilityToggle={false}
+        showHeaderVisibilityToggle={false}
+        tableProps={{ "aria-label": "My tasks" }}
+        emptyTitle={filtered ? "No matching tasks" : "No tasks yet"}
+        emptyDescription={
+          filtered
+            ? "Change the search or reset the filters."
+            : "Tasks assigned to you show up here."
+        }
+        rowGrouping={{
+          getKey: (task) => groupKey(task, groupBy),
+          isCollapsed: (key) => collapsed.has(key),
+          renderHeader: ({ key, rows }) => {
+            const open = !collapsed.has(key);
+            const status =
+              groupBy === "status" ? taskStatuses[key as MyTaskStatus] : null;
+            const name = status?.label ?? rows[0]?.projectName ?? key;
+            return (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-expanded={open}
+                aria-label={`${open ? "Collapse" : "Expand"} ${name}, ${rows.length} ${rows.length === 1 ? "task" : "tasks"}`}
+                onClick={() => toggle(key)}
+              >
+                <ChevronRightIcon
+                  data-icon="inline-start"
+                  className={cn(
+                    "transition-transform motion-reduce:transition-none",
+                    open && "rotate-90",
+                  )}
+                />
+                {status ? (
+                  <StatusBadge tone={status.tone}>{name}</StatusBadge>
+                ) : (
+                  name
+                )}
+                <Badge variant="outline" className="tabular-nums">
+                  {rows.length}
+                </Badge>
+              </Button>
+            );
+          },
+        }}
+      />
+    </TaskActionsContext>
+  );
+}

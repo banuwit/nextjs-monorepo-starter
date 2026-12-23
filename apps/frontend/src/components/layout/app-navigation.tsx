@@ -23,6 +23,7 @@ import {
   HotelIcon,
   HouseIcon,
   IdCardIcon,
+  ListChecksIcon,
   ListTodoIcon,
   LockKeyholeIcon,
   MapPinIcon,
@@ -192,6 +193,11 @@ const mainNavigation: NavigationSection[] = [
         title: "Leads",
         url: "/leads",
         icon: <TargetIcon />,
+      },
+      {
+        title: "My Task",
+        url: "/my-task",
+        icon: <ListChecksIcon />,
       },
       {
         title: "Products",
@@ -374,6 +380,7 @@ export function useAppNavigation(): NavigationSection[] {
                   title: "Drag & Drop Column",
                   url: "/table/drag-and-drop/column",
                 },
+                { title: "Drag & Drop Tree", url: "/table/drag-and-drop/tree" },
               ],
             },
             {

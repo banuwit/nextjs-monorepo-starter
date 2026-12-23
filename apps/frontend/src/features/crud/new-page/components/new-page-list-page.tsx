@@ -9,6 +9,7 @@ import { dateRangePresets } from "@/components/filter/date-range-presets";
 import { SelectFilter } from "@/components/filter/select-filter";
 import type { SelectOption } from "@/components/filter/types";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { crudExampleDeleteBlock } from "@/mocks/crud-examples-change";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import type { NewPageExample } from "../types/new-page-example";
 import {
@@ -130,6 +131,7 @@ export function NewPageListPage() {
         commit({ type: "save", record, isNew, expectedUpdatedAt })
       }
       onDelete={(record) => commit({ type: "delete", id: record.id })}
+      deleteBlockedReason={crudExampleDeleteBlock}
       form={(props) => <NewPageForm {...props} />}
     />
   );

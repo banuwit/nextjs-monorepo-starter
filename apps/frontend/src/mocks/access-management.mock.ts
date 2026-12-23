@@ -4,35 +4,10 @@ import type {
 } from "@/features/access-management/types/access-management";
 
 /**
- * Pages in the list. Every page has view, create, edit, and delete; `extraActions`
- * lists the custom ones. Permission ids are `<page id>.<action id>`.
+ * Menus of the app as a tree (`parentId`). Every page has view, create, edit, and delete;
+ * `extraActions` lists the custom ones. Permission ids are `<page id>.<action id>`.
  */
-export const permissionPages = [
-  {
-    id: "members",
-    name: "Members",
-    description: "Directory of workspace members",
-    extraActions: [
-      { id: "import", name: "Import" },
-      { id: "export", name: "Export" },
-      { id: "approve", name: "Approve invites" },
-      { id: "transfer", name: "Transfer owner" },
-    ],
-  },
-  {
-    id: "roles",
-    name: "Roles",
-    description: "Custom roles and what they grant",
-  },
-  {
-    id: "billing",
-    name: "Billing",
-    description: "Invoices, payment, and the plan",
-    extraActions: [
-      { id: "export", name: "Export invoices" },
-      { id: "plan", name: "Change plan" },
-    ],
-  },
+export const permissionPages: PermissionPage[] = [
   {
     id: "projects",
     name: "Projects",
@@ -44,43 +19,85 @@ export const permissionPages = [
     ],
   },
   {
+    id: "administration",
+    name: "Administration",
+    description: "People and workspace setup",
+    group: true,
+  },
+  {
+    id: "members",
+    name: "Members",
+    description: "Directory of workspace members",
+    parentId: "administration",
+    extraActions: [
+      { id: "import", name: "Import" },
+      { id: "export", name: "Export" },
+      { id: "approve", name: "Approve invites" },
+      { id: "transfer", name: "Transfer owner" },
+    ],
+  },
+  {
+    id: "roles",
+    name: "Roles",
+    description: "Custom roles and what they grant",
+    parentId: "administration",
+  },
+  {
     id: "settings",
     name: "Settings",
     description: "Workspace configuration",
+    parentId: "administration",
     extraActions: [{ id: "domains", name: "Manage domains" }],
-  },
-  {
-    id: "audit",
-    name: "Audit log",
-    description: "Sign-ins and sensitive changes",
-    extraActions: [
-      { id: "export", name: "Export" },
-      { id: "stream", name: "Stream to SIEM" },
-    ],
   },
   {
     id: "api-keys",
     name: "API keys",
     description: "Keys scoped to one project",
+    parentId: "settings",
     extraActions: [{ id: "rotate", name: "Rotate" }],
   },
   {
     id: "sso",
     name: "SSO",
     description: "Identity provider connection",
+    parentId: "settings",
     extraActions: [
       { id: "scim", name: "Manage SCIM" },
       { id: "enforce", name: "Enforce SSO" },
     ],
   },
-] satisfies PermissionPage[];
+  {
+    id: "audit",
+    name: "Audit log",
+    description: "Sign-ins and sensitive changes",
+    parentId: "administration",
+    extraActions: [
+      { id: "export", name: "Export" },
+      { id: "stream", name: "Stream to SIEM" },
+    ],
+  },
+  {
+    id: "billing",
+    name: "Billing",
+    description: "Invoices, payment, and the plan",
+    extraActions: [
+      { id: "export", name: "Export invoices" },
+      { id: "plan", name: "Change plan" },
+    ],
+  },
+];
 
-const standardActionIds = ["view", "create", "edit", "delete"];
-
-const allPermissionIds = permissionPages.flatMap((page: PermissionPage) =>
-  [...standardActionIds, ...(page.extraActions ?? []).map(({ id }) => id)].map(
-    (actionId) => `${page.id}.${actionId}`,
-  ),
+const allPermissionIds = permissionPages.flatMap((page) =>
+  (page.group
+    ? ["view"]
+    : [
+        "view",
+        "create",
+        "edit",
+        "delete",
+        ...(page.extraActions ?? []).map(({ id }) => id),
+      ]
+  ).map((actionId) => `${page.id}.${actionId}`),
 );
 
 export const initialAccessMatrix = {
@@ -124,6 +141,7 @@ export const initialAccessMatrix = {
         !["members.transfer", "settings.delete", "billing.plan"].includes(id),
     ),
     member: [
+      "administration.view",
       "members.view",
       "members.create",
       "roles.view",
@@ -133,6 +151,7 @@ export const initialAccessMatrix = {
       "api-keys.view",
     ],
     billing: [
+      "administration.view",
       "members.view",
       "billing.view",
       "billing.create",
@@ -141,8 +160,9 @@ export const initialAccessMatrix = {
       "billing.plan",
       "projects.view",
     ],
-    guest: ["members.view", "projects.view"],
+    guest: ["administration.view", "members.view", "projects.view"],
     support: [
+      "administration.view",
       "members.view",
       "roles.view",
       "audit.view",

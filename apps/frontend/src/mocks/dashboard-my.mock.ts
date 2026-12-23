@@ -8,7 +8,7 @@ import { initialProjects } from "./project.mock";
 import { initialTasks, taskProjects } from "./task.mock";
 
 /** Orang di `task.mock.ts` yang tugas dan project-nya dipakai sebagai milik akun yang masuk. */
-const PERSON = "Ethan Brooks";
+export const PERSON = "Ethan Brooks";
 
 /**
  * "Hari ini" menurut data contoh. Semua tenggat digeser sebesar selisihnya dengan hari ini,
@@ -18,16 +18,21 @@ const PERSON = "Ethan Brooks";
 const SAMPLE_TODAY = "2026-10-08";
 const DAY = 86_400_000;
 
-export function myDashboardData(today: string): {
-  tasks: MyTask[];
-  projects: MyProject[];
-} {
+/** Penggeser tanggal data contoh ke sekitar hari ini; tanggal kosong tetap kosong. */
+export function sampleDateShift(today: string) {
   const shift = Date.parse(today.slice(0, 10)) - Date.parse(SAMPLE_TODAY);
-  const move = (date: string) =>
+  return (date: string) =>
     date &&
     new Date(Math.round((Date.parse(date) + shift) / DAY) * DAY)
       .toISOString()
       .slice(0, 10);
+}
+
+export function myDashboardData(today: string): {
+  tasks: MyTask[];
+  projects: MyProject[];
+} {
+  const move = sampleDateShift(today);
   const names = new Map(initialProjects.map(({ id, name }) => [id, name]));
   const mine = new Set(
     taskProjects

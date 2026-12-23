@@ -18,6 +18,14 @@ function assertUniqueKeys(rows: Example[]) {
   return rows;
 }
 
+/** Alasan record belum boleh dihapus: nilai per lingkungannya harus dihapus lebih dulu. */
+export function crudExampleDeleteBlock(record: Example) {
+  const count = record.overrides?.length ?? 0;
+  return count
+    ? `Masih punya ${count} nilai per lingkungan. Hapus dulu nilai itu lewat Edit di halaman New Page.`
+    : undefined;
+}
+
 export function applyCrudExampleChange(
   current: Example[],
   change: CrudExampleChange,
@@ -45,6 +53,9 @@ export function applyCrudExampleChange(
     throw new Error(
       "Data sudah berubah di tab lain. Buka ulang data terbaru sebelum menyimpan.",
     );
+  const blocked =
+    change.type === "delete" && existing && crudExampleDeleteBlock(existing);
+  if (blocked) throw new Error(blocked);
   const next = record
     ? change.type === "save" && change.isNew
       ? [...current, record]

@@ -14,14 +14,18 @@ export type PermissionAction = {
 };
 
 /**
- * Every page has the standard actions (view, create, edit, delete). `extraActions`
- * adds custom ones such as import, export, approval, or move. Extra ids must not
- * reuse a standard id.
+ * A menu page. Every page has the standard actions (view, create, edit, delete);
+ * `extraActions` adds custom ones such as import, export, approval, or move. Extra ids
+ * must not reuse a standard id. Pages under the same parent keep their list order.
  */
 export type PermissionPage = {
   id: string;
   name: string;
   description: string;
+  /** The menu this one sits under; none for a top-level menu. */
+  parentId?: string;
+  /** Only holds other menus, so "view" is its one action. */
+  group?: boolean;
   extraActions?: PermissionAction[];
 };
 

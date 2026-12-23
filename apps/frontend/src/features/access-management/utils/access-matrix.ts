@@ -1,3 +1,5 @@
+import { ancestorIds, descendantIds } from "@/utils/tree";
+
 import type {
   AccessMatrix,
   PermissionAction,
@@ -5,16 +7,19 @@ import type {
   WorkspaceRole,
 } from "../types/access-management";
 
+const viewAction: PermissionAction = { id: "view", name: "View" };
+
 /** Required on every page, always shown first and in this order. */
 export const standardActions: readonly PermissionAction[] = [
-  { id: "view", name: "View" },
+  viewAction,
   { id: "create", name: "Create" },
   { id: "edit", name: "Edit" },
   { id: "delete", name: "Delete" },
 ];
 
-/** Standard actions followed by the page's custom ones. */
+/** Standard actions followed by the page's custom ones; a group can only be viewed. */
 export function listPageActions(page: PermissionPage) {
+  if (page.group) return [viewAction];
   return [...standardActions, ...(page.extraActions ?? [])];
 }
 
@@ -38,16 +43,34 @@ export function hasGrant(
   );
 }
 
+/**
+ * Switches one action and keeps the menu reachable: granting it also grants "view" on its page
+ * and every menu above; revoking "view" also revokes the page's other actions and every menu below.
+ */
 export function toggleGrant(
   matrix: AccessMatrix,
+  pages: readonly PermissionPage[],
   roleId: string,
-  permissionId: string,
+  pageId: string,
+  actionId: string,
   granted: boolean,
 ): AccessMatrix {
   const current = matrix.grants[roleId] ?? [];
-  const next = granted
-    ? [...new Set([...current, permissionId])]
-    : current.filter((id) => id !== permissionId);
+  let next: string[];
+  if (granted) {
+    const views = [pageId, ...ancestorIds(pages, pageId)].map((id) =>
+      permissionId(id, viewAction.id),
+    );
+    next = [...new Set([...current, ...views, permissionId(pageId, actionId)])];
+  } else {
+    const hidden = new Set([pageId, ...descendantIds(pages, pageId)]);
+    const revoked = new Set(
+      actionId === viewAction.id
+        ? listPermissionIds(pages.filter((page) => hidden.has(page.id)))
+        : [permissionId(pageId, actionId)],
+    );
+    next = current.filter((id) => !revoked.has(id));
+  }
   return { ...matrix, grants: { ...matrix.grants, [roleId]: next } };
 }
 

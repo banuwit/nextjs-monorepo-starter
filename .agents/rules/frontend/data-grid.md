@@ -82,6 +82,10 @@ Tambahkan [DataGridRowDragHandle](../../../apps/frontend/src/components/data-gri
 
 Contoh lengkap ada di [RowUserTable](../../../apps/frontend/src/features/table/drag-and-drop/row/components/row-user-table.tsx). Urutannya disimpan di state lokal, dengan tombol Reset order; persistensi backend belum disediakan. `DataGridServer` belum mendukung DnD.
 
+## Drag & drop baris bertingkat
+
+Contoh `/table/drag-and-drop/tree` memakai [TreeMenuTable](../../../apps/frontend/src/features/table/drag-and-drop/tree/components/tree-menu-table.tsx): `onRowReorder` pada baris yang diratakan `flattenTree` dari [utils/tree.ts](../../../apps/frontend/src/utils/tree.ts) (record dengan `id` dan `parentId`). Menu hanya berpindah di antara saudara dalam induk yang sama dan submenunya ikut; melepas di submenu milik saudara dihitung sebagai melepas di saudara itu (`moveMenu`). Memindahkan ke induk lain belum didukung. Helper tree yang sama dipakai `/access-management`.
+
 ## Drag & drop kolom
 
 Gunakan `DataGridClient` dengan `columnDrag={{ order, onOrderChange }}`. Fitur menyimpan urutan ID seluruh leaf column (termasuk kolom tersembunyi) dan dapat mengembalikannya dengan tombol reset. Gunakan [DataGridHeaderDnd](../../../apps/frontend/src/components/data-grid/data-grid-header-dnd.tsx) sebagai header berikon grip. Grid menyediakan konteks drag melalui [DataGridSortableColumnHead](../../../apps/frontend/src/components/data-grid/data-grid-column-dnd.tsx); header sort/dropdown tidak digabungkan dengan handle ini. Space mengambil/melepas kolom, panah kiri/kanan menggeser, dan Escape membatalkan. Header dan seluruh cell berbagi transform serta transisi 220 ms melalui CSS variables di tabel, sehingga kolom tetangga ikut bergeser saat drag. Preferensi reduced motion menonaktifkan transisi. Setelah drop, urutan kolom diperbarui; urutan record tidak berubah.

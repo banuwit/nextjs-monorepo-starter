@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { MyDashboardPage } from "@/features/dashboard/my/components/my-dashboard-page";
-import {
-  workspaceHour,
-  workspaceToday,
-} from "@/features/dashboard/my/utils/today";
+import { workspaceHour, workspaceToday } from "@/utils/workspace-today";
 
 export const metadata: Metadata = {
   title: "My Dashboard | Dashboard",

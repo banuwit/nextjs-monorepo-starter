@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudResource } from "@/components/crud/crud-resource";
+import { crudExampleDeleteBlock } from "@/mocks/crud-examples-change";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import { modalColumns } from "./modal-columns";
 import { ModalForm } from "./modal-form";
@@ -23,6 +24,7 @@ export function ModalPage() {
         commit({ type: "save", record, isNew, expectedUpdatedAt })
       }
       onDelete={(record) => commit({ type: "delete", id: record.id })}
+      deleteBlockedReason={crudExampleDeleteBlock}
       form={(props) => <ModalForm {...props} />}
     />
   );

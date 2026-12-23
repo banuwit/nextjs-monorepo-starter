@@ -24,7 +24,7 @@ import {
   taskStatuses,
 } from "../utils/my-dashboard";
 
-/** Rows per view; the rest are on the task page. */
+/** Rows per view; the rest are on the My Task page. */
 const LIMIT = 8;
 
 const views = [
@@ -38,7 +38,7 @@ const views = [
 ] as const;
 type View = (typeof views)[number]["value"];
 
-/** Your open tasks by urgency; a title opens the board of its project. */
+/** Your open tasks by urgency; a title opens its details on My Task. */
 export function MyTasks({
   today,
   tasks,
@@ -61,7 +61,7 @@ export function MyTasks({
         </CardDescription>
         <CardAction>
           <Link
-            href="/task"
+            href="/my-task"
             className={buttonVariants({ variant: "ghost", size: "sm" })}
           >
             All tasks
@@ -99,7 +99,7 @@ export function MyTasks({
                 <li key={task.id} className="flex items-center gap-3 py-2.5">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <Link
-                      href={`/task/${task.projectId}`}
+                      href={`/my-task?task=${task.id}`}
                       title={task.title}
                       className="truncate rounded-sm text-sm font-medium hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >

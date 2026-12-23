@@ -69,6 +69,7 @@ export function CrudResource<T extends CrudRecord>({
   form,
   onSave,
   onDelete,
+  deleteBlockedReason,
   summary,
   filterSlot,
   filtersActive,
@@ -98,6 +99,11 @@ export function CrudResource<T extends CrudRecord>({
   form: (props: CrudFormProps<T>) => ReactNode;
   onSave: (record: T, isNew: boolean, expectedUpdatedAt?: string) => boolean;
   onDelete: (record: T) => boolean;
+  /**
+   * Alasan data ini belum boleh dihapus, mis. "Masih punya 3 cabang."; `undefined` bila boleh.
+   * Dialog hapus lalu hanya menampilkan alasannya. `onDelete` tetap harus menolak sendiri.
+   */
+  deleteBlockedReason?: (record: T) => string | undefined;
   /** Konten di antara judul halaman dan daftar, mis. deretan angka ringkas. */
   summary?: ReactNode;
   /** Tombol lain di kiri Add New, mis. Export. */
@@ -130,7 +136,9 @@ export function CrudResource<T extends CrudRecord>({
     | "pinFirstColumn"
   >) {
   const [panel, setPanel] = useState<Panel<T> | null>(null);
+  // Datanya dipertahankan saat dialog menutup, supaya isinya tidak berganti di tengah animasi.
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   useUnsavedChanges(dirty);
@@ -224,6 +232,12 @@ export function CrudResource<T extends CrudRecord>({
     if (dirty) setDiscard(true);
     else dismiss();
   }
+  // Baris terbaru, bukan salinan saat dialog dibuka: tab lain bisa sudah mengubahnya.
+  const deleteTarget =
+    rows.find((row) => row.id === pendingDelete?.id) ?? pendingDelete;
+  const blockedReason = deleteTarget
+    ? deleteBlockedReason?.(deleteTarget)
+    : undefined;
   const panelTitle = `${panel?.mode === "create" ? "Tambah" : panel?.mode === "edit" ? "Edit" : "Detail"} ${title.toLowerCase()}`;
   const panelDescription =
     panel?.mode === "view"
@@ -362,6 +376,7 @@ export function CrudResource<T extends CrudRecord>({
           deleteTrigger.current = trigger;
           reload();
           setPendingDelete(row);
+          setDeleteOpen(true);
         }}
       />
       {pattern === "dialog" && (
@@ -417,10 +432,8 @@ export function CrudResource<T extends CrudRecord>({
         </CrudSheet>
       )}
       <AlertDialog
-        open={!!pendingDelete}
-        onOpenChange={(open) => {
-          if (!open) setPendingDelete(null);
-        }}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
       >
         <AlertDialogContent
           finalFocus={() =>
@@ -430,37 +443,46 @@ export function CrudResource<T extends CrudRecord>({
           }
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>Hapus {title.toLowerCase()}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {blockedReason
+                ? `“${deleteTarget ? label(deleteTarget) : ""}” tidak dapat dihapus`
+                : `Hapus ${title.toLowerCase()}?`}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              “{pendingDelete ? label(pendingDelete) : ""}” akan dihapus dari
-              browser ini. Data yang masih digunakan tidak dapat dihapus.
+              {blockedReason ??
+                `“${deleteTarget ? label(deleteTarget) : ""}” akan dihapus dari browser ini.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {error && (
+          {error && !blockedReason && (
             <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                if (pendingDelete && onDelete(pendingDelete)) {
-                  setNotice(`${title} berhasil dihapus.`);
-                  setPendingDelete(null);
-                  // Detail/form data yang baru dihapus ikut ditutup.
-                  if (
-                    panel &&
-                    "record" in panel &&
-                    panel.record.id === pendingDelete.id
-                  )
-                    dismiss();
-                }
-              }}
-            >
-              Hapus
-            </Button>
+            <AlertDialogCancel>
+              {blockedReason ? "Tutup" : "Batal"}
+            </AlertDialogCancel>
+            {!blockedReason && (
+              <Button
+                variant="destructive"
+                onClick={() => {
+                  // `deleteOpen`: klik kedua saat dialog menutup tidak menghapus lagi.
+                  if (deleteOpen && pendingDelete && onDelete(pendingDelete)) {
+                    setNotice(`${title} berhasil dihapus.`);
+                    setDeleteOpen(false);
+                    // Detail/form data yang baru dihapus ikut ditutup.
+                    if (
+                      panel &&
+                      "record" in panel &&
+                      panel.record.id === pendingDelete.id
+                    )
+                      dismiss();
+                  }
+                }}
+              >
+                Hapus
+              </Button>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

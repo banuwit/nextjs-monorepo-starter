@@ -257,7 +257,7 @@ export function ScrollTablePage() {
 Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 
 - Isi `(backoffice)` saat ini:
-  - `(page)/`: `dashboard/{main,academy,crm,finance,healthcare,hospitality,human-resource,logistics,manufacture,my,productivity,sales,zoo}` (`dashboard/page.tsx` me-re-export `main`), `access-management/`, `activity/`, `ai-chat/{page,panel,float}`, `ai-usage/`, `calendar/`, `checkout/`, `invoice/`, `leads/`, `product/`, `project/`, `receipt/`, `task/` (daftar proyek; board di `task/[projectId]/`), `workflow/`.
+  - `(page)/`: `dashboard/{main,academy,crm,finance,healthcare,hospitality,human-resource,logistics,manufacture,my,productivity,sales,zoo}` (`dashboard/page.tsx` me-re-export `main`), `access-management/`, `activity/`, `ai-chat/{page,panel,float}`, `ai-usage/`, `calendar/`, `checkout/`, `invoice/`, `leads/`, `my-task/`, `product/`, `project/`, `receipt/`, `task/` (daftar proyek; board di `task/[projectId]/`), `workflow/`.
   - `(playground)/`: `compare/`, `draft-preview/`, `file-manager/`, `live-document/`, `map-delivery/`, `map-location/`, `notes/`, `process/`, `rich-text-editor/`, `scenes-3d/`, `structure/`, `whiteboard/`, `wizard/`.
   - `(documentation)/`: `chart/*`, `crud/*`, `filter/*`, `table/*` — masih memakai segmen URL lama (`/chart/area`, `/crud/modal`, …).
   - `(account)/`: `profile/`, `change-password/`.
@@ -265,6 +265,6 @@ Bagian ini hanya untuk repo acuan; jangan disalin ke project lain.
 - Pengecualian nama yang dipertahankan: route `/notes` memakai fitur `note`.
 - Kelompok yang menyalin kode per varian: `chart/<varian>`, `ai-chat/{float,page,panel}`, `table/editable/{inline,row,sheet}`, `crud/{new-page,modal,sheet,panel-inline,tabs}` (satu set mock bersama), `filter/{base,advance,group,sidebar}` (`filter/sidebar` memakai `filter-sidebar.mock.ts`), dan `dashboard/<nama>` (helper `kpi-strip`, `sparkline`, `trend-delta`, `status-badge`, `types/dashboard.ts`).
 - Kerangka fitur tanpa halaman: `user/`, `payment-slip/`. Fitur tanpa route: `notification/` (tombol lonceng di header, dipasang dari `(backoffice)/layout.tsx`).
-- Folder global yang sudah ada selain yang Wajib: `components/{calendar,crud,data-grid,document-preview,filter,form,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,download,excel,editor-link,editor-shortcut,flexible-date}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
+- Folder global yang sudah ada selain yang Wajib: `components/{calendar,crud,data-grid,document-preview,filter,form,reui,chart,gantt,map,window}`, `src/utils/{create-id,csv,download,excel,editor-link,editor-shortcut,flexible-date,tree,workspace-today}.ts`, `lib/{highlighter.tsx,maplibre.ts}`, `mocks/`.
 - Belum ada (dibuat sesuai milestone PRD): `app/api/`, `lib/api/`, `providers/query-provider.tsx`. Halaman resource `/users`, `/countries`, `/menus`, dll. dibuat ulang pada M4–M5 (amendemen 29 Oktober 2026); sebelum itu `/crud/*` tetap demo mock. Login nyata menunggu milestone autentikasi; `/login-*` dan `/change-password` masih pratinjau UI.
 - Perbedaan dengan PRD §6 yang disengaja: route group `(backoffice)` (bukan `(dashboard)`), `components/layout/` (bukan `components/layouts/`), lima folder selalu ada di folder halaman (bukan "hanya jika diperlukan").

@@ -4,6 +4,7 @@ import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
 import { CrudResource } from "@/components/crud/crud-resource";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { crudExampleDeleteBlock } from "@/mocks/crud-examples-change";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import type { TabsExample } from "../types/tabs-example";
 import { tabsColumns } from "./tabs-columns";
@@ -57,6 +58,7 @@ export function TabsPage() {
                   commit({ type: "save", record, isNew, expectedUpdatedAt })
                 }
                 onDelete={(record) => commit({ type: "delete", id: record.id })}
+                deleteBlockedReason={crudExampleDeleteBlock}
                 form={(props) => <TabsForm {...props} active={tab.active} />}
               />
             </TabsContent>

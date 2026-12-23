@@ -2,6 +2,8 @@
 
 import {
   CircleCheckIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
   CircleDotIcon,
   EyeIcon,
   PencilIcon,
@@ -31,6 +33,7 @@ import {
   permissionPages,
 } from "@/mocks/access-management.mock";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { parentIds } from "@/utils/tree";
 import type { NewRoleValues } from "../schemas/new-role.schema";
 import type { AccessMatrix } from "../types/access-management";
 import {
@@ -46,12 +49,15 @@ import { RolePermissionList } from "./role-permission-list";
 
 const permissionIds = listPermissionIds(permissionPages);
 const totalPermissions = permissionIds.length;
+const parentMenus = parentIds(permissionPages);
 
 export function AccessManagementPage() {
   const [saved, setSaved] = useState<AccessMatrix>(initialAccessMatrix);
   const [draft, setDraft] = useState<AccessMatrix>(initialAccessMatrix);
   const [readOnly, setReadOnly] = useState(false);
   const [activeRoleId, setActiveRoleId] = useState("admin");
+  // Collapsed menus, shared by the roles so switching roles keeps the view.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [newRoleOpen, setNewRoleOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -69,10 +75,21 @@ export function AccessManagementPage() {
 
   function handleToggle(
     roleId: string,
-    permissionId: string,
+    pageId: string,
+    actionId: string,
     granted: boolean,
   ) {
-    setDraft((current) => toggleGrant(current, roleId, permissionId, granted));
+    setDraft((current) =>
+      toggleGrant(current, permissionPages, roleId, pageId, actionId, granted),
+    );
+  }
+
+  function handleCollapse(pageId: string) {
+    setCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(pageId)) next.add(pageId);
+      return next;
+    });
   }
 
   function handleCreateRole(values: NewRoleValues) {
@@ -173,9 +190,9 @@ export function AccessManagementPage() {
             orientation="vertical"
             value={activeRoleId}
             onValueChange={(value) => setActiveRoleId(String(value))}
-            className="min-w-0 gap-0"
+            className="min-w-0 gap-0 max-md:flex-col"
           >
-            <div className="w-40 shrink-0 border-r p-2 sm:w-52">
+            <div className="shrink-0 p-2 max-md:border-b md:w-52 md:border-r">
               <TabsList className="w-full">
                 {draft.roles.map((role) => (
                   <TabsTrigger
@@ -197,15 +214,37 @@ export function AccessManagementPage() {
 
             {draft.roles.map((role) => (
               <TabsContent key={role.id} value={role.id} className="min-w-0">
-                <div className="flex flex-col gap-0.5 border-b px-4 py-3">
-                  <h3 className="text-sm font-semibold">{role.name}</h3>
-                  <p className="text-xs text-muted-foreground">
-                    {role.description}
-                    {role.locked && " Always holds every permission."}{" "}
-                    <span aria-hidden="true">·</span>{" "}
-                    {countGrants(draft, role, permissionPages)} of{" "}
-                    {totalPermissions} permissions granted
-                  </p>
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <h3 className="text-sm font-semibold">{role.name}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      {role.description}
+                      {role.locked && " Always holds every permission."}{" "}
+                      <span aria-hidden="true">·</span>{" "}
+                      {countGrants(draft, role, permissionPages)} of{" "}
+                      {totalPermissions} permissions granted
+                    </p>
+                    {!role.locked && (
+                      <p className="text-xs text-muted-foreground">
+                        Granting an action also grants View on the menus above
+                        it; revoking View also revokes everything below it.
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      setCollapsed(collapsed.size ? new Set() : parentMenus)
+                    }
+                  >
+                    {collapsed.size ? (
+                      <ChevronsUpDownIcon data-icon="inline-start" />
+                    ) : (
+                      <ChevronsDownUpIcon data-icon="inline-start" />
+                    )}
+                    {collapsed.size ? "Expand all" : "Collapse all"}
+                  </Button>
                 </div>
                 <RolePermissionList
                   role={role}
@@ -213,6 +252,8 @@ export function AccessManagementPage() {
                   saved={saved}
                   matrix={draft}
                   readOnly={readOnly}
+                  collapsed={collapsed}
+                  onCollapse={handleCollapse}
                   onToggle={handleToggle}
                 />
               </TabsContent>
@@ -289,7 +330,6 @@ export function AccessManagementPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
     </AppBody>
   );
 }

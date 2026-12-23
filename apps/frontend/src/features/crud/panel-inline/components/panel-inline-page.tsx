@@ -1,6 +1,7 @@
 "use client";
 
 import { CrudResource } from "@/components/crud/crud-resource";
+import { crudExampleDeleteBlock } from "@/mocks/crud-examples-change";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import { panelInlineColumns } from "./panel-inline-columns";
 import { PanelInlineForm } from "./panel-inline-form";
@@ -23,6 +24,7 @@ export function PanelInlinePage() {
         commit({ type: "save", record, isNew, expectedUpdatedAt })
       }
       onDelete={(record) => commit({ type: "delete", id: record.id })}
+      deleteBlockedReason={crudExampleDeleteBlock}
       form={(props) => <PanelInlineForm {...props} />}
     />
   );

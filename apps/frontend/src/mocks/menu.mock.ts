@@ -1,0 +1,81 @@
+import type { Menu } from "@/features/table/drag-and-drop/tree/types/menu";
+
+/** Menus of an example app, up to three levels. Menus under the same parent keep this order. */
+export const menus: Menu[] = [
+  { id: "dashboard", name: "Dashboard", path: "/dashboard", isActive: true },
+  { id: "sales", name: "Sales", isActive: true },
+  {
+    id: "orders",
+    name: "Orders",
+    path: "/orders",
+    parentId: "sales",
+    isActive: true,
+  },
+  {
+    id: "customers",
+    name: "Customers",
+    path: "/customers",
+    parentId: "sales",
+    isActive: true,
+  },
+  {
+    id: "invoices",
+    name: "Invoices",
+    path: "/invoices",
+    parentId: "sales",
+    isActive: false,
+  },
+  { id: "inventory", name: "Inventory", isActive: true },
+  {
+    id: "products",
+    name: "Products",
+    path: "/products",
+    parentId: "inventory",
+    isActive: true,
+  },
+  { id: "warehouse", name: "Warehouse", parentId: "inventory", isActive: true },
+  {
+    id: "stock",
+    name: "Stock",
+    path: "/warehouse/stock",
+    parentId: "warehouse",
+    isActive: true,
+  },
+  {
+    id: "transfers",
+    name: "Transfers",
+    path: "/warehouse/transfers",
+    parentId: "warehouse",
+    isActive: true,
+  },
+  {
+    id: "locations",
+    name: "Locations",
+    path: "/warehouse/locations",
+    parentId: "warehouse",
+    isActive: false,
+  },
+  { id: "reports", name: "Reports", path: "/reports", isActive: true },
+  { id: "settings", name: "Settings", isActive: true },
+  {
+    id: "users",
+    name: "Users",
+    path: "/settings/users",
+    parentId: "settings",
+    isActive: true,
+  },
+  {
+    id: "roles",
+    name: "Roles",
+    path: "/settings/roles",
+    parentId: "settings",
+    isActive: true,
+  },
+  {
+    id: "parameters",
+    name: "Parameters",
+    path: "/settings/parameters",
+    parentId: "settings",
+    isActive: true,
+  },
+];

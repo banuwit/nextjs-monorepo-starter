@@ -48,6 +48,16 @@ describe("applyCrudExampleChange", () => {
     ).toThrow("tidak ditemukan");
   });
 
+  it("does not delete a record that still has environment values", () => {
+    const used = initialCrudExamples.find((item) => item.overrides?.length);
+    expect(() =>
+      applyCrudExampleChange(initialCrudExamples, {
+        type: "delete",
+        id: used?.id ?? "",
+      }),
+    ).toThrow("Masih punya 2 nilai per lingkungan");
+  });
+
   it("rejects a stale edit", () => {
     expect(() =>
       applyCrudExampleChange(initialCrudExamples, {
