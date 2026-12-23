@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectFilter } from "@/components/filter/select-filter";
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarClockIcon,
@@ -42,10 +43,6 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import {
   isOverdue,
   projectPriorities,
@@ -278,36 +275,32 @@ export function ProjectPage() {
               }}
             />
           </InputGroup>
-          <NativeSelect
-            aria-label="Filter status"
-            value={status}
-            onChange={(event) => {
-              setStatus(event.target.value);
+          <SelectFilter
+            placeholder="Status"
+            value={status === "all" ? null : status}
+            onValueChange={(value) => {
+              setStatus(value ?? "all");
               setPage(0);
             }}
-          >
-            <NativeSelectOption value="all">Semua status</NativeSelectOption>
-            {Object.entries(projectStatuses).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <NativeSelect
-            aria-label="Filter prioritas"
-            value={priority}
-            onChange={(event) => {
-              setPriority(event.target.value);
+            options={Object.entries(projectStatuses).map(([value, label]) => ({
+              value,
+              label,
+            }))}
+          />
+          <SelectFilter
+            placeholder="Prioritas"
+            value={priority === "all" ? null : priority}
+            onValueChange={(value) => {
+              setPriority(value ?? "all");
               setPage(0);
             }}
-          >
-            <NativeSelectOption value="all">Semua prioritas</NativeSelectOption>
-            {Object.entries(projectPriorities).map(([value, label]) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            options={Object.entries(projectPriorities).map(
+              ([value, label]) => ({
+                value,
+                label,
+              }),
+            )}
+          />
           {overdueOnly && <Badge variant="destructive">Lewat tenggat</Badge>}
           {hasFilters && (
             <Button variant="ghost" size="sm" onClick={resetFilters}>

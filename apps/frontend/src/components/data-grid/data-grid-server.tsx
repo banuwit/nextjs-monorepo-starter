@@ -332,7 +332,7 @@ export function DataGridServer<TData extends RowData>({
                 )}
                 {searchConfigs.map((search) => (
                   <SearchFilter
-                    key={`${search.key}:${filters[search.key] ?? ""}`}
+                    key={search.key}
                     placeholder={search.placeholder}
                     defaultValue={String(filters[search.key] ?? "")}
                     debounceMs={SEARCH_DEBOUNCE_MS}

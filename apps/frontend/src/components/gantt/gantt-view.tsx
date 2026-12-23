@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type RefObject,
 } from "react";
 import {
   DEFAULT_ROW_ALIGN,
@@ -76,7 +75,6 @@ import {
   startOfMonth,
   startOfQuarter,
   startOfWeek,
-  type Locale,
 } from "date-fns";
 
 import { cn } from "@/lib/utils";

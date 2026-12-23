@@ -15,7 +15,6 @@ import { columns, taskOwners } from "@/mocks/task.mock";
 import type { BoardState, ColumnId, TaskPriority } from "../types/task";
 import {
   boardFromTasks,
-  cloneBoardTask,
   flattenBoard,
 } from "../utils/task-board";
 import type { BoardTask } from "../types/task-board";

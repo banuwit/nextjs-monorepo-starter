@@ -22,6 +22,7 @@ src/components/filter/
 ├── types.ts                 # FilterOption, SelectOption, FilterSelectionVariant
 ├── search-filter.tsx        # SearchFilter
 ├── select-filter.tsx        # SelectFilter
+├── filter-clear-button.tsx  # FilterClearable (tombol × pada trigger)
 ├── combobox-filter.tsx      # ComboboxFilter (input/popup × single/multiple)
 ├── faceted-filter.tsx       # FacetedFilter
 ├── date-range-filter.tsx    # DateRangeFilter (rentang tanggal + preset), dipasang lewat `filterSlot` Data Grid
@@ -81,7 +82,6 @@ const toolbar: ToolbarConfig = {
     {
       key: "role",
       placeholder: "Role",
-      allLabel: "All roles",
       options: [{ label: "Admin", value: "admin" } /* … */],
     },
   ],
@@ -140,15 +140,14 @@ Semua komponen dasar adalah Client Component dan bisa dipakai di form, kartu, at
 
 ### `SelectFilter`
 
-Satu pilihan tanpa pencarian, di atas shadcn `Select`. Entri pertama ("All") menghapus filter.
+Satu pilihan tanpa pencarian, di atas shadcn `Select`. Daftar hanya berisi opsi (tanpa entri "All"). Setelah ada pilihan, tombol × (`FilterClearable`, `filter-clear-button.tsx`) menggantikan chevron, sama seperti `ComboboxFilter` popup single.
 
 | Prop                    | Tipe                              | Bawaan        | Keterangan                                                      |
 | ----------------------- | --------------------------------- | ------------- | --------------------------------------------------------------- |
 | `options`               | `SelectOption[]`                  | —             | Opsi dengan `group` sama tampil di bawah judul grup             |
 | `value`                 | `string \| null`                  | —             | Controlled                                                      |
-| `onValueChange`         | `(value: string \| null) => void` | —             | `null` saat memilih "All"                                       |
+| `onValueChange`         | `(value: string \| null) => void` | —             | `null` saat diklik ×                                       |
 | `placeholder`           | `string`                          | `"Select..."` | Teks trigger saat kosong dan `aria-label`                       |
-| `allLabel`              | `string`                          | `"All"`       |                                                                 |
 | `contentClassName`      | `string`                          | —             | Popup di-scroll setelah melewati `18rem` atau sisa tinggi layar |
 | `className`, `disabled` |                                   |               |                                                                 |
 
@@ -349,7 +348,7 @@ Yang perlu diperhatikan saat membaca atau mengirim JSON ini:
 
 ## Verifikasi
 
-Setelah perubahan, jalankan `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint` (warning menggagalkan), lalu periksa manual di `/filter/base`, `/filter/advance`, dan `/filter/group`: pilih/hapus nilai, keyboard (Enter, Escape, panah), popover dan chips, URL ikut berubah pada mode server, jumlah hasil, light/dark, skala Large, dan lebar mobile. Test runner belum dikonfigurasi.
+Setelah perubahan, jalankan `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint` (warning menggagalkan), lalu periksa manual di `/filter/base`, `/filter/advance`, dan `/filter/group`: pilih/hapus nilai, keyboard (Enter, Escape, panah), popover dan chips, URL ikut berubah pada mode server, jumlah hasil, light/dark, skala Large, dan lebar mobile. Jalankan juga `pnpm --filter frontend test`.
 
 ## Batasan saat ini
 

@@ -241,19 +241,16 @@ export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
         {
           key: "body",
           placeholder: "Vehicle",
-          allLabel: "All vehicles",
           options: (Object.keys(bodyLabels) as Van["body"][]).map((value) => ({ label: bodyLabels[value], value })),
         },
         {
           key: "powertrain",
           placeholder: "Powertrain",
-          allLabel: "All powertrains",
           options: (Object.keys(powertrainLabels) as Van["powertrain"][]).map((value) => ({ label: powertrainLabels[value], value })),
         },
         {
           key: "charge",
           placeholder: "Charge",
-          allLabel: "Any charge",
           options: [
             { label: "Low (< 25%)", value: "low" },
             { label: "Medium (25–60%)", value: "medium" },

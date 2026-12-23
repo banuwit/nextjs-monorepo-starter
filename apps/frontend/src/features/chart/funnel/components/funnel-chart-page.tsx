@@ -1,5 +1,3 @@
-import { Funnel } from "recharts";
-
 import { ChartExamplePage } from "./chart-example-page";
 import { FunnelClassicCard } from "@/features/chart/funnel/components/funnel-classic-card";
 import { FunnelComparisonCard } from "@/features/chart/funnel/components/funnel-comparison-card";

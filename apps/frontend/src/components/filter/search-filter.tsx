@@ -12,7 +12,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export interface SearchFilterProps {
-  /** Initial text. Remount with a `key` to reset it from outside. */
+  /** Initial text. A later change from outside (e.g. browser Back) replaces the text. */
   defaultValue?: string;
   /** Fires after the user stops typing for `debounceMs`, and at once on clear. */
   onValueChange: (value: string) => void;
@@ -36,6 +36,8 @@ export function SearchFilter({
   className,
 }: SearchFilterProps) {
   const [value, setValue] = React.useState(defaultValue);
+  const [sent, setSent] = React.useState(defaultValue);
+  const [seen, setSeen] = React.useState(defaultValue);
   const timeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const onValueChangeRef = React.useRef(onValueChange);
 
@@ -50,17 +52,29 @@ export function SearchFilter({
     [],
   );
 
+  // Keep the draft when `defaultValue` is only our own value coming back
+  // (possibly trimmed by the server); replace it when it changed elsewhere.
+  if (defaultValue !== seen) {
+    setSeen(defaultValue);
+    if (defaultValue.trim() !== sent.trim()) {
+      setValue(defaultValue);
+      setSent(defaultValue);
+    }
+  }
+
+  const emit = (next: string) => {
+    setSent(next);
+    onValueChangeRef.current(next);
+  };
+
   const update = (next: string, immediate = false) => {
     setValue(next);
     if (timeout.current) clearTimeout(timeout.current);
     if (immediate) {
-      onValueChangeRef.current(next);
+      emit(next);
       return;
     }
-    timeout.current = setTimeout(
-      () => onValueChangeRef.current(next),
-      debounceMs,
-    );
+    timeout.current = setTimeout(() => emit(next), debounceMs);
   };
 
   return (

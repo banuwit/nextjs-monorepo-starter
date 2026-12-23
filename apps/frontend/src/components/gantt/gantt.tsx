@@ -11,7 +11,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ComponentType,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -474,7 +473,7 @@ function createGanttStore<TData>(
       invalidate();
     }
     if (!controlled) {
-      (internal as any)[key] = value;
+      (internal as Record<ControlledKey, unknown>)[key] = value;
       invalidate();
     }
     const callbacks: Record<ControlledKey, ((v: never) => void) | undefined> = {
@@ -866,7 +865,7 @@ function useGanttState<TData = unknown>(
   return store.instance;
 }
 
-const GanttContext = createContext<GanttInstance<any> | null>(null);
+const GanttContext = createContext<GanttInstance<unknown> | null>(null);
 
 /** The stable calendar instance; throws outside <Gantt>. */
 function useGantt<TData = unknown>(): GanttInstance<TData> {
@@ -1536,11 +1535,11 @@ const DEFAULT_VIEW_CONFIG: GanttViewConfig = {
 };
 
 const GanttViewConfigContext =
-  createContext<GanttViewConfig<any>>(DEFAULT_VIEW_CONFIG);
+  createContext<GanttViewConfig<unknown>>(DEFAULT_VIEW_CONFIG);
 
 /** Root-level display props + render overrides, for view components. */
 function useGanttViewConfig<TData = unknown>(): GanttViewConfig<TData> {
-  return useContext(GanttViewConfigContext);
+  return useContext(GanttViewConfigContext) as GanttViewConfig<TData>;
 }
 
 const VIEW_CONFIG_KEYS: Array<keyof GanttViewConfig> = [
@@ -1756,8 +1755,11 @@ function Gantt<TData = unknown>({
   };
 
   return (
-    <GanttContext.Provider value={instance}>
-      <GanttViewConfigContext.Provider value={stableViewConfig}>
+    // Context React tidak bisa generik: TData dihapus di sini, dipulihkan oleh useGantt<TData>().
+    <GanttContext.Provider value={instance as unknown as GanttInstance<unknown>}>
+      <GanttViewConfigContext.Provider
+        value={stableViewConfig as unknown as GanttViewConfig<unknown>}
+      >
         {useRender({
           defaultTagName: "div",
           render,

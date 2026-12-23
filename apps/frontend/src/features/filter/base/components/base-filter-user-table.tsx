@@ -161,7 +161,6 @@ export function BaseFilterUserTable({
         {
           key: "role",
           placeholder: "Role",
-          allLabel: "All roles",
           options: [
             { label: "Admin", value: "admin" },
             { label: "Editor", value: "editor" },
@@ -171,7 +170,6 @@ export function BaseFilterUserTable({
         {
           key: "joinMonth",
           placeholder: "Join month",
-          allLabel: "Any month",
           options: joinMonthOptions,
         },
       ],

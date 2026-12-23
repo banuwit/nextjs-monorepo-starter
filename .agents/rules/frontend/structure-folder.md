@@ -228,7 +228,7 @@ export function ScrollTablePage() {
 5. Saat memindahkan atau mengganti nama file, pertahankan nama ekspor, perilaku, validasi, dan batas Server/Client Component; perbarui semua import (route, mock, fitur lain).
 6. Daftarkan navigasi di `app-navigation.tsx` bila halaman tampil di menu, sesuai urutan alfabetis section-nya.
 7. Periksa tidak ada modul kode di root fitur, impor ke lokasi lama, barrel baru, atau `.gitkeep`.
-8. Jalankan `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint` (warning ikut menggagalkan), lalu laporkan hasil sebenarnya. Untuk perubahan perilaku, cek manual di dev server karena test runner belum dikonfigurasi.
+8. Jalankan `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint` (warning ikut menggagalkan), lalu laporkan hasil sebenarnya. Untuk perubahan perilaku, cek manual di dev server karena test otomatis baru mencakup aturan CRUD dan filter.
 
 ## Checklist kesesuaian
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Label, Pie, PieChart } from "recharts";
+import { Pie, PieChart } from "recharts";
 
 import { ChartCard } from "@/components/chart/chart-card";
 import {

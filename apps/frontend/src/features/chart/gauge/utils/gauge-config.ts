@@ -1,5 +1,3 @@
-import { Pie } from "recharts";
-
 // Shared half-circle geometry (pixels) for the Pie-based gauges.
 export const ARC = {
   startAngle: 180,

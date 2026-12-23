@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Plus, XIcon } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { genderTone } from "@/components/person-avatar";
 import { StatusBadge } from "@/components/status-badge";
@@ -25,9 +25,11 @@ import {
 import { cn } from "@/lib/utils";
 
 import type { SelectOption } from "./types";
+import { FilterClearable } from "./filter-clear-button";
 import {
   FILTER_COUNT_BADGE,
   FILTER_TRIGGER_ACTIVE,
+  FILTER_TRIGGER_CLEARABLE,
   FILTER_TRIGGER_EMPTY,
 } from "./trigger-styles";
 
@@ -203,36 +205,28 @@ function PopupTrigger({
             "min-w-32 justify-between font-normal",
             // Same states as SelectFilter: muted name while empty, primary tint once picked.
             empty ? FILTER_TRIGGER_EMPTY : FILTER_TRIGGER_ACTIVE,
-            clearable && "pr-8 [&>svg]:hidden",
+            clearable && FILTER_TRIGGER_CLEARABLE,
             className,
           )}
         />
       }
     >
       {/* "Name: Value" once a single value is picked, like SelectFilter. */}
-      <span className="truncate">{empty || count ? label : `${name}: ${label}`}</span>
+      <span className="truncate">
+        {empty || count ? label : `${name}: ${label}`}
+      </span>
       {!!count && <span className={FILTER_COUNT_BADGE}>{count}</span>}
     </ComboboxTrigger>
   );
 
-  if (!clearable) return trigger;
-
-  // The clear button is a sibling of the trigger: a button inside a button is invalid.
   return (
-    <div className="relative inline-flex">
+    <FilterClearable
+      name={name}
+      onClear={clearable ? onClear : undefined}
+      disabled={disabled}
+    >
       {trigger}
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-xs"
-        aria-label={`Clear ${name}`}
-        disabled={disabled}
-        className="absolute inset-y-0 right-1 my-auto text-muted-foreground transition-none hover:bg-destructive/10 hover:text-destructive active:translate-y-0"
-        onClick={onClear}
-      >
-        <XIcon />
-      </Button>
-    </div>
+    </FilterClearable>
   );
 }
 

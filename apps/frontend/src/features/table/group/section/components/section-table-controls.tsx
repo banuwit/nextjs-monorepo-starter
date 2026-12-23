@@ -1,50 +1,10 @@
 "use client";
 
+import { SelectFilter } from "@/components/filter/select-filter";
 import { DataGridSearchInput } from "@/components/data-grid/data-grid-search-input";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { emptySectionFilters } from "../utils/user-sections";
 import type { SectionFilters } from "../types/user-sections";
-
-function Choice({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: { value: string; label: string }[];
-  onChange: (value: string) => void;
-}) {
-  return (
-    <Select
-      value={value}
-      onValueChange={(next) => {
-        if (next !== null) onChange(next);
-      }}
-    >
-      <SelectTrigger aria-label={label}>
-        <SelectValue>
-          {options.find((option) => option.value === value)?.label}
-        </SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 export function SectionTableControls({
   filters,
@@ -60,32 +20,30 @@ export function SectionTableControls({
         value={filters.search}
         onChange={(search) => onFiltersChange({ ...filters, search })}
       />
-      <Choice
-        label="Filter gender"
-        value={filters.gender}
-        onChange={(gender) =>
+      <SelectFilter
+        placeholder="Gender"
+        value={filters.gender === "all" ? null : filters.gender}
+        onValueChange={(gender) =>
           onFiltersChange({
             ...filters,
-            gender: gender as SectionFilters["gender"],
+            gender: (gender ?? "all") as SectionFilters["gender"],
           })
         }
         options={[
-          { value: "all", label: "All genders" },
           { value: "male", label: "Male" },
           { value: "female", label: "Female" },
         ]}
       />
-      <Choice
-        label="Filter status"
-        value={filters.status}
-        onChange={(status) =>
+      <SelectFilter
+        placeholder="Status"
+        value={filters.status === "all" ? null : filters.status}
+        onValueChange={(status) =>
           onFiltersChange({
             ...filters,
-            status: status as SectionFilters["status"],
+            status: (status ?? "all") as SectionFilters["status"],
           })
         }
         options={[
-          { value: "all", label: "All statuses" },
           { value: "active", label: "Active" },
           { value: "inactive", label: "Inactive" },
           { value: "pending", label: "Pending" },

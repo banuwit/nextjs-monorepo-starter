@@ -55,7 +55,6 @@ export function ProductFiltersPanel({
     >
       <SelectFilter
         placeholder="Category"
-        allLabel="All categories"
         options={categories.map((category) => ({
           label: category,
           value: category,

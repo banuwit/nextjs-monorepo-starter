@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectFilter } from "@/components/filter/select-filter";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useCalendarController } from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
@@ -46,14 +47,6 @@ const views = [
   { value: "timeGridWeek", label: "Week" },
   { value: "timeGridDay", label: "Day" },
   { value: "listWeek", label: "Agenda" },
-];
-const calendarOptions = [
-  { value: "all", label: "Category · All" },
-  ...calendars,
-];
-const ownerOptions = [
-  { value: "all", label: "Ownership · All" },
-  ...calendarOwners,
 ];
 const plugins = [dayGridPlugin, timeGridPlugin, listPlugin];
 
@@ -174,46 +167,22 @@ function Calendar() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Select
-              value={selectedCalendar}
-              items={calendarOptions}
-              onValueChange={(value) => {
-                if (value) setSelectedCalendar(value as CalendarId | "all");
-              }}
-            >
-              <SelectTrigger aria-label="Filter calendars" className="min-w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end" alignItemWithTrigger={false}>
-                <SelectGroup>
-                  {calendarOptions.map((calendar) => (
-                    <SelectItem key={calendar.value} value={calendar.value}>
-                      {calendar.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-            <Select
-              value={selectedOwner}
-              items={ownerOptions}
-              onValueChange={(value) => {
-                if (value) setSelectedOwner(value as CalendarOwner | "all");
-              }}
-            >
-              <SelectTrigger aria-label="Filter ownership" className="min-w-36">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end" alignItemWithTrigger={false}>
-                <SelectGroup>
-                  {ownerOptions.map((owner) => (
-                    <SelectItem key={owner.value} value={owner.value}>
-                      {owner.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <SelectFilter
+              placeholder="Category"
+              value={selectedCalendar === "all" ? null : selectedCalendar}
+              onValueChange={(value) =>
+                setSelectedCalendar((value ?? "all") as CalendarId | "all")
+              }
+              options={[...calendars]}
+            />
+            <SelectFilter
+              placeholder="Ownership"
+              value={selectedOwner === "all" ? null : selectedOwner}
+              onValueChange={(value) =>
+                setSelectedOwner((value ?? "all") as CalendarOwner | "all")
+              }
+              options={[...calendarOwners]}
+            />
           </div>
         </div>
         <div className="min-w-0 overflow-x-auto">

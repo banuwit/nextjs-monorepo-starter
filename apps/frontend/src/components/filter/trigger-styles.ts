@@ -11,3 +11,6 @@ export const FILTER_TRIGGER_ACTIVE =
 
 export const FILTER_COUNT_BADGE =
   "flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-medium text-primary-foreground tabular-nums";
+
+/** Single-pick trigger under a clear (×) button: hides its chevron and leaves room. */
+export const FILTER_TRIGGER_CLEARABLE = "pr-8 [&>svg]:hidden";

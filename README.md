@@ -44,9 +44,10 @@ Jalankan dari root repositori:
 | `pnpm build`       | `turbo run build`                                        |
 | `pnpm lint`        | `turbo run lint` (frontend memakai `--max-warnings 0`)   |
 | `pnpm check-types` | `turbo run check-types` (`next typegen && tsc --noEmit`) |
+| `pnpm test`        | `turbo run test` (Vitest, `apps/frontend/tests/`)        |
 | `pnpm format`      | Prettier untuk `**/*.{ts,tsx,md}` — menulis ulang file   |
 
-Untuk frontend saja: `pnpm --filter frontend <dev|build|lint|check-types>`. Test runner, skrip database, dan `pnpm typecheck` masih merupakan target PRD dan belum dikonfigurasi; verifikasi dengan check-types, lint, build, dan pemeriksaan manual di dev server.
+Untuk frontend saja: `pnpm --filter frontend <dev|build|lint|check-types|test>`. Test otomatis baru mencakup aturan CRUD dan filter; skrip database dan `pnpm typecheck` masih target PRD. Verifikasi juga dengan check-types, lint, build, dan pemeriksaan manual di dev server.
 
 ## Frontend
 
@@ -61,14 +62,17 @@ Aturan lengkap: [Struktur folder](.agents/rules/frontend/structure-folder.md). T
 
 ### Halaman yang tersedia
 
-| Grup       | Route                                                                                                                                                                                                                   |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Login      | `/login-1` … `/login-6` (pratinjau UI, belum ada autentikasi)                                                                                                                                                           |
-| Dashboard  | `/dashboard/{main,sales,crm,finance,productivity}`, serta aplikasi contoh: AI chat (`float`, `page`, `panel`), calendar, file manager, flow process/structure, draft preview, profile, project, receipt, task, timeline |
-| Chart      | `/chart/*` — 21 jenis chart (area, bar, line, pie, sankey, treemap, waterfall, dll.)                                                                                                                                    |
-| Table      | `/table/base`, `column`, `scroll`, `drag-and-drop/{row,column}`, `editable/{inline,row,sheet}`, `group/{expansion,section,tree}`                                                                                        |
-| CRUD       | `/crud/{new-page,modal,sheet,panel-inline}` — empat pola CRUD dengan satu sumber data                                                                                                                                   |
-| Playground | `/{scenes-3d,draft-preview,notes,rich-text-editor,wizard}`, `/whiteboard`                                                                                                                                    |
+| Grup       | Route                                                                                                                                                                                              |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Login      | `/login-1` … `/login-6` (pratinjau UI, belum ada autentikasi); `/` mengarah ke `/login-1`                                                                                                          |
+| Dashboard  | `/dashboard/{main,academy,crm,finance,healthcare,hospitality,human-resource,logistics,manufacture,productivity,sales,zoo}`                                                                         |
+| Page       | `/access-management`, `/activity`, `/ai-chat/{page,panel,float}`, `/ai-usage`, `/calendar`, `/checkout`, `/invoice`, `/leads`, `/product`, `/project`, `/receipt`, `/task`, `/workflow`            |
+| Playground | `/compare`, `/draft-preview`, `/file-manager`, `/live-document`, `/map-delivery`, `/map-location`, `/notes`, `/process`, `/rich-text-editor`, `/scenes-3d`, `/structure`, `/whiteboard`, `/wizard` |
+| Akun       | `/profile`, `/change-password`                                                                                                                                                                     |
+| Chart      | `/chart/*` (area, bar, line, pie, sankey, treemap, waterfall, dan lainnya)                                                                                                                         |
+| Table      | `/table/base`, `column`, `scroll`, `drag-and-drop/{row,column}`, `editable/{inline,row,sheet}`, `group/{expansion,section,tree}`                                                                   |
+| CRUD       | `/crud/{new-page,modal,sheet,panel-inline}`, empat pola CRUD dengan satu sumber data                                                                                                               |
+| Filter     | `/filter/{base,advance,group,sidebar}`                                                                                                                                                             |
 
 Menu navigasi didefinisikan di [app-navigation.tsx](apps/frontend/src/components/layout/app-navigation.tsx) dan pencarian menu di [menu-search-tree.ts](apps/frontend/src/components/layout/menu-search-tree.ts).
 

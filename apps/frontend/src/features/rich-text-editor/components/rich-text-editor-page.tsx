@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import { useState, useRef } from "react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import {
   CopyIcon,
   DownloadIcon,
@@ -104,6 +104,12 @@ export function RichTextEditorPage() {
   );
   const [confirmKind, setConfirmKind] =
     useState<keyof typeof confirmations>("clear");
+  // Set from the editor callbacks: useEditorState stays empty until the first edit here.
+  const [stats, setStats] = useState<ReturnType<typeof getDocumentStats>>();
+  // The document usually brings its own <h1>; a hidden one covers the rest.
+  const [hasTitle, setHasTitle] = useState(false);
+  // Stays false while a stored draft is unread or unreadable, so nothing overwrites it.
+  const canSave = useRef(false);
   const editor = useEditor({
     extensions: editorExtensions,
     content: launchBrief,
@@ -122,11 +128,17 @@ export function RichTextEditorPage() {
             .run();
           setSaveStatus("Saved locally");
         }
+        canSave.current = true;
       } catch {
-        setSaveStatus("Could not restore draft. Showing demo.");
+        setSaveStatus(
+          "Could not restore draft. It is kept; Reset to demo replaces it.",
+        );
       }
+      readDocument(editor);
     },
     onUpdate: ({ editor }) => {
+      readDocument(editor);
+      if (!canSave.current) return;
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(editor.getJSON()));
         setSaveStatus("Saved locally");
@@ -137,11 +149,10 @@ export function RichTextEditorPage() {
       }
     },
   });
-  const stats = useEditorState({
-    editor,
-    selector: ({ editor }) =>
-      editor ? getDocumentStats(editor.getText()) : null,
-  });
+  function readDocument(editor: Editor) {
+    setStats(getDocumentStats(editor.getText()));
+    setHasTitle(editor.getHTML().includes("<h1"));
+  }
 
   function toggleViewing() {
     if (!editor) return;
@@ -179,6 +190,8 @@ export function RichTextEditorPage() {
 
   function confirmAction() {
     if (!editor) return;
+    // Both actions are confirmed replacements of the stored draft.
+    canSave.current = true;
     if (confirmKind === "clear") {
       editor.commands.clearContent(true);
       toast.add({
@@ -224,7 +237,7 @@ export function RichTextEditorPage() {
 
   return (
     <AppBody>
-      <h1 className="sr-only">Rich Text Editor</h1>
+      {!hasTitle && <h1 className="sr-only">Rich Text Editor</h1>}
       <TooltipProvider delay={300}>
         <section
           aria-label="Rich Text Editor"

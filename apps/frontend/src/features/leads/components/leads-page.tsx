@@ -196,14 +196,12 @@ export function LeadsPage() {
           value={owner}
           onValueChange={setOwner}
           placeholder="Penanggung jawab"
-          allLabel="Semua penanggung jawab"
         />
         <SelectFilter
           options={priorityOptions}
           value={priority}
           onValueChange={setPriority}
           placeholder="Prioritas"
-          allLabel="Semua prioritas"
         />
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={resetFilters}>

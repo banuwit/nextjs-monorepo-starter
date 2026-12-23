@@ -1,5 +1,6 @@
 "use client";
 
+import { SelectFilter } from "@/components/filter/select-filter";
 import { Fragment, useRef, useState } from "react";
 import {
   Check,
@@ -29,14 +30,6 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Sheet,
   SheetContent,
   SheetHeader,
@@ -62,10 +55,10 @@ import { DriveDialog, type DriveDialogState } from "./drive-dialog";
 import { DriveEntries } from "./drive-entries";
 import { DriveNavigation, locationLabels } from "./drive-navigation";
 
-const typeOptions = [
-  { value: "all", label: "All types" },
-  ...Object.entries(kindLabels).map(([value, label]) => ({ value, label })),
-];
+const typeOptions = Object.entries(kindLabels).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
   const initialItem = initialDriveEntries.find(
@@ -358,26 +351,13 @@ export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
                     <Search />
                   </InputGroupAddon>
                 </InputGroup>
-                <Select
-                  items={typeOptions}
-                  value={kind}
-                  onValueChange={(value) => {
-                    if (value) setKind(value);
-                  }}
-                >
-                  <SelectTrigger aria-label="Filter by type" className="w-32">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {typeOptions.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
+                <SelectFilter
+                  placeholder="Type"
+                  className="w-32"
+                  value={kind === "all" ? null : kind}
+                  onValueChange={(value) => setKind(value ?? "all")}
+                  options={typeOptions}
+                />
                 <ToggleGroup
                   variant="outline"
                   spacing={0}

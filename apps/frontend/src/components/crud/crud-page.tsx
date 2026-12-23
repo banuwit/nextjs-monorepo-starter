@@ -3,7 +3,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export function CrudPage({

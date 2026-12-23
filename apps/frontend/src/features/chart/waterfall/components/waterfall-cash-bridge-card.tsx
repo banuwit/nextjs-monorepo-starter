@@ -10,7 +10,6 @@ import { useWaterfallLegend } from "@/features/chart/waterfall/hooks/use-waterfa
 import { computeWaterfall } from "@/features/chart/waterfall/utils/waterfall";
 import {
   waterfallConfig,
-  waterfallCategories,
   formatThousands,
 } from "@/features/chart/waterfall/utils/waterfall-config";
 import { cashBalance } from "@/mocks/chart-waterfall.mock";
