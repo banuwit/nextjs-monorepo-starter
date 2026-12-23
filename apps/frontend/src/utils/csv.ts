@@ -1,3 +1,5 @@
+import { downloadBlob } from "@/utils/download";
+
 type CsvValue = string | number;
 
 /** Excel menjalankan sel berawalan ini sebagai formula; `'` di depannya membuatnya teks. */
@@ -6,7 +8,8 @@ const FORMULA_START = /^'*[=+\-@\t\r\n]/;
 function escapeCsv(value: CsvValue) {
   let text = String(value);
   // Angka seperti -5 bukan formula dan tetap harus terbaca sebagai angka.
-  if (FORMULA_START.test(text) && !Number.isFinite(Number(text))) text = `'${text}`;
+  if (FORMULA_START.test(text) && !Number.isFinite(Number(text)))
+    text = `'${text}`;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
@@ -73,14 +76,8 @@ export function downloadCsv(
   header: readonly string[],
   rows: readonly CsvValue[][],
 ) {
-  const url = URL.createObjectURL(
+  downloadBlob(
+    filename,
     new Blob([toCsv(header, rows)], { type: "text/csv;charset=utf-8" }),
   );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

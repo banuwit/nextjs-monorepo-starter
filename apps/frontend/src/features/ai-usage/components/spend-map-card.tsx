@@ -80,6 +80,9 @@ type SpendMapCardProps = {
   onSelectItem: (item: SpendItem) => void;
   /** Opens the details modal for `item`. */
   onOpenDetails: (item: SpendItem) => void;
+  onExport: () => void;
+  onSetBudget: () => void;
+  onManageKeys: () => void;
   /**
    * Rows the tallest item list can have. The canvas reserves room for them so
    * the gauge and the cards do not move when the list gets shorter or longer.
@@ -98,6 +101,9 @@ export function SpendMapCard({
   onSelectGroup,
   onSelectItem,
   onOpenDetails,
+  onExport,
+  onSetBudget,
+  onManageKeys,
   itemSlots,
 }: SpendMapCardProps) {
   const canvas = useRef<HTMLDivElement>(null);
@@ -196,9 +202,13 @@ export function SpendMapCard({
               <EllipsisVerticalIcon />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>Export CSV</DropdownMenuItem>
-              <DropdownMenuItem>Set workspace budget</DropdownMenuItem>
-              <DropdownMenuItem>Manage API keys</DropdownMenuItem>
+              <DropdownMenuItem onClick={onExport}>Export CSV</DropdownMenuItem>
+              <DropdownMenuItem onClick={onSetBudget}>
+                Set workspace budget
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onManageKeys}>
+                Manage API keys
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>

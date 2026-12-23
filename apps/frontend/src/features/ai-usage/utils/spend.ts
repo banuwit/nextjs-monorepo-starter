@@ -99,7 +99,11 @@ export function tokensChange(tokens: number, workspace: SpendWorkspace) {
 }
 
 /** Where a cost stands against its monthly cap, today and at month end. */
-export function capStatus(cost: number, cap: number, workspace: SpendWorkspace) {
+export function capStatus(
+  cost: number,
+  cap: number,
+  workspace: SpendWorkspace,
+) {
   const used = cost / cap;
   const projected = projectMonth(cost, workspace) / cap;
   const outlook =
@@ -149,4 +153,35 @@ export function scopeGroupToModel(
     };
   });
   return { ...group, items };
+}
+
+export const SPEND_CSV_HEADER = [
+  "Dimension",
+  "Name",
+  "Detail",
+  "Cost (USD)",
+  "Tokens",
+  "Change (%)",
+  "Runs",
+  "Cache hit rate (%)",
+  "Monthly cap (USD)",
+];
+
+/** One row per item, most expensive first within each group. */
+export function spendCsvRows(groups: readonly SpendGroup[]) {
+  return groups.flatMap((group) =>
+    [...group.items]
+      .sort((a, b) => b.cost - a.cost)
+      .map((item) => [
+        group.label,
+        item.name,
+        item.meta,
+        Math.round(item.cost * 100) / 100,
+        Math.round(item.tokens),
+        Math.round(item.change * 100),
+        item.runs,
+        Math.round(item.cacheHitRate * 100),
+        item.monthlyCap ?? "",
+      ]),
+  );
 }
