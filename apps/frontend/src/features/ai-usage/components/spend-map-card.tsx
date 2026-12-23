@@ -142,7 +142,7 @@ export function SpendMapCard({
   return (
     <section
       aria-label="Spend map"
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
+      className="@container flex min-w-0 flex-col overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10"
     >
       <header className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div className="flex items-center gap-3">
@@ -214,13 +214,15 @@ export function SpendMapCard({
         </div>
       </header>
 
+      {/* Sized by the card, not the screen: the sidebar takes a varying share of it.
+          One column, then groups beside items, then the full map with connectors. */}
       <div
         ref={canvas}
-        className="relative grid grid-cols-1 gap-6 px-4 py-8 md:grid-cols-[minmax(13rem,1fr)_minmax(0,1.3fr)_minmax(0,1.5fr)] md:gap-x-16 md:px-8 md:py-12 lg:gap-x-24"
+        className="relative grid grid-cols-1 gap-6 px-4 py-8 @min-[45rem]:grid-cols-2 @min-[45rem]:px-8 @min-[61rem]:grid-cols-[minmax(13rem,1fr)_minmax(0,1.3fr)_minmax(0,1.5fr)] @min-[61rem]:gap-x-16 @min-[61rem]:py-12 @6xl:gap-x-24"
       >
         <svg
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden size-full overflow-visible md:block"
+          className="pointer-events-none absolute inset-0 hidden size-full overflow-visible @min-[61rem]:block"
         >
           {[
             ...paths.filter((path) => !path.active),
@@ -263,7 +265,7 @@ export function SpendMapCard({
         </svg>
 
         {/* Column 1: gauge with cost and tokens side by side */}
-        <div className="flex flex-col items-center justify-center gap-4 self-center">
+        <div className="flex flex-col items-center justify-center gap-4 self-center @min-[45rem]:col-span-full @min-[61rem]:col-span-1">
           <div ref={register(GAUGE_ID)}>
             <SpendGauge
               progress={totals.cost / workspace.budget}
@@ -324,7 +326,7 @@ export function SpendMapCard({
 
         {/* Column 2: teams, agents and API keys */}
         <div
-          className="flex flex-col justify-center gap-3"
+          className="flex flex-col gap-3 @min-[61rem]:justify-center"
           role="group"
           aria-label="Spend by"
         >
@@ -406,7 +408,7 @@ export function SpendMapCard({
 
         {/* Column 3: items of the selected dimension */}
         <div
-          className="flex flex-col justify-center gap-2 md:min-h-(--item-list-height)"
+          className="flex flex-col gap-2 @min-[45rem]:min-h-(--item-list-height) @min-[61rem]:justify-center"
           style={
             {
               "--item-list-height": `calc(${itemSlots} * ${ITEM_ROW_HEIGHT} + ${itemSlots - 1} * ${ITEM_ROW_GAP})`,
