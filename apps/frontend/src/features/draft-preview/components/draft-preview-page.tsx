@@ -22,6 +22,7 @@ import {
   draftPreviewStepForPath,
   validateDraftPreviewStep,
 } from "../schemas/draft-preview.schema";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import type { DraftPreview, DraftPreviewErrors } from "../types/draft-preview";
 import { calculateDraftPreview, formatMoney } from "../utils/draft-preview";
@@ -56,6 +57,7 @@ const steps = [
 export function DraftPreviewPage() {
   const [draftPreview, setDraftPreview] =
     useState<DraftPreview>(draftPreviewExample);
+  useUnsavedChanges(draftPreview !== draftPreviewExample);
   const [step, setStep] = useState(0);
   const [validatedSteps, setValidatedSteps] = useState<number[]>([]);
   const stepHeading = useRef<HTMLHeadingElement>(null);

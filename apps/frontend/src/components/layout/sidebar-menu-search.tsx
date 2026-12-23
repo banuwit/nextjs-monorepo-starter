@@ -1,7 +1,6 @@
 "use client";
 
 import { SearchIcon, XIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
 import type { NavigationSection } from "@/components/layout/app-navigation";
@@ -19,6 +18,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { openWindow, useWindowModeActive } from "@/components/window/window-store";
+import { useGuardedNavigate } from "@/providers/unsaved-changes-provider";
 
 /**
  * Menu sidebar dengan input pencarian yang memfilternya langsung; Enter membuka hasil
@@ -37,7 +37,7 @@ export function SidebarMenuSearch({
   const [open, setOpen] = useMenuSearchOpen();
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const router = useRouter();
+  const navigate = useGuardedNavigate();
   const windowMode = useWindowModeActive();
 
   const filtering = query.trim() !== "" && !collapsed;
@@ -48,7 +48,7 @@ export function SidebarMenuSearch({
     if (!filtering || !page) return;
     // Mode floating window: buka di window, sama seperti klik menu.
     if (windowMode) openWindow({ url: page.url, title: page.title });
-    else router.push(page.url);
+    else navigate(page.url);
     setQuery("");
   }
 

@@ -49,7 +49,15 @@ Tombol window di header (hanya `md` ke atas) menyalakan mode window: klik menu d
 - Kode ada di [components/window](../../../apps/frontend/src/components/window/). Isi window adalah iframe same-origin; `embedScript` menandai `<html data-embed="window">` sebelum paint, dan `WindowHidden` melepas shell di dalamnya.
 - `WindowBridge` menyalin Preferences induk ke dalam window, serta meneruskan ⌘/Ctrl + K dan ⌘/Ctrl + B ke induk.
 - Link menu baru di shell harus memakai [NavigationLink](../../../apps/frontend/src/components/layout/navigation-link.tsx), bukan `next/link`.
-- Menutup window meminta konfirmasi bila halaman di dalamnya memakai [useUnsavedChanges](../../../apps/frontend/src/hooks/use-unsaved-changes.ts). Pasang hook itu di setiap halaman yang punya isian belum disimpan; hook yang sama menahan reload browser.
+- Menutup window meminta konfirmasi bila halaman di dalamnya memakai [useUnsavedChanges](../../../apps/frontend/src/hooks/use-unsaved-changes.ts). Pasang hook itu di setiap halaman yang punya isian belum disimpan; hook yang sama menahan reload browser dan perpindahan halaman.
+
+### Isian yang belum disimpan
+
+`UnsavedChangesProvider` di layout backoffice menampilkan "Buang perubahan?" sebelum klik link atau pilihan ⌘K meninggalkan halaman yang memakai `useUnsavedChanges`. Tab baru, unduhan, menu yang membuka floating window, dan perubahan query di halaman yang sama tidak ditahan. Tombol Back/Forward browser juga tidak tertahan (batasan App Router).
+
+- Pindah halaman lewat kode yang bisa membuang isian memakai `useGuardedNavigate()`, bukan `router.push`. Setelah simpan berhasil, tetap pakai `router.push`.
+- Dialog form memakai `useConfirmClose` dari [discard-changes-dialog.tsx](../../../apps/frontend/src/components/discard-changes-dialog.tsx) untuk Escape, klik di luar, ×, dan Batal. Jangan menyalin dialog konfirmasinya. Bila halaman di belakang dialog juga bisa punya isian, kirim `dirty` milik form sebagai argumen kedua.
+- Panel detail di samping kanvas (`/structure`, `/process`) memeriksa `hasUnsavedChanges(window)` sebelum pilihan berganti, lalu memakai `DiscardChangesDialog`.
 - `AppMultiSidebarPanel` memakai susunan elemen yang sama di semua gaya sidebar. Jangan dibuat bercabang: ganti gaya akan memuat ulang halaman dan isi window.
 - Header CSP/`X-Frame-Options` yang melarang iframe same-origin akan mematikan fitur ini.
 

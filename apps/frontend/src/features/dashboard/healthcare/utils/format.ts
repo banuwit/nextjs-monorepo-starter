@@ -1,3 +1,5 @@
+import type { Delta, DeltaSentiment } from "../types/dashboard";
+
 export const integer = new Intl.NumberFormat("en-US");
 
 const longDate = new Intl.DateTimeFormat("en-US", {
@@ -20,4 +22,23 @@ export function initials(name: string) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+/** Percentage change against `previous`; undefined when there is nothing to compare. */
+export function percentDelta(
+  current: number,
+  previous: number,
+  upSentiment: DeltaSentiment,
+): Delta | undefined {
+  if (!previous) return undefined;
+  const change = Math.round((current / previous - 1) * 100);
+  if (change === 0)
+    return { value: "0%", direction: "flat", sentiment: "neutral" };
+  return change > 0
+    ? { value: `+${change}%`, direction: "up", sentiment: upSentiment }
+    : {
+        value: `${change}%`,
+        direction: "down",
+        sentiment: upSentiment === "good" ? "bad" : "neutral",
+      };
 }

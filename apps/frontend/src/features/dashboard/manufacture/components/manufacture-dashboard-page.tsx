@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils";
 import { manufactureMetrics } from "@/mocks/dashboard-manufacture.mock";
 
 import { useMachineLive } from "../hooks/use-machine-live";
-import type { KpiItem } from "../types/dashboard";
 import { formatLongDate } from "../utils/format";
 import { KpiStrip } from "./kpi-strip";
 import { ManufactureDowntimePareto } from "./manufacture-downtime-pareto";
@@ -25,8 +24,6 @@ const clockFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Asia/Jakarta",
 });
 
-const BASE_THROUGHPUT = 412;
-
 export function ManufactureDashboardPage({
   today,
   hour,
@@ -39,12 +36,6 @@ export function ManufactureDashboardPage({
   now: number;
 }) {
   const live = useMachineLive(now);
-  const throughput = Math.round(BASE_THROUGHPUT + live.extraUnits);
-  const metrics: KpiItem[] = manufactureMetrics.map((item) =>
-    item.label === "Throughput"
-      ? { ...item, value: `${throughput} units/hr` }
-      : item,
-  );
 
   return (
     <AppBody>
@@ -87,7 +78,7 @@ export function ManufactureDashboardPage({
         </Button>
       </PageHeading>
 
-      <KpiStrip label="Shift metrics" items={metrics} />
+      <KpiStrip label="Shift metrics" items={manufactureMetrics} />
 
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
         <ManufactureOee />

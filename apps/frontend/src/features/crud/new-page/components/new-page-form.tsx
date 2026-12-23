@@ -49,6 +49,7 @@ export function NewPageForm(props: CrudFormProps<NewPageExample>) {
       {...props}
       schema={crudSchemas.parameters}
       fields={fields}
+      submitLabel={props.record ? undefined : "Tambah parameter"}
       defaults={{
         key: "",
         value: "",

@@ -10,15 +10,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -31,12 +22,8 @@ import {
   newPageCsvHeader,
   newPageCsvRows,
   newPageCsvTemplate,
-  parseNewPageCsv,
 } from "../utils/new-page-csv";
-
-type Outcome =
-  | { ok: true; created: number; updated: number }
-  | { ok: false; errors: string[] };
+import { NewPageImportDialog } from "./new-page-import-dialog";
 
 export function NewPageDataActions({
   data,
@@ -52,32 +39,9 @@ export function NewPageDataActions({
   commit: (change: CrudExampleChange) => boolean;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
-  // Disimpan setelah dialog ditutup agar isinya tidak hilang selama animasi.
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
-
-  async function importFile(file: File) {
-    let result: Outcome;
-    try {
-      const parsed = parseNewPageCsv(
-        await file.text(),
-        data,
-        new Date().toISOString(),
-      );
-      result =
-        !parsed.ok || commit({ type: "import", records: parsed.records })
-          ? parsed
-          : {
-              ok: false,
-              errors: ["Data belum tersimpan. Lihat pesan di atas daftar."],
-            };
-    } catch {
-      result = { ok: false, errors: ["File tidak dapat dibaca."] };
-    }
-    setOutcome(result);
-    setOpen(true);
-  }
+  // Dialog dipasang ulang setiap dibuka, agar mulai dari langkah pertama.
+  const [session, setSession] = useState(0);
 
   return (
     <>
@@ -101,9 +65,14 @@ export function NewPageDataActions({
             <FileSpreadsheetIcon />
             Unduh template
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => fileInput.current?.click()}>
+          <DropdownMenuItem
+            onClick={() => {
+              setSession(session + 1);
+              setOpen(true);
+            }}
+          >
             <UploadIcon />
-            Import CSV
+            Import data
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={rows.length === 0}
@@ -116,43 +85,14 @@ export function NewPageDataActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <input
-        ref={fileInput}
-        type="file"
-        accept=".csv,text/csv"
-        aria-label="File CSV untuk import"
-        className="hidden"
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          // Dikosongkan agar file yang sama bisa dipilih lagi setelah diperbaiki.
-          event.target.value = "";
-          if (file) void importFile(file);
-        }}
+      <NewPageImportDialog
+        key={session}
+        open={open}
+        onOpenChange={setOpen}
+        finalFocus={trigger}
+        data={data}
+        commit={commit}
       />
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md" finalFocus={trigger}>
-          <DialogHeader>
-            <DialogTitle>
-              {outcome?.ok ? "Import selesai" : "Import gagal"}
-            </DialogTitle>
-            <DialogDescription>
-              {outcome?.ok
-                ? `${outcome.created} data ditambahkan, ${outcome.updated} diperbarui.`
-                : "Tidak ada data yang disimpan. Perbaiki lalu import lagi."}
-            </DialogDescription>
-          </DialogHeader>
-          {outcome && !outcome.ok && (
-            <ul className="max-h-64 list-disc space-y-1 overflow-y-auto ps-5 text-sm text-destructive">
-              {outcome.errors.map((error) => (
-                <li key={error}>{error}</li>
-              ))}
-            </ul>
-          )}
-          <DialogFooter>
-            <DialogClose render={<Button />}>Tutup</DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

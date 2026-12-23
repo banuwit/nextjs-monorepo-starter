@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { fieldErrors, vanDraftSchema, type FieldErrors } from "../schemas/map-delivery.schema";
 import type { FleetState, Powertrain, Van, VanBody, VanDraft } from "../types/map-delivery";
 import { bodyLabels, powertrainLabels } from "../utils/map-delivery";
@@ -101,7 +103,13 @@ function VanForm({
     capacity: van?.capacity ?? 120,
   });
   const [errors, setErrors] = useState<FieldErrors<VanDraft>>({});
-  const patch = (value: Partial<VanDraft>) => setDraft((current) => ({ ...current, ...value }));
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
+  const { requestClose, confirmDialog } = useConfirmClose(onClose, dirty);
+  const patch = (value: Partial<VanDraft>) => {
+    setDirty(true);
+    setDraft((current) => ({ ...current, ...value }));
+  };
 
   function submit() {
     const parsed = vanDraftSchema.safeParse(draft);
@@ -113,7 +121,7 @@ function VanForm({
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
+    <Dialog open onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{van ? `Edit ${van.name}` : "Add a van"}</DialogTitle>
@@ -193,9 +201,10 @@ function VanForm({
           </Field>
         </FieldGroup>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={submit}>{van ? "Save changes" : "Add van"}</Button>
         </DialogFooter>
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, use, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
@@ -28,6 +35,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+/** Kelipatan 12, agar baris kartu terakhir penuh di grid 2, 3, maupun 4 kolom. */
+const GALLERY_PAGE_SIZE = 12;
+const GALLERY_PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
 export type CrudColumn<T> = {
   key: string;
@@ -37,13 +49,16 @@ export type CrudColumn<T> = {
   width?: number;
 };
 
+/** `trigger` menerima fokus kembali; item menu sudah hilang saat dialognya ditutup. */
+type RowAction<T> = (row: T, trigger: HTMLElement | null) => void;
+
 type CrudListActions = {
   label: (row: { id: string }) => string;
   basePath?: string;
   actionsMenu: boolean;
-  onView: (row: { id: string }) => void;
-  onEdit: (row: { id: string }) => void;
-  onDelete: (row: { id: string }) => void;
+  onView: RowAction<{ id: string }>;
+  onEdit: RowAction<{ id: string }>;
+  onDelete: RowAction<{ id: string }>;
   menuItems?: (row: { id: string }) => ReactNode;
 };
 
@@ -52,6 +67,7 @@ const CrudListActionsContext = createContext<CrudListActions | null>(null);
 
 function CrudRowActions({ row }: { row: { id: string } }) {
   const actions = use(CrudListActionsContext);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   if (!actions) return null;
   const { label, basePath, actionsMenu, onView, onEdit, onDelete, menuItems } =
     actions;
@@ -59,6 +75,7 @@ function CrudRowActions({ row }: { row: { id: string } }) {
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
+          ref={menuTrigger}
           render={
             <Button
               variant="ghost"
@@ -89,11 +106,15 @@ function CrudRowActions({ row }: { row: { id: string } }) {
               </>
             ) : (
               <>
-                <DropdownMenuItem onClick={() => onView(row)}>
+                <DropdownMenuItem
+                  onClick={() => onView(row, menuTrigger.current)}
+                >
                   <EyeIcon />
                   Detail
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => onEdit(row)}>
+                <DropdownMenuItem
+                  onClick={() => onEdit(row, menuTrigger.current)}
+                >
                   <PencilIcon />
                   Edit
                 </DropdownMenuItem>
@@ -107,7 +128,10 @@ function CrudRowActions({ row }: { row: { id: string } }) {
             </>
           )}
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive" onClick={() => onDelete(row)}>
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => onDelete(row, menuTrigger.current)}
+          >
             <Trash2Icon />
             Hapus
           </DropdownMenuItem>
@@ -125,6 +149,7 @@ function CrudRowActions({ row }: { row: { id: string } }) {
             nativeButton={false}
             render={<Link href={`${basePath}/${row.id}`} />}
             aria-label={`Detail ${label(row)}`}
+            title="Detail"
           >
             <EyeIcon />
           </Button>
@@ -134,6 +159,7 @@ function CrudRowActions({ row }: { row: { id: string } }) {
             nativeButton={false}
             render={<Link href={`${basePath}/${row.id}/edit`} />}
             aria-label={`Edit ${label(row)}`}
+            title="Edit"
           >
             <PencilIcon />
           </Button>
@@ -143,16 +169,18 @@ function CrudRowActions({ row }: { row: { id: string } }) {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => onView(row)}
+            onClick={(event) => onView(row, event.currentTarget)}
             aria-label={`Detail ${label(row)}`}
+            title="Detail"
           >
             <EyeIcon />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => onEdit(row)}
+            onClick={(event) => onEdit(row, event.currentTarget)}
             aria-label={`Edit ${label(row)}`}
+            title="Edit"
           >
             <PencilIcon />
           </Button>
@@ -161,8 +189,9 @@ function CrudRowActions({ row }: { row: { id: string } }) {
       <Button
         variant="ghost"
         size="icon"
-        onClick={() => onDelete(row)}
+        onClick={(event) => onDelete(row, event.currentTarget)}
         aria-label={`Hapus ${label(row)}`}
+        title="Hapus"
       >
         <Trash2Icon />
       </Button>
@@ -186,6 +215,7 @@ export function CrudList<T extends { id: string }>({
   filtersActive = false,
   moreFilters,
   moreFiltersActive = 0,
+  resetPageKey,
   pagination = "simple",
   defaultPageSize,
   pageSizeOptions,
@@ -193,15 +223,17 @@ export function CrudList<T extends { id: string }>({
   galleryCard,
   toolbarActions,
   cardHeader,
+  searchPlaceholder,
+  pinFirstColumn = false,
 }: {
   title: string;
   rows: T[];
   columns: CrudColumn<T>[];
   loading: boolean;
   label: (row: T) => string;
-  onView: (row: T) => void;
-  onEdit: (row: T) => void;
-  onDelete: (row: T) => void;
+  onView: RowAction<T>;
+  onEdit: RowAction<T>;
+  onDelete: RowAction<T>;
   basePath?: string;
   /** Pin kolom Aksi di kanan, berguna saat daftar menyempit oleh panel inline. */
   pinActions?: boolean;
@@ -215,6 +247,8 @@ export function CrudList<T extends { id: string }>({
   moreFilters?: ReactNode;
   /** Jumlah filter aktif di `moreFilters`: badge di tombol dan teks daftar kosong. */
   moreFiltersActive?: number;
+  /** State filter fitur: daftar kembali ke halaman 1 saat nilainya berganti. */
+  resetPageKey?: unknown;
   /** Gaya pagination; default "simple". */
   pagination?: "simple" | "advance";
   /** Jumlah baris awal per halaman; default `PAGE_SIZE` grid. */
@@ -225,13 +259,20 @@ export function CrudList<T extends { id: string }>({
   rowMenuItems?: (row: T) => ReactNode;
   /**
    * Menambah tombol Tabel/Grid di toolbar. Menerima baris dan tombol aksinya, mengembalikan
-   * satu kartu. Pencarian, filter, urutan, dan pagination sama dengan tabel.
+   * satu kartu. Pencarian, filter, dan urutan sama dengan tabel; tiap halaman berisi 12 kartu.
    */
   galleryCard?: (row: T, actions: ReactNode) => ReactNode;
   /** Tombol di kanan toolbar. */
   toolbarActions?: ReactNode;
   /** Bar di tepi atas kartu daftar, di atas toolbar. */
   cardHeader?: ReactNode;
+  /** Placeholder pencarian; default `Cari <label kolom pertama>...`. */
+  searchPlaceholder?: string;
+  /**
+   * Pin kolom No dan kolom pertama di kiri agar tetap terlihat saat tabel digulir ke
+   * samping. Tidak berlaku di mobile: kolom terpin akan menutup hampir seluruh layar.
+   */
+  pinFirstColumn?: boolean;
 }) {
   const [view, setView] = useState("table");
   const gridColumns = useMemo<ColumnDef<DataGridFeatures, T>[]>(
@@ -283,6 +324,9 @@ export function CrudList<T extends { id: string }>({
   );
   const hasFilters = filtersActive || moreFiltersActive > 0;
   const searchColumn = columns[0];
+  const isMobile = useIsMobile();
+  const pinStart = pinFirstColumn && !isMobile && !!searchColumn;
+  const gallery = !!galleryCard && view === "gallery";
   const actions = {
     basePath,
     actionsMenu,
@@ -304,6 +348,8 @@ export function CrudList<T extends { id: string }>({
         <CardContent className="min-w-0">
           <CrudListActionsContext value={actions}>
             <DataGridClient
+              // Pin awal hanya dibaca saat mount: pasang ulang saat berganti ke/dari mobile.
+              key={pinStart ? "pinned" : "unpinned"}
               columns={gridColumns}
               data={rows}
               getRowId={(row) => row.id}
@@ -313,7 +359,9 @@ export function CrudList<T extends { id: string }>({
                       searches: [
                         {
                           key: searchColumn.key,
-                          placeholder: `Cari ${searchColumn.label.toLowerCase()}...`,
+                          placeholder:
+                            searchPlaceholder ??
+                            `Cari ${searchColumn.label.toLowerCase()}...`,
                         },
                       ],
                     }
@@ -322,6 +370,7 @@ export function CrudList<T extends { id: string }>({
               filterSlot={filterSlot}
               moreFilterSlot={moreFilters}
               moreFilterSlotActive={moreFiltersActive}
+              resetPageKey={resetPageKey}
               actions={
                 <>
                   {galleryCard && (
@@ -355,7 +404,7 @@ export function CrudList<T extends { id: string }>({
                 </>
               }
               renderBody={
-                galleryCard && view === "gallery"
+                gallery
                   ? (galleryRows) => (
                       <ul
                         aria-label={`Grid ${title}`}
@@ -372,12 +421,14 @@ export function CrudList<T extends { id: string }>({
               }
               loading={loading}
               pagination={pagination}
-              defaultPageSize={defaultPageSize}
-              pageSizeOptions={pageSizeOptions}
+              defaultPageSize={gallery ? GALLERY_PAGE_SIZE : defaultPageSize}
+              pageSizeOptions={
+                gallery ? GALLERY_PAGE_SIZE_OPTIONS : pageSizeOptions
+              }
               showVisibilityToggle={false}
               showHeaderVisibilityToggle={false}
               defaultColumnPinning={{
-                start: [],
+                start: pinStart ? ["no", searchColumn.key] : [],
                 end: pinActions ? ["actions"] : [],
               }}
               emptyTitle={

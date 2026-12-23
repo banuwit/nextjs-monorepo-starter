@@ -9,13 +9,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { StatusTone } from "../types/dashboard";
+import type { KpiItem, StatusTone } from "../types/dashboard";
 import type {
   HealthcareBedState,
   HealthcareDoctorStatus,
   HealthcareFlowPoint,
   HealthcareQueueStatus,
 } from "../types/healthcare";
+import { integer, percentDelta } from "./format";
 
 type Style = { tone: StatusTone; icon: LucideIcon; label: string };
 
@@ -83,6 +84,22 @@ export function summarizeFlow(
     return point;
   });
   return { visible, arrivals, seen, waiting: Math.max(arrivals - seen, 0) };
+}
+
+/** Arrivals so far, against the same hour yesterday. */
+export function patientsTodayKpi(
+  today: readonly HealthcareFlowPoint[],
+  yesterday: readonly HealthcareFlowPoint[],
+  hour: number,
+): KpiItem {
+  const { arrivals } = summarizeFlow(today, hour);
+  const before = summarizeFlow(yesterday, hour).arrivals;
+  return {
+    label: "Patients today",
+    value: integer.format(arrivals),
+    delta: percentDelta(arrivals, before, "neutral"),
+    context: `vs ${integer.format(before)} by this hour yesterday`,
+  };
 }
 
 export function currentHourLabel(

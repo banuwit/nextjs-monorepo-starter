@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CrudDialog } from "@/components/crud/crud-dialog";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -42,6 +43,7 @@ export function EventFormDialog({
 }) {
   const [value, setValue] = useState(initialValue);
   useUnsavedChanges(value !== initialValue);
+  const { requestClose, confirmDialog } = useConfirmClose(onClose);
   const [errors, setErrors] = useState<
     Partial<Record<keyof EventForm, string>>
   >({});
@@ -49,7 +51,7 @@ export function EventFormDialog({
     <CrudDialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) requestClose();
       }}
       title="Add event"
       description="Create an event in your calendar. Demo changes last until this page is reloaded."
@@ -180,13 +182,14 @@ export function EventFormDialog({
             </Field>
           ))}
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onClose}>
+            <Button type="button" variant="outline" onClick={requestClose}>
               Cancel
             </Button>
             <Button type="submit">Save event</Button>
           </div>
         </FieldGroup>
       </form>
+      {confirmDialog}
     </CrudDialog>
   );
 }

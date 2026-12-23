@@ -84,12 +84,15 @@ export function CrudForm<T extends CrudRecord>({
   layout = "default",
   heading,
   fieldsClassName,
+  submitLabel,
 }: CrudFormProps<T> & {
   defaults: Omit<T, keyof CrudRecord>;
   fields: CrudField<T>[];
   schema: z.ZodType<T>;
   /** Layout for the field list, e.g. a two-column grid on full pages. */
   fieldsClassName?: string;
+  /** Text of the save button; default depends on `layout` and on create or edit. */
+  submitLabel?: string;
 }) {
   const formId = useId();
   const [original] = useState(record);
@@ -114,13 +117,14 @@ export function CrudForm<T extends CrudRecord>({
       </Button>
       <Button type="submit" disabled={pending}>
         {pending && <Spinner data-icon="inline-start" />}
-        {layout === "panel"
-          ? "Simpan"
-          : record
-            ? "Simpan perubahan"
-            : layout === "sheet"
-              ? "Tambah"
-              : "Simpan"}
+        {submitLabel ??
+          (layout === "panel"
+            ? "Simpan"
+            : record
+              ? "Simpan perubahan"
+              : layout === "sheet"
+                ? "Tambah"
+                : "Simpan")}
       </Button>
     </>
   );

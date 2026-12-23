@@ -44,6 +44,7 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   summary={<Ringkasan />}           // opsional, di antara judul dan daftar
   filterSlot={<SelectFilter … />}   // opsional; fitur menyaring `rows` sendiri
   filtersActive={boolean}           // teks daftar kosong saat filter aktif
+  resetPageKey={filters}            // opsional; nilai filter fitur (string/number atau referensi stabil), kembali ke halaman 1 saat berubah
   moreFilters={<DateRangeFilter … />} // opsional; baris filter kedua di balik tombol ikon filter
   moreFiltersActive={number}        // jumlah filter aktif di moreFilters (badge tombol)
   pagination="simple" | "advance"   // default simple; dengan defaultPageSize, pageSizeOptions
@@ -51,17 +52,19 @@ Komponen di `components/crud/` tidak boleh mengimpor `@/features/*`, `@/mocks/*`
   rowMenuItems={(row) => <DropdownMenuItem />} // opsional; di antara Edit dan Hapus, hanya pola page/dialog
   galleryCard={(row, actions) => <Kartu />}    // opsional; menambah tombol Tabel/Grid
   cardHeader={<h2 />}               // opsional; bar di tepi atas kartu daftar
+  searchPlaceholder="Cari key..."   // opsional; default `Cari <label kolom pertama>...`
+  pinFirstColumn                    // opsional; kolom No dan kolom pertama tetap terlihat saat digulir ke samping (tidak di mobile)
   embedded                          // opsional; untuk dipasang di dalam halaman lain
 />
 ```
 
 - `onSave`/`onDelete` mengembalikan `true` bila berhasil. Bila `false`, panel tetap terbuka dan pesan diambil dari `error`.
 - `expectedUpdatedAt` dipakai untuk deteksi konflik (data berubah di tab lain).
-- Import CSV milik fitur, bukan komponen global. Contoh: `new-page-data-actions.tsx` dan `utils/new-page-csv.ts` di `/crud/new-page` (template, validasi per baris, satu baris salah membatalkan semua). Baca dan tulis file dengan `parseCsv`/`downloadCsv` dari `src/utils/csv.ts`; `toCsv` mengubah isian berawalan `=`, `+`, `-`, atau `@` menjadi teks agar tidak dijalankan Excel sebagai formula.
+- Import data milik fitur, bukan komponen global. Contoh: `new-page-import-dialog.tsx` dan `utils/new-page-csv.ts` di `/crud/new-page` (template, file CSV atau tempel dari spreadsheet, pratinjau dengan kesalahan per baris, laporan kesalahan yang bisa diperbaiki lalu di-import lagi). Satu baris salah menahan seluruh import. Baca dan tulis file dengan `parseCsv`/`downloadCsv` dari `src/utils/csv.ts`; `toCsv` mengubah isian berawalan `=`, `+`, `-`, atau `@` menjadi teks agar tidak dijalankan Excel sebagai formula.
 - `embedded` menghilangkan `AppBody` dan judul halaman, dan memindahkan Add New serta `headerActions` ke toolbar daftar. Halaman pemakainya menyediakan `AppBody` dan `PageHeading`. Tidak tersedia untuk pola `inline`. Contoh: `/crud/tabs`.
-- Tampilan Grid (`galleryCard`) memakai pencarian, filter, urutan, dan pagination yang sama dengan tabel; pilihannya tidak disimpan. `actions` adalah tombol aksi baris dan harus dirender di kartu. Contoh: `/crud/new-page`.
+- Tampilan Grid (`galleryCard`) memakai pencarian, filter, dan urutan yang sama dengan tabel, dengan 12 kartu per halaman (pilihan 12/24/48/96); pilihannya tidak disimpan. `actions` adalah tombol aksi baris dan harus dirender di kartu. Contoh: `/crud/new-page`.
 - `form` menerima `CrudFormProps<T>` (`layout`, `heading`, `record`, `onSave`, `onCancel`, `onDirty`, `error`). Teruskan semuanya ke `CrudForm` agar perilaku dirty/discard dan layout panel tetap bekerja.
-- `CrudForm` menerima `schema`, `fields` (`text`, `email`, `password`, `number`, `date`, `textarea`, `select`, `multiselect`, `boolean`), dan `defaults` tanpa `id`/`createdAt`/`updatedAt`. Opsi field: `dependsOn` (select bertingkat lewat `parent` opsi), `showIf`, `section` (judul kelompok di atas field; pasang pada field yang selalu tampil, bukan yang memakai `showIf`), `readOnly`, `wide` (lebar penuh di grid `fieldsClassName`), `format: "hex-color"`, `allowCustom` (multiselect). `select` memakai `FormSelect`, `date` memakai `FormDatePicker`, `multiselect` memakai `CrudSortableOptions` (disimpan sebagai string dipisah koma). Layout `sheet`/`dialog` (diteruskan `CrudResource`) menjaga footer tetap terlihat; `CrudDialog` menerima `wide` (`true`/`"xl"`) dan `fixedFrame`. Bila form butuh UI yang tidak tercakup `fields`, buat form fitur sendiri yang tetap memenuhi `CrudFormProps<T>`.
+- `CrudForm` menerima `schema`, `fields` (`text`, `email`, `password`, `number`, `date`, `textarea`, `select`, `multiselect`, `boolean`), dan `defaults` tanpa `id`/`createdAt`/`updatedAt`. Opsi field: `dependsOn` (select bertingkat lewat `parent` opsi), `showIf`, `section` (judul kelompok di atas field; pasang pada field yang selalu tampil, bukan yang memakai `showIf`), `readOnly`, `wide` (lebar penuh di grid `fieldsClassName`), `format: "hex-color"`, `allowCustom` (multiselect). `select` memakai `FormSelect`, `date` memakai `FormDatePicker`, `multiselect` memakai `CrudSortableOptions` (disimpan sebagai string dipisah koma). `submitLabel` mengganti teks tombol simpan. Layout `sheet`/`dialog` (diteruskan `CrudResource`) menjaga footer tetap terlihat; `CrudDialog` menerima `wide` (`true`/`"xl"`) dan `fixedFrame`. Bila form butuh UI yang tidak tercakup `fields`, buat form fitur sendiri yang tetap memenuhi `CrudFormProps<T>`.
 
 ## Struktur file contoh
 
@@ -110,7 +113,7 @@ Semua route memakai satu kelompok fitur `crud` (satu subfitur per pola, ditambah
 4. **Sumber data (hook).** Kontrak hook: `{ data, ready, error, reload, commit }`. Saat ini contoh memakai hook mock di `src/mocks/`; saat API tersedia, buat `features/<resource>/hooks/use-<resource>.ts` berbasis TanStack Query yang memanggil `lib/api/endpoints/<resource>.ts`, lalu ganti sumber data tanpa mengubah komponen.
 5. **Form.** `components/<resource>-form.tsx`: definisikan `fields` dan bungkus `CrudForm` dengan `schema` dan `defaults`.
 6. **Daftar.** `components/<resource>-page.tsx` (`"use client"`): definisikan `columns` dan render `CrudResource` dengan pola terpilih. Kolom dengan `render` JSX tetap di `components/`; helper murni (format, mapper) di `utils/`.
-7. **Pola page saja.** Buat `components/<resource>-record-page.tsx` dengan `CrudPage` untuk mode `create`/`view`/`edit`, mengikuti `NewPageRecordPage`: guard `useUnsavedChanges(dirty)`, konfirmasi buang perubahan, state loading (`Skeleton`), tombol kembali (`backHref` + `onBack` yang memanggil `preventDefault()` saat dirty), data tidak ditemukan (`Empty`), error + tombol muat ulang, lalu `router.push` ke detail setelah simpan.
+7. **Pola page saja.** Buat `components/<resource>-record-page.tsx` dengan `CrudPage` untuk mode `create`/`view`/`edit`, mengikuti `NewPageRecordPage`: guard `useUnsavedChanges(dirty)` (klik link, termasuk tombol kembali dari `backHref`, otomatis meminta konfirmasi), tombol Batal memakai `useGuardedNavigate()`, state loading (`Skeleton`), data tidak ditemukan (`Empty`), error + tombol muat ulang, lalu `router.push` ke detail setelah simpan.
 8. **Route.** `page.tsx` tipis dengan `metadata`; untuk `[id]`, `await params` lalu render dengan `key={id}`.
 9. **Navigasi.** Daftarkan di `components/layout/app-navigation.tsx` dan `menu-search-tree.ts`.
 10. **Verifikasi.** `pnpm --filter frontend check-types` dan `pnpm --filter frontend lint`, lalu cek manual: tambah, lihat, edit, hapus, validasi field, konfirmasi buang perubahan, konflik antar-tab, keyboard/fokus, mobile, light/dark.
@@ -121,6 +124,7 @@ Semua route memakai satu kelompok fitur `crud` (satu subfitur per pola, ditambah
 - Konfirmasi sebelum hapus; konfirmasi sebelum menutup form yang dirty. Tombol "Add New" tidak bergantung pada status `ready` (tidak berkedip nonaktif saat load pertama); ia hanya dinonaktifkan saat panel terbuka pada pola `dialog`/`sheet`. Pada pola `inline` tombol tetap aktif saat panel terbuka dan mengganti isi panel dengan form tambah (dengan konfirmasi buang perubahan bila form dirty).
 - Hapus tidak optimistis tanpa feedback; kegagalan ditampilkan lewat `error` dengan tombol "Coba muat ulang".
 - Fokus dikembalikan ke pemicu setelah dialog/sheet/panel ditutup; aksi baris memiliki `aria-label` berisi `label(row)`.
+- Pola inline: aksi baris lain saat form dirty meminta konfirmasi, lalu membuka baris yang dipilih. Menghapus record yang sedang terbuka menutup panelnya.
 - Pola inline: panel `md:w-[min(28rem,45cqw)]` di kanan, menggantikan daftar di mobile, dan animasi menghormati reduced motion.
 - Teks UI CRUD berbahasa Indonesia, mengikuti contoh.
 

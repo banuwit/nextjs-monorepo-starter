@@ -18,20 +18,20 @@ export const financeMetrics = [
   {
     label: "Available cash",
     value: "$12,840",
-    delta: { value: "+3.2%", direction: "up", sentiment: "good" },
+    delta: { value: "+3.3%", direction: "up", sentiment: "good" },
     context: "$410 above your 30-day average",
   },
   {
     label: "Spent this month",
     value: "$2,140",
-    delta: { value: "+6.1%", direction: "up", sentiment: "bad" },
-    context: "$124 more than September",
+    delta: { value: "+6.2%", direction: "up", sentiment: "bad" },
+    context: "$124 more than last month",
   },
   {
     label: "Savings rate",
-    value: "28%",
+    value: "68.2%",
     delta: { value: "+2.4 pts", direction: "up", sentiment: "good" },
-    context: "up from 25.6%",
+    context: "up from 65.8%",
   },
 ] as const satisfies readonly KpiItem[];
 
@@ -53,13 +53,23 @@ export const financeSpending = [
   { day: "Sun", thisWeek: 280, lastWeek: 300 },
 ] as const;
 
-export const financeBills = [
-  { name: "Claude Pro", category: "Software", amount: 20, due: "2026-10-30", autopay: true },
-  { name: "Electricity", category: "Utilities", amount: 145, due: "2026-11-01", autopay: true },
-  { name: "Resend Pro Team", category: "Software", amount: 80, due: "2026-11-03", autopay: false },
-  { name: "Apartment rent", category: "Housing", amount: 1_000, due: "2026-11-05", autopay: false },
-  { name: "Linear Plus", category: "Software", amount: 14, due: "2026-11-08", autopay: true },
+/** ISO day `n` days after `today` (an ISO timestamp at noon UTC). */
+function daysFrom(today: string, n: number) {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+const bills = [
+  { name: "Claude Pro", category: "Software", amount: 20, dueIn: 1, autopay: true },
+  { name: "Electricity", category: "Utilities", amount: 145, dueIn: 3, autopay: true },
+  { name: "Resend Pro Team", category: "Software", amount: 80, dueIn: 5, autopay: false },
+  { name: "Apartment rent", category: "Housing", amount: 1_000, dueIn: 7, autopay: false },
+  { name: "Linear Plus", category: "Software", amount: 14, dueIn: 10, autopay: true },
 ] as const;
+
+export const financeBills = (today: string) =>
+  bills.map(({ dueIn, ...bill }) => ({ ...bill, due: daysFrom(today, dueIn) }));
 
 export type FinanceTransaction = {
   id: string;
@@ -69,16 +79,22 @@ export type FinanceTransaction = {
   amount: number;
 };
 
-export const financeTransactions: FinanceTransaction[] = [
-  { id: "t8", name: "Salary", category: "Income", date: "2026-10-28", amount: 4_560 },
-  { id: "t7", name: "Whole Foods", category: "Groceries", date: "2026-10-27", amount: -86.5 },
-  { id: "t6", name: "Northwind Studio", category: "Freelance", date: "2026-10-25", amount: 1_412 },
-  { id: "t5", name: "City Utilities", category: "Utilities", date: "2026-10-24", amount: -145 },
-  { id: "t4", name: "Blue Bottle Coffee", category: "Dining", date: "2026-10-23", amount: -12.4 },
-  { id: "t3", name: "Uber", category: "Transport", date: "2026-10-22", amount: -23.8 },
-  { id: "t2", name: "Vanguard dividend", category: "Investments", date: "2026-10-20", amount: 765 },
-  { id: "t1", name: "Uniqlo", category: "Shopping", date: "2026-10-19", amount: -64.9 },
+const transactions = [
+  { id: "t8", name: "Salary", category: "Income", daysAgo: 1, amount: 4_560 },
+  { id: "t7", name: "Whole Foods", category: "Groceries", daysAgo: 2, amount: -86.5 },
+  { id: "t6", name: "Northwind Studio", category: "Freelance", daysAgo: 4, amount: 1_412 },
+  { id: "t5", name: "City Utilities", category: "Utilities", daysAgo: 5, amount: -145 },
+  { id: "t4", name: "Blue Bottle Coffee", category: "Dining", daysAgo: 6, amount: -12.4 },
+  { id: "t3", name: "Uber", category: "Transport", daysAgo: 7, amount: -23.8 },
+  { id: "t2", name: "Vanguard dividend", category: "Investments", daysAgo: 9, amount: 765 },
+  { id: "t1", name: "Uniqlo", category: "Shopping", daysAgo: 10, amount: -64.9 },
 ];
+
+export const financeTransactions = (today: string): FinanceTransaction[] =>
+  transactions.map(({ daysAgo, ...transaction }) => ({
+    ...transaction,
+    date: daysFrom(today, -daysAgo),
+  }));
 
 export const financeRecipients = [
   { id: "ar", name: "Aisha Rahman" },

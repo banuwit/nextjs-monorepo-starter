@@ -13,7 +13,7 @@ export const spendWorkspace: SpendWorkspace = {
   daysInMonth: 31,
   previousMonthLabel: "Sep",
   budget: 1600,
-  previous: { cost: 1104, tokens: 241_000_000, runs: 19_800 },
+  previous: { days: 30, tokens: 168_000_000 },
   updatedAt: "Updated Oct 30, 08:15",
 };
 
@@ -52,7 +52,7 @@ const models: SpendItem[] = [
     monthlyCap: null,
     seed: 1,
     summary:
-      "Runs here average $0.105, 22% above the $0.086 workspace average. Code Reviewer moved its long-context reviews to this model on Oct 9.",
+      "Runs here average $0.121, close to the $0.123 workspace average. Code Reviewer moved its long-context reviews to this model on Oct 9.",
     recommendations: [
       {
         id: "cache-system-prompt",
@@ -67,7 +67,7 @@ const models: SpendItem[] = [
         kind: "cap",
         title: "No monthly cap on the largest model",
         detail:
-          "At the current pace it reaches $426 by Oct 31. A $650 cap would flag it a week early.",
+          "At the current pace it reaches $491 by Oct 31. A $450 cap would have flagged it on Oct 29.",
       },
     ],
   }),

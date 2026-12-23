@@ -130,6 +130,8 @@ export function useCheckout(initialItems: CheckoutItem[] = checkout.items) {
     setItems((current) => current.filter((item) => item.id !== id));
   };
 
+  const restoreItems = () => setItems(initialItems);
+
   const reset = () => {
     setStep("customer");
     setForm(checkout.defaults);
@@ -150,6 +152,7 @@ export function useCheckout(initialItems: CheckoutItem[] = checkout.items) {
     promo,
     accountNotice,
     placed,
+    dirty: !placed && form !== checkout.defaults,
     address,
     shippingMethod,
     shippingPrice,
@@ -163,6 +166,7 @@ export function useCheckout(initialItems: CheckoutItem[] = checkout.items) {
     createWithOrder,
     applyPromo,
     removeItem,
+    restoreItems,
     reset,
   };
 }

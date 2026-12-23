@@ -157,6 +157,6 @@ export function displayDate(value: string) {
     month: "short",
     day: "numeric",
     year: "numeric",
-    timeZone: "UTC",
+    timeZone: "Asia/Jakarta",
   });
 }

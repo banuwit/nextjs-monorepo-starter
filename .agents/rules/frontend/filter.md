@@ -148,7 +148,7 @@ Satu pilihan tanpa pencarian, di atas shadcn `Select`. Daftar hanya berisi opsi 
 | `options`               | `SelectOption[]`                  | —             | Opsi dengan `group` sama tampil di bawah judul grup             |
 | `value`                 | `string \| null`                  | —             | Controlled                                                      |
 | `onValueChange`         | `(value: string \| null) => void` | —             | `null` saat diklik ×                                       |
-| `placeholder`           | `string`                          | `"Select..."` | Teks trigger saat kosong dan `aria-label`                       |
+| `placeholder`           | `string`                          | `"Select..."` | Nama filter; setelah dipilih trigger berbunyi `Status: Active`  |
 | `contentClassName`      | `string`                          | —             | Popup di-scroll setelah melewati `18rem` atau sisa tinggi layar |
 | `className`, `disabled` |                                   |               |                                                                 |
 

@@ -15,6 +15,7 @@ import {
   SearchIcon,
 } from "lucide-react";
 import { AppBody } from "@/components/app-body";
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { PageHeading } from "@/components/page-heading";
 import { CrudSheet } from "@/components/crud/crud-sheet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -97,6 +98,10 @@ export function ProjectPage() {
   );
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
+  const pageProjects = filtered.slice(
+    currentPage * pageSize,
+    (currentPage + 1) * pageSize,
+  );
   const hasFilters =
     query !== "" || status !== "all" || priority !== "all" || overdueOnly;
 
@@ -338,10 +343,7 @@ export function ProjectPage() {
           </Empty>
         ) : view === "card" && ready ? (
           <ProjectCards
-            projects={filtered.slice(
-              currentPage * pageSize,
-              (currentPage + 1) * pageSize,
-            )}
+            projects={pageProjects}
             today={today}
             onView={(project) => openPanel({ mode: "view", project })}
             onEdit={(project) => openPanel({ mode: "edit", project })}
@@ -349,7 +351,7 @@ export function ProjectPage() {
           />
         ) : (
           <ProjectTable
-            projects={filtered}
+            projects={pageProjects}
             today={today}
             loading={!ready}
             onView={(project) => openPanel({ mode: "view", project })}
@@ -470,29 +472,15 @@ export function ProjectPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Buang perubahan?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Perubahan yang belum disimpan akan hilang.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Lanjut mengedit</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={() => {
-                setDirty(false);
-                setDiscard(false);
-                setPanel(null);
-              }}
-            >
-              Buang perubahan
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DiscardChangesDialog
+        open={discard}
+        onOpenChange={setDiscard}
+        onDiscard={() => {
+          setDirty(false);
+          setDiscard(false);
+          setPanel(null);
+        }}
+      />
     </AppBody>
   );
 }

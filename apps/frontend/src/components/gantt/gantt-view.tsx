@@ -1983,8 +1983,15 @@ function GanttView({
 
       const propose = (boundary: number): TimelineReorderState => {
         const below = rows[boundary];
+        const above = rows[boundary - 1];
+        // Before a group header or past the last row, the slot belongs to the
+        // row above: the end of its group, or the start of a collapsed one.
         const parentId =
-          below?.parentId ?? rows[rows.length - 1]?.parentId ?? null;
+          below?.parentId ??
+          (above?.isGroup && !above.parentId
+            ? above.resource.id
+            : above?.parentId) ??
+          null;
         let index = 0;
         for (let i = 0; i < boundary; i++) {
           if (
@@ -3063,7 +3070,7 @@ const GanttTreeRow = memo(function GanttTreeRow({
       data-gantt-row-id={row.resource.id}
       data-selected={selected || undefined}
       className={cn(
-        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 flex border-b transition-[transform,opacity] duration-200 ease-out",
+        "group/gantt-row data-hover:bg-muted/40 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 flex border-b transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
         dimmed && "opacity-0",
       )}
       style={{
@@ -3112,7 +3119,11 @@ const GanttTreeRow = memo(function GanttTreeRow({
             className="flex w-full min-w-0 items-center"
             style={{ height: `${bandRem}rem` }}
           >
-            {onGripPointerDown && (
+            {/* groups keep the grip's width so titles stay aligned, but cannot be dragged */}
+            {onGripPointerDown && row.resource.children && (
+              <span aria-hidden className="w-3.5 shrink-0" />
+            )}
+            {onGripPointerDown && !row.resource.children && (
               <button
                 type="button"
                 data-slot="gantt-row-grip"
@@ -3511,7 +3522,7 @@ const GanttTimelineRow = memo(function GanttTimelineRow({
       data-drop-target={dragTarget ?? undefined}
       data-selected={selected || undefined}
       className={cn(
-        "data-hover:bg-muted/30 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 relative w-full min-w-0 transition-[transform,opacity] duration-200 ease-out",
+        "data-hover:bg-muted/30 data-selected:bg-primary/5 data-selected:data-hover:bg-primary/5 relative w-full min-w-0 transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none",
         // The ring is pointer-events-none, so a cursor set on IT can never be
         // reached - the row is the element actually under the pointer, so the
         // cursor belongs here. Gated on the same flag as the ring: wherever the

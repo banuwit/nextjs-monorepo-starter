@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MapPinIcon } from "lucide-react";
 
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -23,6 +24,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { deliveryDraftSchema, fieldErrors, type FieldErrors } from "../schemas/map-delivery.schema";
 import type { DeliveryDraft, FleetState, LngLat } from "../types/map-delivery";
 import { addMinutes, formatClock, parcelsOnBoard, statusLabels, suggestVan } from "../utils/map-delivery";
@@ -46,6 +48,9 @@ export function NewDeliveryDialog({ state, position, onClose, onSubmit }: NewDel
     () => (position ? suggestVan(state, position, 1)?.id : undefined) ?? null,
   );
   const [errors, setErrors] = useState<FieldErrors<DeliveryDraft>>({});
+  const dirty = [recipient, merchant, address, note].some(Boolean) || parcels !== 1 || coldChain;
+  useUnsavedChanges(dirty);
+  const { requestClose, confirmDialog } = useConfirmClose(onClose, dirty);
   const candidates = state.vans.filter(
     (van) =>
       ["en-route", "loading", "at-depot"].includes(van.status) && (!coldChain || van.body === "reefer"),
@@ -71,7 +76,7 @@ export function NewDeliveryDialog({ state, position, onClose, onSubmit }: NewDel
   }
 
   return (
-    <Dialog open={!!position} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={!!position} onOpenChange={(open) => !open && requestClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New delivery</DialogTitle>
@@ -146,9 +151,10 @@ export function NewDeliveryDialog({ state, position, onClose, onSubmit }: NewDel
           </Field>
         </FieldGroup>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button onClick={submit}>Add to route</Button>
         </DialogFooter>
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

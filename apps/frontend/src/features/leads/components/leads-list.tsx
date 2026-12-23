@@ -178,7 +178,15 @@ function LeadNameCell({ lead }: { lead: Lead }) {
   );
 }
 
-export function LeadsList({ leads, ...actions }: RowActions & { leads: Lead[] }) {
+export function LeadsList({
+  leads,
+  resetPageKey,
+  ...actions
+}: RowActions & {
+  leads: Lead[];
+  /** The page's filters: a change starts the list over from page 1. */
+  resetPageKey: string;
+}) {
   const { pipeline, today, onOpen, onMove } = actions;
   const value = useMemo(
     () => ({ pipeline, today, onOpen, onMove }),
@@ -216,6 +224,7 @@ export function LeadsList({ leads, ...actions }: RowActions & { leads: Lead[] })
         toolbar={toolbar}
         pagination="simple"
         defaultPageSize={20}
+        resetPageKey={resetPageKey}
         defaultColumnPinning={{ start: [], end: ["actions"] }}
         emptyTitle="Belum ada lead"
         emptyDescription="Tambahkan lead pertama di pipeline ini."

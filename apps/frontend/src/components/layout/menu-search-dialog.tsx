@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import {
   type NavigationItem,
@@ -18,6 +17,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { openWindow, useWindowModeActive } from "@/components/window/window-store";
+import { useGuardedNavigate } from "@/providers/unsaved-changes-provider";
 
 function MenuTree({
   items,
@@ -89,7 +89,7 @@ export function MenuSearchDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigation = useAppNavigation();
-  const router = useRouter();
+  const navigate = useGuardedNavigate();
   const windowMode = useWindowModeActive();
   const [search, setSearch] = useState("");
   const menuGroups = filterNavigation(navigation, search);
@@ -120,7 +120,7 @@ export function MenuSearchDialog({
                   onOpenChange(false);
                   // Mode floating window: buka di window, sama seperti klik menu.
                   if (windowMode) openWindow({ url: item.url, title: item.title });
-                  else router.push(item.url);
+                  else navigate(item.url);
                 }}
               />
             </CommandGroup>

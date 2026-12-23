@@ -238,7 +238,11 @@ export function MapDeliveryPage() {
         </div>
         <Card
           size="sm"
-          className="mt-3 md:absolute md:top-3 md:right-3 md:z-20 md:mt-0 md:max-h-[calc(100%-1.5rem)] md:w-[22rem] md:overflow-y-auto md:bg-card/95 md:shadow-lg md:backdrop-blur-sm"
+          className={cn(
+            "mt-3 md:absolute md:top-3 md:right-3 md:z-20 md:mt-0 md:max-h-[calc(100%-1.5rem)] md:w-[22rem] md:overflow-y-auto md:bg-card/95 md:shadow-lg md:backdrop-blur-sm",
+            // The panel would cover the crosshair in the middle of a narrow map.
+            placing && "md:hidden",
+          )}
         >
           <CardContent>{panel}</CardContent>
         </Card>
@@ -283,14 +287,17 @@ export function MapDeliveryPage() {
         onClose={() => setSheetVanId(null)}
         onSaveControls={(vanId, controls) => dispatch({ type: "controls", vanId, controls })}
       />
-      <FailStopSheet
-        stop={failStop}
-        onClose={() => setFailStop(null)}
-        onSubmit={(reason, note) => {
-          if (failStop) dispatch({ type: "fail", stopId: failStop.id, reason, note });
-          setFailStop(null);
-        }}
-      />
+      {failStop && (
+        <FailStopSheet
+          key={failStop.id}
+          stop={failStop}
+          onClose={() => setFailStop(null)}
+          onSubmit={(reason, note) => {
+            dispatch({ type: "fail", stopId: failStop.id, reason, note });
+            setFailStop(null);
+          }}
+        />
+      )}
       {rescheduleStop && (
         <RescheduleDialog
           key={rescheduleStop.id}

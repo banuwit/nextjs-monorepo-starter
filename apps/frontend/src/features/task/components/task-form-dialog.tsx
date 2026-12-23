@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -44,10 +45,11 @@ export function TaskFormDialog({
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
 
-  function changeOpen(next: boolean) {
-    if (!next) setDirty(false);
-    onOpenChange(next);
+  function close() {
+    setDirty(false);
+    onOpenChange(false);
   }
+  const { requestClose, confirmDialog } = useConfirmClose(close);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -69,11 +71,11 @@ export function TaskFormDialog({
     if (!task.title || !task.owner.name || !task.dueDate) return;
     onCreate(task, target);
     setFormKey((value) => value + 1);
-    changeOpen(false);
+    close();
   }
 
   return (
-    <Dialog open={open} onOpenChange={changeOpen}>
+    <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add task</DialogTitle>
@@ -165,13 +167,14 @@ export function TaskFormDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => changeOpen(false)}
+              onClick={requestClose}
             >
               Cancel
             </Button>
             <Button type="submit">Add task</Button>
           </DialogFooter>
         </form>
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

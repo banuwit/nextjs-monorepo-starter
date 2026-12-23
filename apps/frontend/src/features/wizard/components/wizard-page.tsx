@@ -54,6 +54,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { cn } from "@/lib/utils";
 import { billingDraft, billingPlans } from "@/mocks/wizard.mock";
 import { calculateInvoice, validateStep } from "../utils/wizard";
@@ -181,6 +182,12 @@ export function WizardPage() {
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<BillingErrors>({});
   const [issued, setIssued] = useState(false);
+  useUnsavedChanges(
+    !issued &&
+      (Object.keys(billingDraft) as (keyof BillingDraft)[]).some(
+        (key) => draft[key] !== billingDraft[key],
+      ),
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const plan = billingPlans.find((option) => option.id === draft.plan)!;
   const invoice = calculateInvoice(plan.price, draft.seats, draft.cycle);

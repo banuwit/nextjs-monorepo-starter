@@ -12,14 +12,8 @@ import type {
   HealthcareWard,
 } from "@/features/dashboard/healthcare/types/healthcare";
 
+/** Patients today is computed from the flow data, see `patientsTodayKpi`. */
 export const healthcareMetrics = [
-  {
-    label: "Patients today",
-    value: "148",
-    delta: { value: "+9%", direction: "up", sentiment: "neutral" },
-    context: "vs 136 yesterday",
-    trend: [122, 131, 128, 140, 136, 144, 148],
-  },
   {
     label: "Average wait",
     value: "23 min",
@@ -29,10 +23,10 @@ export const healthcareMetrics = [
   },
   {
     label: "Bed occupancy",
-    value: "81%",
+    value: "75%",
     delta: { value: "+3 pts", direction: "up", sentiment: "neutral" },
-    context: "39 of 48 beds",
-    trend: [72, 75, 78, 74, 79, 78, 81],
+    context: "36 of 48 beds",
+    trend: [66, 69, 72, 68, 73, 72, 75],
   },
   {
     label: "No-show rate",

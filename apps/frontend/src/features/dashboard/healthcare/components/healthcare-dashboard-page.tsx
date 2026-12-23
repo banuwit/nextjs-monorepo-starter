@@ -1,8 +1,13 @@
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
-import { healthcareMetrics } from "@/mocks/dashboard-healthcare.mock";
+import {
+  healthcareFlowToday,
+  healthcareFlowYesterday,
+  healthcareMetrics,
+} from "@/mocks/dashboard-healthcare.mock";
 
 import { formatLongDate } from "../utils/format";
+import { patientsTodayKpi } from "../utils/healthcare";
 import { HealthcareAlerts } from "./healthcare-alerts";
 import { HealthcareBedMap } from "./healthcare-bed-map";
 import { HealthcarePatientFlow } from "./healthcare-patient-flow";
@@ -25,7 +30,13 @@ export function HealthcareDashboardPage({
         currentPage="Healthcare"
         description={`${formatLongDate(today)}. Patient flow, triage, beds, and the doctor roster for today.`}
       />
-      <KpiStrip label="Clinic today" items={healthcareMetrics} />
+      <KpiStrip
+        label="Clinic today"
+        items={[
+          patientsTodayKpi(healthcareFlowToday, healthcareFlowYesterday, hour),
+          ...healthcareMetrics,
+        ]}
+      />
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           <HealthcarePatientFlow hour={hour} />

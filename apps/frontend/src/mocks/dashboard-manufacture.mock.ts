@@ -12,16 +12,16 @@ import type {
 export const manufactureMetrics = [
   {
     label: "OEE",
-    value: "78.4%",
-    delta: { value: "+1.9 pts", direction: "up", sentiment: "good" },
+    value: "78.5%",
+    delta: { value: "+2 pts", direction: "up", sentiment: "good" },
     context: "target 85%",
-    trend: [74.1, 75.3, 76.8, 75.9, 77.2, 76.5, 78.4],
+    trend: [74.1, 75.3, 76.8, 75.9, 77.2, 76.5, 78.5],
   },
   {
     label: "Throughput",
     value: "412 units/hr",
-    delta: { value: "+3%", direction: "up", sentiment: "good" },
-    context: "vs 400 planned",
+    delta: { value: "-6%", direction: "down", sentiment: "bad" },
+    context: "vs 440 planned",
     trend: [388, 392, 401, 397, 405, 409, 412],
   },
   {
@@ -293,9 +293,6 @@ export const manufactureReadingDeltas = [
   { temp: 0.4, vibration: 0.05 },
   { temp: 0.2, vibration: 0.03 },
 ] as const;
-
-/** Units completed per 5-second tick across running lines. */
-export const manufactureUnitsPerTick = 0.57;
 
 export const manufactureDowntime: ManufactureDowntimeReason[] = [
   { reason: "Changeover", minutes: 142 },

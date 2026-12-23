@@ -15,21 +15,8 @@ const idr = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
+/** Visitor counts are computed from the flow data, see `visitorKpis`. */
 export const zooMetrics = [
-  {
-    label: "Visitors today",
-    value: "3,284",
-    delta: { value: "+12%", direction: "up", sentiment: "good" },
-    context: "vs 2,931 yesterday",
-    trend: [2410, 2680, 2550, 2931, 3105, 2890, 3284],
-  },
-  {
-    label: "Inside the park now",
-    value: "1,462",
-    delta: { value: "+8%", direction: "up", sentiment: "neutral" },
-    context: "vs same hour yesterday",
-    trend: [980, 1120, 1240, 1310, 1395, 1428, 1462],
-  },
   {
     label: "Ticket revenue",
     value: idr.format(162_450_000),

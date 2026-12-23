@@ -8,6 +8,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { PlusIcon } from "lucide-react";
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -47,12 +48,15 @@ export function CrudResource<T extends CrudRecord>({
   filtersActive,
   moreFilters,
   moreFiltersActive,
+  resetPageKey,
   pagination,
   defaultPageSize,
   pageSizeOptions,
   rowMenuItems,
   galleryCard,
   cardHeader,
+  searchPlaceholder,
+  pinFirstColumn,
   headerActions,
   embedded = false,
 }: {
@@ -89,32 +93,46 @@ export function CrudResource<T extends CrudRecord>({
     | "filtersActive"
     | "moreFilters"
     | "moreFiltersActive"
+    | "resetPageKey"
     | "pagination"
     | "defaultPageSize"
     | "pageSizeOptions"
     | "rowMenuItems"
     | "galleryCard"
     | "cardHeader"
+    | "searchPlaceholder"
+    | "pinFirstColumn"
   >) {
   const [panel, setPanel] = useState<Panel<T> | null>(null);
   const [pendingDelete, setPendingDelete] = useState<T | null>(null);
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   useUnsavedChanges(dirty);
-  // Panel tujuan bila konfirmasi buang perubahan dipicu tombol Add New (inline).
+  // Panel tujuan bila konfirmasi buang perubahan dipicu Add New atau aksi baris (inline).
   const [nextPanel, setNextPanel] = useState<Panel<T> | null>(null);
+  // Memasang ulang form walau panel tujuan sama dengan yang baru dibuang.
+  const [discards, setDiscards] = useState(0);
   const [notice, setNotice] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
+  const deleteTrigger = useRef<HTMLElement | null>(null);
   const newButton = useRef<HTMLButtonElement>(null);
+  // Pemicu bisa sudah hilang, mis. barisnya dihapus.
+  const focusTarget = () =>
+    returnFocus.current?.isConnected ? returnFocus.current : newButton.current;
   useEffect(() => {
-    if (!panel && pattern === "inline") returnFocus.current?.focus();
+    if (panel || pattern !== "inline" || !returnFocus.current) return;
+    (returnFocus.current.isConnected
+      ? returnFocus.current
+      : newButton.current
+    )?.focus();
   }, [panel, pattern]);
-  function open(next: Panel<T>) {
-    if (dirty) return;
-    returnFocus.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : newButton.current;
+  function open(next: Panel<T>, trigger: HTMLElement | null) {
+    returnFocus.current = trigger;
+    if (dirty) {
+      setNextPanel(next);
+      setDiscard(true);
+      return;
+    }
     reload();
     setDirty(false);
     setPanel(next);
@@ -195,7 +213,11 @@ export function CrudResource<T extends CrudRecord>({
     <>
       {headerActions}
       {pattern === "page" ? (
-        <Button nativeButton={false} render={<Link href={`${basePath}/new`} />}>
+        <Button
+          ref={newButton}
+          nativeButton={false}
+          render={<Link href={`${basePath}/new`} />}
+        >
           <PlusIcon data-icon="inline-start" />
           Add New
         </Button>
@@ -204,12 +226,8 @@ export function CrudResource<T extends CrudRecord>({
           ref={newButton}
           disabled={pattern !== "inline" && !!panel}
           onClick={() => {
-            if (pattern === "inline" && dirty) {
-              setNextPanel({ mode: "create" });
-              setDiscard(true);
-            } else if (panel?.mode !== "create") {
-              open({ mode: "create" });
-            }
+            if (dirty || panel?.mode !== "create")
+              open({ mode: "create" }, newButton.current);
           }}
         >
           <PlusIcon data-icon="inline-start" />
@@ -249,17 +267,21 @@ export function CrudResource<T extends CrudRecord>({
         filtersActive={filtersActive}
         moreFilters={moreFilters}
         moreFiltersActive={moreFiltersActive}
+        resetPageKey={resetPageKey}
         pagination={pagination}
         defaultPageSize={defaultPageSize}
         pageSizeOptions={pageSizeOptions}
         rowMenuItems={rowMenuItems}
         galleryCard={galleryCard}
         cardHeader={cardHeader}
+        searchPlaceholder={searchPlaceholder}
+        pinFirstColumn={pinFirstColumn}
         toolbarActions={embedded ? addActions : undefined}
         actionsMenu={pattern === "page" || pattern === "dialog"}
-        onView={(row) => open({ mode: "view", record: row })}
-        onEdit={(row) => open({ mode: "edit", record: row })}
-        onDelete={(row) => {
+        onView={(row, trigger) => open({ mode: "view", record: row }, trigger)}
+        onEdit={(row, trigger) => open({ mode: "edit", record: row }, trigger)}
+        onDelete={(row, trigger) => {
+          deleteTrigger.current = trigger;
           reload();
           setPendingDelete(row);
         }}
@@ -272,7 +294,7 @@ export function CrudResource<T extends CrudRecord>({
           }}
           title={panelTitle}
           description={panelDescription}
-          finalFocus={returnFocus}
+          finalFocus={focusTarget}
           // Form menjaga footer tetap terlihat; detail bergulir sebagai satu body.
           fixedFrame={panel?.mode !== "view"}
         >
@@ -299,7 +321,7 @@ export function CrudResource<T extends CrudRecord>({
           }}
           title={panelTitle}
           description={panelDescription}
-          finalFocus={returnFocus}
+          finalFocus={focusTarget}
         >
           <div
             className={
@@ -322,7 +344,13 @@ export function CrudResource<T extends CrudRecord>({
           if (!open) setPendingDelete(null);
         }}
       >
-        <AlertDialogContent finalFocus={newButton}>
+        <AlertDialogContent
+          finalFocus={() =>
+            deleteTrigger.current?.isConnected
+              ? deleteTrigger.current
+              : newButton.current
+          }
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>Hapus {title.toLowerCase()}?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -343,6 +371,13 @@ export function CrudResource<T extends CrudRecord>({
                 if (pendingDelete && onDelete(pendingDelete)) {
                   setNotice(`${title} berhasil dihapus.`);
                   setPendingDelete(null);
+                  // Detail/form data yang baru dihapus ikut ditutup.
+                  if (
+                    panel &&
+                    "record" in panel &&
+                    panel.record.id === pendingDelete.id
+                  )
+                    dismiss();
                 }
               }}
             >
@@ -351,32 +386,19 @@ export function CrudResource<T extends CrudRecord>({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Buang perubahan?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Perubahan yang belum disimpan akan hilang.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Lanjut mengedit</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setDiscard(false);
-                dismiss();
-                if (nextPanel) {
-                  setPanel(nextPanel);
-                  setNextPanel(null);
-                }
-              }}
-            >
-              Buang perubahan
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DiscardChangesDialog
+        open={discard}
+        onOpenChange={setDiscard}
+        onDiscard={() => {
+          setDiscard(false);
+          dismiss();
+          if (nextPanel) {
+            setPanel(nextPanel);
+            setNextPanel(null);
+            setDiscards((count) => count + 1);
+          }
+        }}
+      />
     </>
   );
   if (embedded)
@@ -400,7 +422,7 @@ export function CrudResource<T extends CrudRecord>({
               className={
                 panel.mode === "view" ? "p-4 md:p-6" : "h-full min-h-0"
               }
-              key={panel.mode + ("record" in panel ? panel.record.id : "new")}
+              key={`${discards}:${panel.mode}:${"record" in panel ? panel.record.id : "new"}`}
             >
               {content}
             </div>

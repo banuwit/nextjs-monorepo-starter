@@ -19,10 +19,9 @@ import {
 } from "../utils/human-resource";
 import { StatusBadge } from "./status-badge";
 
-export function HumanResourceLeaveToday() {
-  const away = humanResourceLeaveToday.filter(
-    (entry) => entry.type !== "remote",
-  ).length;
+export function HumanResourceLeaveToday({ today }: { today: string }) {
+  const leave = humanResourceLeaveToday(today);
+  const away = leave.filter((entry) => entry.type !== "remote").length;
   const progress = Math.round(
     (humanResourceLeaveApprovals.pending / humanResourceLeaveApprovals.total) *
       100,
@@ -33,12 +32,12 @@ export function HumanResourceLeaveToday() {
       <CardHeader>
         <CardTitle>Out of office today</CardTitle>
         <CardDescription>
-          {away} away, {humanResourceLeaveToday.length - away} working remotely
+          {away} away, {leave.length - away} working remotely
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-5">
         <ol className="flex flex-col divide-y">
-          {humanResourceLeaveToday.map((entry) => {
+          {leave.map((entry) => {
             const style = leaveTypeStyles[entry.type];
             return (
               <li

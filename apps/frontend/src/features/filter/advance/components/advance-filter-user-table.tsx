@@ -132,7 +132,7 @@ export function AdvanceFilterUserTable({ users }: { users: UserProfile[] }) {
         </pre>
       )}
 
-      <UserProfileGrid users={users} rows={rows} />
+      <UserProfileGrid users={users} rows={rows} resetPageKey={query} />
     </div>
   );
 }

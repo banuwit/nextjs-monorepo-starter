@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight, Ellipsis } from "lucide-react";
-import { useState } from "react";
+import { createContext, use, useState } from "react";
 import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
 import { DataGridHeader } from "@/components/data-grid/data-grid-header";
@@ -51,6 +51,111 @@ function exportUser(user: User) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// Via context: columns rebuilt on every render would remount the menu button and drop focus.
+const OpenProfileContext = createContext<(user: User) => void>(() => {});
+
+function SectionRowMenu({ user }: { user: User }) {
+  const openProfile = use(OpenProfileContext);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-label={`Actions for ${user.id}`}
+          />
+        }
+      >
+        <Ellipsis />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => openProfile(user)}>
+          Open profile
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => exportUser(user)}>
+          Export user
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const columns: ColumnDef<DataGridFeatures, User>[] = [
+  ...sectionColumns.map(
+    ({ id, label }): ColumnDef<DataGridFeatures, User> => ({
+      id,
+      ...(id === "no" ? {} : { accessorKey: id }),
+      header: () => <DataGridHeader title={label} />,
+      enableSorting: false,
+      cell: ({ row }) => {
+        const user = row.original;
+        if (id === "no")
+          return (
+            <span className="tabular-nums text-muted-foreground">
+              {row.index + 1}
+            </span>
+          );
+        if (id === "name")
+          return (
+            <div className="flex items-center gap-2">
+              <Avatar className="size-7 shrink-0">
+                <AvatarFallback className="text-xs">
+                  {user.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")}
+                </AvatarFallback>
+              </Avatar>
+              <span className="truncate font-medium" title={user.name}>
+                {user.name}
+              </span>
+            </div>
+          );
+        if (id === "joinDate")
+          return (
+            <time dateTime={user.joinDate}>
+              {dateFormatter.format(new Date(user.joinDate))}
+            </time>
+          );
+        if (id === "status" || id === "role")
+          return (
+            <Badge
+              variant={
+                id === "role"
+                  ? "outline"
+                  : user.status === "active"
+                    ? "default"
+                    : "secondary"
+              }
+              className="capitalize"
+            >
+              {user[id]}
+            </Badge>
+          );
+        return (
+          <span
+            className={cn(
+              "block truncate",
+              id === "gender" && "capitalize",
+              (id === "id" || id === "email") && "text-muted-foreground",
+            )}
+            title={user[id]}
+          >
+            {user[id]}
+          </span>
+        );
+      },
+    }),
+  ),
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    cell: ({ row }) => <SectionRowMenu user={row.original} />,
+  },
+];
+
 export function SectionUserTable({ users }: { users: User[] }) {
   const [filters, setFilters] = useState<SectionFilters>(emptySectionFilters);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -72,104 +177,8 @@ export function SectionUserTable({ users }: { users: User[] }) {
     (total, width) => total + width,
     0,
   );
-  const columns: ColumnDef<DataGridFeatures, User>[] = [
-    ...sectionColumns.map(
-      ({ id, label }): ColumnDef<DataGridFeatures, User> => ({
-        id,
-        ...(id === "no" ? {} : { accessorKey: id }),
-        header: () => <DataGridHeader title={label} />,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const user = row.original;
-          if (id === "no")
-            return (
-              <span className="tabular-nums text-muted-foreground">
-                {row.index + 1}
-              </span>
-            );
-          if (id === "name")
-            return (
-              <div className="flex items-center gap-2">
-                <Avatar className="size-7 shrink-0">
-                  <AvatarFallback className="text-xs">
-                    {user.name
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="truncate font-medium" title={user.name}>
-                  {user.name}
-                </span>
-              </div>
-            );
-          if (id === "joinDate")
-            return (
-              <time dateTime={user.joinDate}>
-                {dateFormatter.format(new Date(user.joinDate))}
-              </time>
-            );
-          if (id === "status" || id === "role")
-            return (
-              <Badge
-                variant={
-                  id === "role"
-                    ? "outline"
-                    : user.status === "active"
-                      ? "default"
-                      : "secondary"
-                }
-                className="capitalize"
-              >
-                {user[id]}
-              </Badge>
-            );
-          return (
-            <span
-              className={cn(
-                "block truncate",
-                id === "gender" && "capitalize",
-                (id === "id" || id === "email") && "text-muted-foreground",
-              )}
-              title={user[id]}
-            >
-              {user[id]}
-            </span>
-          );
-        },
-      }),
-    ),
-    {
-      id: "actions",
-      header: () => <span className="sr-only">Actions</span>,
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={`Actions for ${row.original.id}`}
-              />
-            }
-          >
-            <Ellipsis />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => setSelectedUser(row.original)}>
-              Open profile
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => exportUser(row.original)}>
-              Export user
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ];
-
   return (
+    <OpenProfileContext value={setSelectedUser}>
     <Card>
       <CardHeader>
         <CardTitle>User directory</CardTitle>
@@ -244,5 +253,6 @@ export function SectionUserTable({ users }: { users: User[] }) {
         />
       )}
     </Card>
+    </OpenProfileContext>
   );
 }

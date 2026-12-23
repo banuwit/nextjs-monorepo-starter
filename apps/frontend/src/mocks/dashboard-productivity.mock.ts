@@ -18,18 +18,31 @@ export const productivityTasks: ProductivityTask[] = [
 
 export const productivityTaskTags = ["Work", "Design", "Admin", "Content", "Planning"] as const;
 
-export const productivityProjects = [
-  { title: "Q4 Roadmap", status: "In progress", description: "Ship better, ship smarter.", progress: 68, due: "2026-11-06" },
-  { title: "Website Redesign", status: "Planning", description: "Clean, modern, and fast.", progress: 42, due: "2026-11-20" },
-  { title: "Onboarding", status: "Planning", description: "Trim first-run steps.", progress: 31, due: "2026-11-13" },
+/** ISO day `n` days after `today` (an ISO timestamp at noon UTC). */
+function daysFrom(today: string, n: number) {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+const projects = [
+  { title: "Q4 Roadmap", status: "In progress", description: "Ship better, ship smarter.", progress: 68, dueIn: 8 },
+  { title: "Website Redesign", status: "Planning", description: "Clean, modern, and fast.", progress: 42, dueIn: 22 },
+  { title: "Onboarding", status: "Planning", description: "Trim first-run steps.", progress: 31, dueIn: 15 },
 ] as const;
 
-export const productivityNotes = [
-  { title: "Design principles that scale", date: "2026-10-29" },
-  { title: "Content ideas for November", date: "2026-10-28" },
-  { title: "Lessons from the week", date: "2026-10-24" },
-  { title: "Books I'm reading", date: "2026-10-22" },
+export const productivityProjects = (today: string) =>
+  projects.map(({ dueIn, ...project }) => ({ ...project, due: daysFrom(today, dueIn) }));
+
+const notes = [
+  { title: "Design principles that scale", daysAgo: 0 },
+  { title: "Content ideas for next month", daysAgo: 1 },
+  { title: "Lessons from the week", daysAgo: 5 },
+  { title: "Books I'm reading", daysAgo: 7 },
 ] as const;
+
+export const productivityNotes = (today: string) =>
+  notes.map(({ daysAgo, ...note }) => ({ ...note, date: daysFrom(today, -daysAgo) }));
 
 export const productivityGoals = { completed: 4, total: 6 } as const;
 

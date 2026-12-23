@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,8 +36,9 @@ type LeadFormDialogProps = {
 
 export function LeadFormDialog(props: LeadFormDialogProps) {
   const { open, onOpenChange, lead, pipeline } = props;
+  const { requestClose, confirmDialog } = useConfirmClose(() => onOpenChange(false));
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{lead ? "Edit lead" : "Tambah lead"}</DialogTitle>
@@ -47,7 +49,8 @@ export function LeadFormDialog(props: LeadFormDialogProps) {
           </DialogDescription>
         </DialogHeader>
         {/* Remount per open so the form starts from the selected lead. */}
-        {open && <LeadForm {...props} onCancel={() => onOpenChange(false)} />}
+        {open && <LeadForm {...props} onCancel={requestClose} />}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

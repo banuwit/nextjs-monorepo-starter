@@ -16,6 +16,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { crmHealth, crmStages, type CrmOpportunity } from "@/mocks/dashboard-crm.mock";
 
 import { opportunityValueError } from "../utils/crm-data";
@@ -31,6 +32,7 @@ export function CrmOpportunityEditor({
   const [draft, setDraft] = useState(opportunity);
   const [value, setValue] = useState(String(opportunity.value));
   const [error, setError] = useState<string | null>(null);
+  useUnsavedChanges(draft !== opportunity || value !== String(opportunity.value));
 
   return (
     <form

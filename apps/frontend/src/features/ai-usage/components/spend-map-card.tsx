@@ -35,7 +35,8 @@ import {
   formatCurrency,
   formatMetric,
   formatPercent,
-  paceChange,
+  costChange,
+  tokensChange,
   projectMonth,
   share,
   sumBy,
@@ -125,15 +126,11 @@ export function SpendMapCard({
   };
   const projectedCost = projectMonth(totals.cost, workspace);
   const overBudget = projectedCost - workspace.budget;
-  // Last month's totals are only known for the workspace; a model gets its
-  // current share of them.
-  const previous = {
-    cost:
-      workspace.previous.cost *
-      (model ? model.cost / sumBy(models, "cost") : 1),
-    tokens:
-      workspace.previous.tokens *
-      (model ? model.tokens / sumBy(models, "tokens") : 1),
+  // Last month's tokens are only known for the workspace, so a single model
+  // shows no token change.
+  const changes: Record<SpendMetric, number | null> = {
+    cost: costChange(model ? [model] : models),
+    tokens: model ? null : tokensChange(totals.tokens, workspace),
   };
 
   return (
@@ -292,15 +289,11 @@ export function SpendMapCard({
                   <dd className="text-lg font-semibold tabular-nums">
                     {formatMetric(totals[entry.id], entry.id)}
                   </dd>
-                  <dd>
-                    <SpendChangeBadge
-                      value={paceChange(
-                        totals[entry.id],
-                        previous[entry.id],
-                        workspace,
-                      )}
-                    />
-                  </dd>
+                  {changes[entry.id] !== null && (
+                    <dd>
+                      <SpendChangeBadge value={changes[entry.id] ?? 0} />
+                    </dd>
+                  )}
                 </div>
               ))}
             </dl>

@@ -389,10 +389,13 @@ export function Kanban({ initialBoard }: KanbanProps) {
 
       {view === "table" ? (
         <KanbanTable
-          board={board}
-          columnOrder={columnOrder}
-          onBoardChange={setBoard}
-          filters={{ query, priority, sort }}
+          tasks={
+            sort === "default"
+              ? columnOrder.flatMap((id) =>
+                  selected.filter((item) => item.columnId === id),
+                )
+              : selected
+          }
         />
       ) : null}
 

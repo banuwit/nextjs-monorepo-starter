@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -23,6 +24,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   createNewRoleSchema,
   type NewRoleValues,
@@ -44,8 +46,19 @@ export function NewRoleDialog({
   roles,
   onCreate,
 }: NewRoleDialogProps) {
+  const [dirty, setDirty] = useState(false);
+  useUnsavedChanges(dirty);
+  const { requestClose, confirmDialog } = useConfirmClose(() => {
+    setDirty(false);
+    onOpenChange(false);
+  }, dirty);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) requestClose();
+      }}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Create role</DialogTitle>
@@ -58,10 +71,15 @@ export function NewRoleDialog({
         {open && (
           <NewRoleForm
             roles={roles}
-            onCreate={onCreate}
-            onCancel={() => onOpenChange(false)}
+            onCreate={(values) => {
+              setDirty(false);
+              onCreate(values);
+            }}
+            onDirty={() => setDirty(true)}
+            onCancel={requestClose}
           />
         )}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );
@@ -70,8 +88,12 @@ export function NewRoleDialog({
 function NewRoleForm({
   roles,
   onCreate,
+  onDirty,
   onCancel,
-}: Pick<NewRoleDialogProps, "roles" | "onCreate"> & { onCancel: () => void }) {
+}: Pick<NewRoleDialogProps, "roles" | "onCreate"> & {
+  onDirty: () => void;
+  onCancel: () => void;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
 
@@ -110,6 +132,7 @@ function NewRoleForm({
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
+      onChange={onDirty}
       className="flex flex-col gap-4"
     >
       <FieldGroup>

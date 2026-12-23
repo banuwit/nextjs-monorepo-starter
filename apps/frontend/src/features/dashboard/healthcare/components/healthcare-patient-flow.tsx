@@ -86,7 +86,9 @@ export function HealthcarePatientFlow({ hour }: { hour: number }) {
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Waiting now</dt>
+            <dt className="text-xs text-muted-foreground">
+              {range === "today" ? "Waiting now" : "Waiting at close"}
+            </dt>
             <dd className="text-xl font-semibold tabular-nums">
               {summary.waiting}
             </dd>

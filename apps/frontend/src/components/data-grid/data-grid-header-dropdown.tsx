@@ -124,7 +124,6 @@ export function DataGridHeaderDropdown<TData extends RowData, TValue>({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="start"
-            finalFocus={false}
             className="w-40"
           >
             {canSort && (

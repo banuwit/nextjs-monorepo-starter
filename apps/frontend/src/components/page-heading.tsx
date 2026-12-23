@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { NavigationBreadcrumb } from "@/components/navigation-breadcrumb";
 import { Button } from "@/components/ui/button";
@@ -13,8 +13,6 @@ type PageHeadingProps = {
   description?: ReactNode;
   /** Parent page. Renders a back link left of the title. */
   backHref?: string;
-  /** Runs before going back; call `preventDefault()` to stay (e.g. unsaved changes). */
-  onBack?: (event: MouseEvent<HTMLElement>) => void;
   children?: ReactNode;
 };
 
@@ -24,7 +22,6 @@ export function PageHeading({
   titleClassName,
   description,
   backHref,
-  onBack,
   children,
 }: PageHeadingProps) {
   return (
@@ -47,7 +44,6 @@ export function PageHeading({
                 nativeButton={false}
                 aria-label="Back"
                 title="Back"
-                onClick={onBack}
                 render={<Link href={backHref} />}
               >
                 <ArrowLeftIcon />

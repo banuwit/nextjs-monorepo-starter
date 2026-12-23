@@ -6,15 +6,6 @@ import { useRouter } from "next/navigation";
 import { PencilIcon } from "lucide-react";
 import { CrudPage } from "@/components/crud/crud-page";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,6 +23,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCrudExamples } from "@/mocks/use-crud-examples";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
+import { useGuardedNavigate } from "@/providers/unsaved-changes-provider";
 import { newPageColumns } from "./new-page-columns";
 import { NewPageForm } from "./new-page-form";
 
@@ -46,8 +38,8 @@ export function NewPageRecordPage({
 }) {
   const { data, ready, error, reload, commit } = useCrudExamples();
   const router = useRouter();
+  const navigate = useGuardedNavigate();
   const [dirty, setDirty] = useState(false);
-  const [discard, setDiscard] = useState(false);
   const record = data.find((item) => item.id === id);
   const title =
     mode === "create"
@@ -59,21 +51,8 @@ export function NewPageRecordPage({
 
   useUnsavedChanges(dirty);
 
-  function cancel() {
-    if (dirty) setDiscard(true);
-    else router.push(back);
-  }
-
   return (
-    <CrudPage
-      title={title}
-      backHref={back}
-      onBack={(event) => {
-        if (!dirty) return;
-        event.preventDefault();
-        setDiscard(true);
-      }}
-    >
+    <CrudPage title={title} backHref={back}>
       {error && (
         <Alert variant="destructive">
           <AlertDescription className="flex flex-col items-start gap-2">
@@ -158,7 +137,7 @@ export function NewPageRecordPage({
                 record={mode === "edit" ? record : undefined}
                 error={error}
                 onDirty={() => setDirty(true)}
-                onCancel={cancel}
+                onCancel={() => navigate(back)}
                 onSave={(next, original) => {
                   if (
                     !commit({
@@ -178,29 +157,6 @@ export function NewPageRecordPage({
           </CardContent>
         </Card>
       )}
-      <AlertDialog open={discard} onOpenChange={setDiscard}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Buang perubahan?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Perubahan yang belum disimpan akan hilang.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Lanjut mengedit</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setDirty(false);
-                setDiscard(false);
-                router.push(back);
-              }}
-            >
-              Buang perubahan
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </CrudPage>
   );
 }

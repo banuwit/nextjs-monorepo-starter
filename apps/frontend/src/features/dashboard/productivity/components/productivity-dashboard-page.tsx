@@ -22,7 +22,7 @@ export function ProductivityDashboardPage({ today, hour }: { today: string; hour
         main={
           <>
             <ProductivityProjects today={today} />
-            <ProductivityNotes />
+            <ProductivityNotes today={today} />
           </>
         }
         aside={<ProductivityCalendar today={today} />}

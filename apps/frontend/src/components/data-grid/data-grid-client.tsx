@@ -76,6 +76,7 @@ interface DataGridClientBaseProps<TData extends RowData> {
     renderFooter?: (context: { key: string; rows: TData[] }) => React.ReactNode
     isCollapsed?: (key: string) => boolean
   }
+  /** Rows per page at first; changing it later resets to page 1 with the new size. */
   defaultPageSize?: number
   pageSizeOptions?: number[]
   /** Optional accessibility attributes for interactive grids. */
@@ -164,6 +165,11 @@ interface DataGridClientBaseProps<TData extends RowData> {
   emptyDescription?: string
   emptyFilteredTitle?: string
   emptyFilteredDescription?: string
+  /**
+   * Returns to page 1 when this value changes. Pass the filter state when the caller
+   * filters `data` itself; other changes to `data` (an edit, a delete) keep the page.
+   */
+  resetPageKey?: unknown
   /** Pagination style, or `none` to render every row. Default: `advance`. */
   pagination?: "advance" | "simple" | "none"
   /** Flat, unpaginated rows only; not combined with row grouping, details or drag-and-drop. */
@@ -227,6 +233,7 @@ export function DataGridClient<TData extends RowData>({
   emptyDescription,
   emptyFilteredTitle,
   emptyFilteredDescription,
+  resetPageKey,
   pagination = "advance",
   virtualScroll,
   error,
@@ -284,6 +291,21 @@ export function DataGridClient<TData extends RowData>({
       pageSize: defaultPageSize,
     },
   )
+  // A new `defaultPageSize` (e.g. switching from table to cards) starts over from page 1.
+  const [appliedPageSize, setAppliedPageSize] = React.useState(defaultPageSize)
+  if (appliedPageSize !== defaultPageSize) {
+    setAppliedPageSize(defaultPageSize)
+    setPaginationState({ pageIndex: 0, pageSize: defaultPageSize })
+  }
+  const [appliedResetKey, setAppliedResetKey] = React.useState(resetPageKey)
+  if (!Object.is(appliedResetKey, resetPageKey)) {
+    setAppliedResetKey(resetPageKey)
+    setPaginationState((current) => ({ ...current, pageIndex: 0 }))
+  }
+
+  const resetPage = () => {
+    setPaginationState((current) => ({ ...current, pageIndex: 0 }))
+  }
 
   const table = useTable({
     features,
@@ -292,7 +314,11 @@ export function DataGridClient<TData extends RowData>({
     getRowId,
     enableSorting: !onRowReorder,
     enableSortingRemoval: false,
-    onSortingChange: setSorting,
+    autoResetPageIndex: false,
+    onSortingChange: (updater) => {
+      setSorting(updater)
+      resetPage()
+    },
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: columnState?.onVisibilityChange ?? setColumnVisibility,
     onColumnPinningChange: columnState?.onPinningChange ?? setColumnPinning,
@@ -318,14 +344,16 @@ export function DataGridClient<TData extends RowData>({
     },
   })
 
+  // Fewer rows than before (e.g. after a delete) can leave the current page empty.
+  const lastPageIndex = Math.max(0, table.getPageCount() - 1)
+  if (paginate && paginationState.pageIndex > lastPageIndex) {
+    setPaginationState((current) => ({ ...current, pageIndex: lastPageIndex }))
+  }
+
   const { registerHeader, offsets } = useColumnPinOffsets(
     table.getPinnedVisibleLeafColumns("start").map((column) => column.id),
     table.getPinnedVisibleLeafColumns("end").map((column) => column.id),
   )
-
-  const resetPage = () => {
-    setPaginationState((current) => ({ ...current, pageIndex: 0 }))
-  }
 
   const handleSearch = (key: string, value: string) => {
     table.getColumn(key)?.setFilterValue(value || undefined)

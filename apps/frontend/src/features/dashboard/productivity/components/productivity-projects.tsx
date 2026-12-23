@@ -13,6 +13,8 @@ import {
 import { daysBetween, formatShortDate } from "../utils/format";
 import { productivityProjects } from "@/mocks/dashboard-productivity.mock";
 
+import { daysLeftLabel } from "../utils/productivity";
+
 export function ProductivityProjects({ today }: { today: string }) {
   return (
     <Card className="min-w-0">
@@ -27,7 +29,7 @@ export function ProductivityProjects({ today }: { today: string }) {
       </CardHeader>
       <CardContent>
         <ul className="grid gap-3 md:grid-cols-3">
-          {productivityProjects.map((project) => {
+          {productivityProjects(today).map((project) => {
             const days = daysBetween(today, project.due);
             return (
               <li key={project.title} className="flex flex-col gap-3 rounded-lg border p-3">
@@ -54,7 +56,7 @@ export function ProductivityProjects({ today }: { today: string }) {
                   <span className="text-xs font-medium tabular-nums">{project.progress}%</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  <time dateTime={project.due}>Due {formatShortDate(project.due)}</time>, {days} days left
+                  <time dateTime={project.due}>Due {formatShortDate(project.due)}</time>, {daysLeftLabel(days)}
                 </p>
               </li>
             );

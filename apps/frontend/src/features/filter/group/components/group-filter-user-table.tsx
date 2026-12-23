@@ -210,7 +210,7 @@ export function GroupFilterUserTable({ users }: { users: UserProfile[] }) {
         </div>
       )}
 
-      <UserProfileGrid users={users} rows={rows} />
+      <UserProfileGrid users={users} rows={rows} resetPageKey={query} />
     </div>
   );
 }

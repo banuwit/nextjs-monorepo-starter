@@ -65,7 +65,7 @@ export type SpendWorkspace = {
   daysInMonth: number;
   previousMonthLabel: string;
   budget: number;
-  /** Full previous month, for month-over-month comparisons. */
-  previous: { cost: number; tokens: number; runs: number };
+  /** Full previous month. Cost is not here: each item carries its own `change`. */
+  previous: { days: number; tokens: number };
   updatedAt: string;
 };

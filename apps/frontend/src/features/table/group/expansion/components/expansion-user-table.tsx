@@ -2,7 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight, Ellipsis } from "lucide-react";
-import { useId, useState } from "react";
+import { createContext, use, useId, useState } from "react";
 
 import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
@@ -33,6 +33,181 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   timeZone: "UTC",
 });
 
+type ExpansionState = {
+  data: User[];
+  expanded: Set<string>;
+  detailsId: (user: User) => string;
+  toggle: (id: string) => void;
+  expand: (id: string) => void;
+  changeStatus: (user: User, status: User["status"]) => void;
+};
+
+// Via context: columns rebuilt on every change would remount the buttons and drop focus.
+const ExpansionContext = createContext<ExpansionState | null>(null);
+
+function ExpandCell({ user }: { user: User }) {
+  const state = use(ExpansionContext);
+  if (!state) return null;
+  const { data, expanded, detailsId, toggle } = state;
+  const reports = getDirectReports(data, user.id);
+  return reports.length > 0 ? (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="size-6"
+      aria-label={`${expanded.has(user.id) ? "Collapse" : "Expand"} reports of ${user.name}`}
+      aria-expanded={expanded.has(user.id)}
+      aria-controls={expanded.has(user.id) ? detailsId(user) : undefined}
+      onClick={() => toggle(user.id)}
+    >
+      <ChevronRight
+        className={cn(
+          "size-4 transition-transform motion-reduce:transition-none",
+          expanded.has(user.id) && "rotate-90",
+        )}
+      />
+    </Button>
+  ) : (
+    <span className="size-6" aria-hidden="true" />
+  );
+}
+
+function RowMenu({ user }: { user: User }) {
+  const state = use(ExpansionContext);
+  if (!state) return null;
+  const { data, expand, changeStatus } = state;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-label={`Actions for ${user.id}`}
+          />
+        }
+      >
+        <Ellipsis />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          disabled={getDirectReports(data, user.id).length === 0}
+          onClick={() => expand(user.id)}
+        >
+          View direct reports
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={user.status === "active"}
+          onClick={() => changeStatus(user, "active")}
+        >
+          Activate user
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={user.status === "pending"}
+          onClick={() => changeStatus(user, "pending")}
+        >
+          Mark pending
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          disabled={user.status === "inactive"}
+          onClick={() => changeStatus(user, "inactive")}
+        >
+          Deactivate user
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+const columns: ColumnDef<DataGridFeatures, User>[] = [
+  {
+    id: "expand",
+    header: () => <span className="sr-only">Expand</span>,
+    enableHiding: false,
+    cell: ({ row }) => <ExpandCell user={row.original} />,
+  },
+  {
+    id: "no",
+    header: () => <DataGridHeader title="No" />,
+    enableHiding: false,
+    cell: ({ row }) => (
+      <span className="tabular-nums text-muted-foreground">
+        {row.index + 1}
+      </span>
+    ),
+  },
+  ...Object.entries(userColumnLabels).map(
+    ([key, title]): ColumnDef<DataGridFeatures, User> => ({
+      id: key,
+      accessorKey: key as keyof User,
+      header: () => <DataGridHeader title={title} />,
+      enableHiding: key !== "id" && key !== "name",
+      filterFn:
+        key === "name"
+          ? (row, _columnId, value: string) =>
+              [row.original.id, row.original.name, row.original.email].some(
+                (text) =>
+                  text.toLowerCase().includes(value.trim().toLowerCase()),
+              )
+          : (row, columnId, value: string) =>
+              row.getValue(columnId) === value,
+      cell: ({ row }) => {
+        const user = row.original;
+        if (key === "id")
+          return <span className="text-muted-foreground">{user.id}</span>;
+        if (key === "name")
+          return (
+            <div className="flex items-center gap-2">
+              <Avatar className="size-7">
+                <AvatarFallback className="text-xs">
+                  {user.name
+                    .split(" ")
+                    .map((part) => part[0])
+                    .join("")}
+                </AvatarFallback>
+              </Avatar>
+              <span className="font-medium">{user.name}</span>
+            </div>
+          );
+        if (key === "joinDate")
+          return (
+            <time dateTime={user.joinDate}>
+              {dateFormatter.format(new Date(user.joinDate))}
+            </time>
+          );
+        if (key === "status" || key === "role")
+          return (
+            <Badge
+              className="capitalize"
+              variant={
+                key === "role"
+                  ? "outline"
+                  : user.status === "active"
+                    ? "default"
+                    : "secondary"
+              }
+            >
+              {user[key]}
+            </Badge>
+          );
+        return (
+          <span className={key === "gender" ? "capitalize" : undefined}>
+            {user[key as keyof User]}
+          </span>
+        );
+      },
+    }),
+  ),
+  {
+    id: "actions",
+    header: () => <span className="sr-only">Actions</span>,
+    enableHiding: false,
+    cell: ({ row }) => <RowMenu user={row.original} />,
+  },
+];
+
 export function ExpansionUserTable({ users }: { users: User[] }) {
   const gridId = useId();
   const [data, setData] = useState(users);
@@ -45,166 +220,17 @@ export function ExpansionUserTable({ users }: { users: User[] }) {
       else next.add(id);
       return next;
     });
+  const expand = (id: string) =>
+    setExpanded((current) => new Set([...current, id]));
   const changeStatus = (user: User, status: User["status"]) => {
     setData((current) =>
       current.map((item) => (item.id === user.id ? { ...item, status } : item)),
     );
   };
-  const columns: ColumnDef<DataGridFeatures, User>[] = [
-    {
-      id: "expand",
-      header: () => <span className="sr-only">Expand</span>,
-      enableHiding: false,
-      cell: ({ row }) => {
-        const user = row.original;
-        const reports = getDirectReports(data, user.id);
-        return reports.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-6"
-            aria-label={`${expanded.has(user.id) ? "Collapse" : "Expand"} reports of ${user.name}`}
-            aria-expanded={expanded.has(user.id)}
-            aria-controls={expanded.has(user.id) ? detailsId(user) : undefined}
-            onClick={() => toggle(user.id)}
-          >
-            <ChevronRight
-              className={cn(
-                "size-4 transition-transform motion-reduce:transition-none",
-                expanded.has(user.id) && "rotate-90",
-              )}
-            />
-          </Button>
-        ) : (
-          <span className="size-6" aria-hidden="true" />
-        );
-      },
-    },
-    {
-      id: "no",
-      header: () => <DataGridHeader title="No" />,
-      enableHiding: false,
-      cell: ({ row }) => (
-        <span className="tabular-nums text-muted-foreground">
-          {row.index + 1}
-        </span>
-      ),
-    },
-    ...Object.entries(userColumnLabels).map(
-      ([key, title]): ColumnDef<DataGridFeatures, User> => ({
-        id: key,
-        accessorKey: key as keyof User,
-        header: () => <DataGridHeader title={title} />,
-        enableHiding: key !== "id" && key !== "name",
-        filterFn:
-          key === "name"
-            ? (row, _columnId, value: string) =>
-                [row.original.id, row.original.name, row.original.email].some(
-                  (text) =>
-                    text.toLowerCase().includes(value.trim().toLowerCase()),
-                )
-            : (row, columnId, value: string) =>
-                row.getValue(columnId) === value,
-        cell: ({ row }) => {
-          const user = row.original;
-          if (key === "id")
-            return <span className="text-muted-foreground">{user.id}</span>;
-          if (key === "name")
-            return (
-              <div className="flex items-center gap-2">
-                <Avatar className="size-7">
-                  <AvatarFallback className="text-xs">
-                    {user.name
-                      .split(" ")
-                      .map((part) => part[0])
-                      .join("")}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="font-medium">{user.name}</span>
-              </div>
-            );
-          if (key === "joinDate")
-            return (
-              <time dateTime={user.joinDate}>
-                {dateFormatter.format(new Date(user.joinDate))}
-              </time>
-            );
-          if (key === "status" || key === "role")
-            return (
-              <Badge
-                className="capitalize"
-                variant={
-                  key === "role"
-                    ? "outline"
-                    : user.status === "active"
-                      ? "default"
-                      : "secondary"
-                }
-              >
-                {user[key]}
-              </Badge>
-            );
-          return (
-            <span className={key === "gender" ? "capitalize" : undefined}>
-              {user[key as keyof User]}
-            </span>
-          );
-        },
-      }),
-    ),
-    {
-      id: "actions",
-      header: () => <span className="sr-only">Actions</span>,
-      enableHiding: false,
-      cell: ({ row }) => (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                aria-label={`Actions for ${row.original.id}`}
-              />
-            }
-          >
-            <Ellipsis />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              disabled={getDirectReports(data, row.original.id).length === 0}
-              onClick={() =>
-                setExpanded((current) => new Set([...current, row.original.id]))
-              }
-            >
-              View direct reports
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={row.original.status === "active"}
-              onClick={() => changeStatus(row.original, "active")}
-            >
-              Activate user
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={row.original.status === "pending"}
-              onClick={() => changeStatus(row.original, "pending")}
-            >
-              Mark pending
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={row.original.status === "inactive"}
-              onClick={() => changeStatus(row.original, "inactive")}
-            >
-              Deactivate user
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ),
-    },
-  ];
-
   return (
+    <ExpansionContext
+      value={{ data, expanded, detailsId, toggle, expand, changeStatus }}
+    >
     <div className="@container">
       <DataGridClient
         data={data}
@@ -238,5 +264,6 @@ export function ExpansionUserTable({ users }: { users: User[] }) {
         }}
       />
     </div>
+    </ExpansionContext>
   );
 }

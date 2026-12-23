@@ -202,6 +202,7 @@ export function CustomerLocationMap({
   // Only a new customer set re-fits the view; basemap and overlay changes keep the camera.
   const fitPending = useRef(true);
   const [styleVersion, setStyleVersion] = useState(0);
+  const appliedBasemap = useRef(basemap);
   useEffect(() => {
     dataRef.current = data;
     onSelectRef.current = onSelectCustomer;
@@ -261,8 +262,10 @@ export function CustomerLocationMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
-    map.setStyle(BASEMAP_STYLES[basemap]);
+    if (!map || appliedBasemap.current === basemap) return;
+    appliedBasemap.current = basemap;
+    // A full reload also works while the previous style is still loading.
+    map.setStyle(BASEMAP_STYLES[basemap], { diff: false });
   }, [basemap]);
 
   // Push the customer set into both sources and fit the view onto it.

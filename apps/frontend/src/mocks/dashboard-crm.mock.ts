@@ -1,24 +1,15 @@
 // Data contoh untuk dashboard CRM; belum terhubung ke API.
 import type { KpiItem } from "@/features/dashboard/crm/types/dashboard";
 
-export const crmMetrics = [
-  {
-    label: "Pipeline value",
-    value: "$284,500",
-    delta: { value: "+12%", direction: "up", sentiment: "good" },
-    context: "vs $254,200 last month",
-  },
+/** Open pipeline at the end of last month; this month is computed from the deals. */
+export const crmLastMonth = { value: 616_700, count: 17 } as const;
+
+export const crmRateMetrics = [
   {
     label: "Qualified lead rate",
     value: "28.4%",
     delta: { value: "-2.5 pts", direction: "down", sentiment: "bad" },
     context: "vs 30.9% last month",
-  },
-  {
-    label: "Open opportunities",
-    value: "42",
-    delta: { value: "+7", direction: "up", sentiment: "good" },
-    context: "vs 35 last month",
   },
   {
     label: "Lead-to-deal rate",

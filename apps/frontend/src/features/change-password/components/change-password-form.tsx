@@ -5,6 +5,7 @@ import { CircleCheckIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup } from "@/components/ui/field";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { changePasswordSchema } from "../schemas/change-password.schema";
 import type {
   ChangePasswordErrors,
@@ -22,6 +23,7 @@ const emptyValues: ChangePasswordValues = {
 
 export function ChangePasswordForm() {
   const [values, setValues] = useState(emptyValues);
+  useUnsavedChanges(Object.values(values).some(Boolean));
   const [errors, setErrors] = useState<ChangePasswordErrors>({});
   const [saved, setSaved] = useState(false);
 

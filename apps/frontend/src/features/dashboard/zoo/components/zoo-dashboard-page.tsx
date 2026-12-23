@@ -1,8 +1,13 @@
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
-import { zooMetrics } from "@/mocks/dashboard-zoo.mock";
+import {
+  zooFlowToday,
+  zooFlowYesterday,
+  zooMetrics,
+} from "@/mocks/dashboard-zoo.mock";
 
 import { formatLongDate } from "../utils/format";
+import { visitorKpis } from "../utils/zoo";
 import { KpiStrip } from "./kpi-strip";
 import { ZooAlerts } from "./zoo-alerts";
 import { ZooAnimalCare } from "./zoo-animal-care";
@@ -25,7 +30,13 @@ export function ZooDashboardPage({
         currentPage="Zoo"
         description={`${formatLongDate(today)}. Visitors, enclosures, animal care, and today's feeding schedule.`}
       />
-      <KpiStrip label="Today" items={zooMetrics} />
+      <KpiStrip
+        label="Today"
+        items={[
+          ...visitorKpis(zooFlowToday, zooFlowYesterday, hour),
+          ...zooMetrics,
+        ]}
+      />
       <div className="grid min-w-0 gap-4 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           <ZooVisitorFlow hour={hour} />

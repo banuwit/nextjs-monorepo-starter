@@ -59,6 +59,8 @@ export function NewPageListPage() {
       error={error}
       reload={reload}
       columns={newPageColumns}
+      searchPlaceholder="Cari key parameter..."
+      pinFirstColumn
       label={(row) => row.key}
       headerActions={
         <NewPageDataActions
@@ -117,6 +119,7 @@ export function NewPageListPage() {
         />
       }
       moreFiltersActive={filters.updated ? 1 : 0}
+      resetPageKey={filters}
       pagination="advance"
       defaultPageSize={5}
       pageSizeOptions={[5, 10, 20]}

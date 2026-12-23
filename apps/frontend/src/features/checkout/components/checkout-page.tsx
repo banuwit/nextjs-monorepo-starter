@@ -19,6 +19,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Toaster, toast } from "@/components/ui/toast";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { useCheckout } from "../hooks/use-checkout";
 import type { CheckoutItem, CheckoutStepId } from "../types/checkout";
 import {
@@ -39,6 +40,7 @@ const FORM_ID = "checkout-form";
 
 export function CheckoutPage({ items }: { items?: CheckoutItem[] }) {
   const checkout = useCheckout(items);
+  useUnsavedChanges(checkout.dirty);
   const { data, step, form, errors, placed, address, shippingMethod, totals } =
     checkout;
   const formRef = useRef<HTMLFormElement>(null);
@@ -137,7 +139,14 @@ export function CheckoutPage({ items }: { items?: CheckoutItem[] }) {
                     Add items to continue checking out.
                   </EmptyDescription>
                 </EmptyHeader>
-                <Button type="button" variant="outline" onClick={reset}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    checkout.restoreItems();
+                    focusHeading();
+                  }}
+                >
                   Restore Bag
                 </Button>
               </Empty>

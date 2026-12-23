@@ -27,11 +27,21 @@ const compactCurrency = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 1,
 });
 
+const TIME_ZONE = "Asia/Jakarta";
+
+/** `yyyy-MM-dd` in Jakarta. */
+const isoDate = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  timeZone: TIME_ZONE,
+});
+
 const dateFormat = new Intl.DateTimeFormat("id-ID", {
   day: "numeric",
   month: "short",
   year: "numeric",
-  timeZone: "UTC",
+  timeZone: TIME_ZONE,
 });
 
 const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
@@ -40,7 +50,7 @@ const dateTimeFormat = new Intl.DateTimeFormat("id-ID", {
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
-  timeZone: "UTC",
+  timeZone: TIME_ZONE,
 });
 
 export const formatCurrency = (value: number) => currency.format(value);
@@ -63,12 +73,12 @@ export function initials(name: string) {
 export function daysInStage(lead: Lead, today: string) {
   const entered = lead.history.at(-1)?.at;
   if (!entered || !today) return null;
-  const diff = Date.parse(`${today}T00:00:00Z`) - Date.parse(entered.slice(0, 10) + "T00:00:00Z");
+  const diff = Date.parse(`${today}T00:00:00Z`) - Date.parse(`${isoDate.format(new Date(entered))}T00:00:00Z`);
   return Math.max(0, Math.floor(diff / 86_400_000));
 }
 
 export function todayDate() {
-  return new Date().toISOString().slice(0, 10);
+  return isoDate.format(new Date());
 }
 
 export type LeadFilters = {

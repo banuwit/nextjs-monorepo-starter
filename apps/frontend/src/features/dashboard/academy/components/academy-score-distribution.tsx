@@ -48,13 +48,6 @@ export function AcademyScoreDistribution() {
   const firstPassing = academyScoreBuckets.find(
     (bucket) => bucket.min >= PASSING_SCORE,
   );
-  const lastFailing = [...academyScoreBuckets]
-    .reverse()
-    .find((bucket) => bucket.min < PASSING_SCORE);
-  const thresholdIndex =
-    firstPassing && lastFailing
-      ? academyScoreBuckets.indexOf(firstPassing) - 0.5
-      : null;
 
   return (
     <Card className="h-full min-w-0">
@@ -94,13 +87,13 @@ export function AcademyScoreDistribution() {
               cursor={{ fill: "var(--muted)", fillOpacity: 0.4 }}
               content={<ChartTooltipContent />}
             />
-            {thresholdIndex !== null && (
+            {firstPassing && (
               <ReferenceLine
-                x={thresholdIndex}
+                x={firstPassing.range}
+                position="start"
                 stroke="var(--foreground)"
                 strokeOpacity={0.5}
                 strokeDasharray="4 4"
-                ifOverflow="extendDomain"
                 label={{
                   value: `Pass mark ${PASSING_SCORE}`,
                   position: "top",

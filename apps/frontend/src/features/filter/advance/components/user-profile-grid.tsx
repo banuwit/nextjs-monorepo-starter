@@ -43,9 +43,12 @@ const REGION_LABELS = new Map<string, string>(
 export function UserProfileGrid({
   users,
   rows,
+  resetPageKey,
 }: {
   users: UserProfile[];
   rows: UserProfile[];
+  /** The page's query: a new one starts the grid over from page 1. */
+  resetPageKey: unknown;
 }) {
   const columns = useMemo<ColumnDef<DataGridFeatures, UserProfile>[]>(() => {
     const names = new Map(users.map((user) => [user.id, user.name]));
@@ -252,6 +255,7 @@ export function UserProfileGrid({
       data={rows}
       getRowId={(user) => user.id}
       pagination="simple"
+      resetPageKey={resetPageKey}
       defaultSorting={[{ id: "id", desc: false }]}
       showVisibilityToggle={false}
       showHeaderVisibilityToggle={false}

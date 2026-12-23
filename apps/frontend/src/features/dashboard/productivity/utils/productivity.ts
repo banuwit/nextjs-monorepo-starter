@@ -5,6 +5,13 @@ export function greetingFor(hour: number) {
   return "Good evening";
 }
 
+/** "8 days left", "1 day left", "due today", or "2 days overdue". */
+export function daysLeftLabel(days: number) {
+  if (days === 0) return "due today";
+  const count = Math.abs(days);
+  return `${count} ${count === 1 ? "day" : "days"} ${days > 0 ? "left" : "overdue"}`;
+}
+
 export function formatClock(seconds: number) {
   const minutes = Math.floor(seconds / 60);
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;

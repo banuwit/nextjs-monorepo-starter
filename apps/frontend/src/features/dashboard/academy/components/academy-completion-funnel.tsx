@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import { academyFunnel } from "@/mocks/dashboard-academy.mock";
 
-import { describeFunnel, percent } from "../utils/academy";
+import { describeFunnel, largestLoss, percent } from "../utils/academy";
 import { integer } from "../utils/format";
 
 /** Full Tailwind classes per step so the funnel darkens as it narrows. */
@@ -24,6 +24,7 @@ export function AcademyCompletionFunnel() {
   const steps = describeFunnel(academyFunnel);
   const top = steps[0]?.count ?? 0;
   const bottom = steps.at(-1)?.count ?? 0;
+  const loss = largestLoss(steps);
 
   return (
     <Card className="h-full min-w-0">
@@ -68,8 +69,8 @@ export function AcademyCompletionFunnel() {
           ))}
         </ol>
         <p className="mt-4 text-xs text-muted-foreground">
-          Drop-off is measured against the previous step. Largest loss: Started
-          → Halfway.
+          Drop-off is measured against the previous step.
+          {loss && ` Largest loss: ${loss}.`}
         </p>
       </CardContent>
     </Card>

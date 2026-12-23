@@ -111,7 +111,11 @@ export function DataGridPaginationAdvance<TData extends RowData>({
           value={`${pageSize}`}
           onValueChange={(value) => handlePageSize(String(value))}
         >
-          <SelectTrigger size="sm" className="shadow-none">
+          <SelectTrigger
+            size="sm"
+            className="shadow-none"
+            aria-label="Rows per page"
+          >
             <SelectValue placeholder={pageSize} />
           </SelectTrigger>
           <SelectContent side="top">

@@ -14,7 +14,7 @@ import { financeBills } from "@/mocks/dashboard-finance.mock";
 import { dueLabel } from "../utils/finance";
 
 export function FinanceBills({ today }: { today: string }) {
-  const bills = [...financeBills].sort((a, b) => a.due.localeCompare(b.due));
+  const bills = financeBills(today).sort((a, b) => a.due.localeCompare(b.due));
   const total = bills.reduce((sum, bill) => sum + bill.amount, 0);
   const manual = bills.filter((bill) => !bill.autopay);
 

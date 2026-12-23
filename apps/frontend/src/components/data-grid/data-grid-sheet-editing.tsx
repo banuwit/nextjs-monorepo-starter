@@ -492,6 +492,14 @@ export function DataGridSheetEditing({
     };
   }
 
+  // Back to the cell the menu was opened on, unless its editor just took the focus.
+  const menuFinalFocus = () =>
+    editRef.current
+      ? false
+      : root.current?.querySelector<HTMLElement>(
+          `[data-edit-cell="${menuCell.row}:${menuCell.column}"]`,
+        );
+
   // Without the menu the table is a plain container, with it the right-click trigger.
   const Root: ElementType = contextMenu ? ContextMenuTrigger : "div";
   const bounds = selection ? getCellRange(selection) : null;
@@ -530,11 +538,11 @@ export function DataGridSheetEditing({
       <MaybeContextMenu
         content={
           contextMenu === "row" ? (
-            <ContextMenuContent finalFocus={false}>
+            <ContextMenuContent finalFocus={menuFinalFocus}>
               {rowMenu?.(menuCell)}
             </ContextMenuContent>
           ) : contextMenu ? (
-            <ContextMenuContent finalFocus={false}>
+            <ContextMenuContent finalFocus={menuFinalFocus}>
               <ContextMenuGroup>
                 <ContextMenuLabel>Cell</ContextMenuLabel>
                 <ContextMenuItem onClick={() => begin(menuCell)}>

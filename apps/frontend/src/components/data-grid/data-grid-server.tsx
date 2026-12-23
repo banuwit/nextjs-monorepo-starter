@@ -236,20 +236,24 @@ export function DataGridServer<TData extends RowData>({
   // Setiap kunjungan mengirim ulang seluruh filter yang sedang aktif — query
   // string adalah satu-satunya sumber kebenaran, jadi param yang tidak
   // disertakan berarti dihapus.
+  // Filters picked while a navigation is still loading build on the query already
+  // sent, not on the older `filters` prop; the props take over once it settles.
+  const sentQuery = React.useRef<GridQuery>({ ...filters, page: meta.page });
+  React.useEffect(() => {
+    if (!isPending) sentQuery.current = { ...filters, page: meta.page };
+  }, [filters, meta.page, isPending]);
+
   const visit = React.useCallback(
     (overrides: GridQuery) => {
-      const target = buildDataGridUrl(
-        url ?? pathname,
-        {
-          ...filters,
-          page: meta.page,
-        },
-        overrides,
-        { pageSize: defaultPageSize, ...defaults },
-      );
+      const query = { ...sentQuery.current, ...overrides };
+      const target = buildDataGridUrl(url ?? pathname, query, {}, {
+        pageSize: defaultPageSize,
+        ...defaults,
+      });
+      sentQuery.current = query;
       startTransition(() => router.push(target, { scroll: false }));
     },
-    [url, pathname, filters, meta.page, defaultPageSize, defaults, router],
+    [url, pathname, defaultPageSize, defaults, router],
   );
 
   const table = useTable({

@@ -166,7 +166,7 @@ export function FacetedFilter({
 
   const handleApply = () => {
     writeApplied(Array.from(selectedValues))
-    setOpen(false)
+    handleOpenChange(false)
   }
 
   const handleClear = () => {
@@ -179,7 +179,7 @@ export function FacetedFilter({
 
   const handleReset = () => {
     clearApplied()
-    setOpen(false)
+    handleOpenChange(false)
   }
 
   const appliedSet = new Set(readApplied())
@@ -286,7 +286,14 @@ export function FacetedFilter({
           className="max-h-[300px] overflow-y-auto overscroll-contain p-1"
           onScroll={handleScroll}
         >
-          <div className="flex flex-col gap-0.5">
+          <div
+            className="flex flex-col gap-0.5"
+            {...(filteredOptions.length > 0 && {
+              role: "listbox",
+              "aria-label": title,
+              "aria-multiselectable": !singleSelect,
+            })}
+          >
             {filteredOptions.length === 0 ? (
               <div
                 className={cn(
@@ -347,7 +354,10 @@ export function FacetedFilter({
               })
             )}
             {isFetchingMore && (
-              <div className="py-2 text-center text-xs text-muted-foreground">
+              <div
+                role="presentation"
+                className="py-2 text-center text-xs text-muted-foreground"
+              >
                 Loading more...
               </div>
             )}

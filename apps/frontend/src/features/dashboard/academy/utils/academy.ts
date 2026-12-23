@@ -59,6 +59,15 @@ export function describeFunnel(steps: readonly AcademyFunnelStep[]) {
   });
 }
 
+/** Names of the two steps with the largest drop-off, e.g. "Started → Halfway". */
+export function largestLoss(steps: ReturnType<typeof describeFunnel>) {
+  const drops = steps.map((step) => step.dropOff);
+  const index = drops.indexOf(Math.max(...drops));
+  const from = steps[index - 1];
+  const to = steps[index];
+  return from && to ? `${from.label} → ${to.label}` : null;
+}
+
 export function rankInstructors(
   instructors: readonly AcademyInstructor[],
   limit = 5,

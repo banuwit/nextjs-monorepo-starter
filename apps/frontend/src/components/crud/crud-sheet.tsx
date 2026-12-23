@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   Sheet,
   SheetContent,
@@ -22,7 +22,7 @@ export function CrudSheet({
   title: string;
   description: ReactNode;
   children: ReactNode;
-  finalFocus?: React.RefObject<HTMLElement | null>;
+  finalFocus?: ComponentProps<typeof SheetContent>["finalFocus"];
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

@@ -68,6 +68,8 @@ import {
   type EmployeeNode,
   type ReportingEdge,
 } from "./structure-elements";
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
+import { hasUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { EmployeeInspector } from "./employee-inspector";
 
 const nodeTypes = { employee: EmployeeCard };
@@ -97,6 +99,11 @@ function StructureEditor() {
   const [positions, setPositions] = useState<Record<string, XYPosition>>({});
   const [selectedId, setSelectedId] = useState<string>();
   const [editRequested, setEditRequested] = useState(false);
+  // Selecting something else would drop an unsaved edit in the details panel.
+  const [pendingSelection, setPendingSelection] = useState<{
+    id?: string;
+    edit: boolean;
+  }>();
   const [pan, setPan] = useState(true);
   const [help, setHelp] = useState(false);
   const [confirm, setConfirm] = useState<
@@ -117,6 +124,17 @@ function StructureEditor() {
     return () => query.removeEventListener("change", update);
   }, []);
 
+  function applySelection({ id, edit }: { id?: string; edit: boolean }) {
+    setEditRequested(edit);
+    setSelectedId(id);
+    setPendingSelection(undefined);
+  }
+  function select(id?: string, edit = false) {
+    if (id === selectedId && !edit) return;
+    if (hasUnsavedChanges(window)) setPendingSelection({ id, edit });
+    else applySelection({ id, edit });
+  }
+
   function changeEmployees(next: Employee[]) {
     setEmployees(next);
     setPositions({});
@@ -126,8 +144,7 @@ function StructureEditor() {
     const attachTo = parent ?? selectedId ?? employees.find((employee) => !employee.parent)?.id;
     if (!attachTo) return;
     changeEmployees(insertEmployee(employees, id, attachTo, target));
-    setEditRequested(true);
-    setSelectedId(id);
+    select(id, true);
     toast.add({
       title: "Position added",
       description: "Fill in the employee in the details panel.",
@@ -149,8 +166,8 @@ function StructureEditor() {
       },
       leaf: !employees.some((report) => report.parent === employee.id),
       edit: () => {
-        setEditRequested(true);
-        setSelectedId(employee.id);
+        if (employee.id !== selectedId || !editRequested)
+          select(employee.id, true);
       },
       add: () => addEmployee(employee.id),
       remove: () => setConfirm({ type: "delete", id: employee.id }),
@@ -196,11 +213,8 @@ function StructureEditor() {
         )
       }
       onDelete={() => setConfirm({ type: "delete", id: selected.id })}
-      onClose={() => setSelectedId(undefined)}
-      onSelect={(id) => {
-        setEditRequested(false);
-        setSelectedId(id);
-      }}
+      onClose={() => select()}
+      onSelect={(id) => select(id)}
     />
   );
 
@@ -278,20 +292,17 @@ function StructureEditor() {
           nodesConnectable={false}
           edgesFocusable={false}
           deleteKeyCode={null}
-          onNodeClick={(_, node) => {
-            setEditRequested(false);
-            setSelectedId(node.id);
-          }}
-          onPaneClick={() => setSelectedId(undefined)}
+          onNodeClick={(_, node) => select(node.id)}
+          onPaneClick={() => select()}
           onNodesChange={(changes) => {
             const selections = changes.filter(
               (change) => change.type === "select",
             );
             if (selections.length) {
               const picked = selections.find((change) => change.selected);
-              if (picked) setSelectedId(picked.id);
+              if (picked) select(picked.id);
               else if (selections.some((change) => change.id === selectedId))
-                setSelectedId(undefined);
+                select();
             }
             if (
               !changes.some(
@@ -385,7 +396,7 @@ function StructureEditor() {
         <Sheet
           open={Boolean(selected) && compact}
           onOpenChange={(open) => {
-            if (!open) setSelectedId(undefined);
+            if (!open) select();
           }}
         >
           <SheetContent className="w-full overflow-y-auto sm:max-w-sm">
@@ -418,6 +429,15 @@ function StructureEditor() {
           </p>
         </DialogContent>
       </Dialog>
+      <DiscardChangesDialog
+        open={!!pendingSelection}
+        onOpenChange={(open) => {
+          if (!open) setPendingSelection(undefined);
+        }}
+        onDiscard={() => {
+          if (pendingSelection) applySelection(pendingSelection);
+        }}
+      />
       <Dialog
         open={Boolean(confirm)}
         onOpenChange={(open) => {

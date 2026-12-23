@@ -61,6 +61,8 @@ function replanEtas(state: FleetState, vanId: string): Stop[] {
   for (const stop of route) {
     // ~22 km/h in the city plus 6 minutes at the door.
     clock += Math.round((distanceKm(cursor, stop.position) * 1.35) / 22 * 60) + 6;
+    // Early vans wait: a delivery never happens before its window opens.
+    clock = Math.max(clock, toMinutes(stop.window.start));
     etas.set(stop.id, addMinutes("00:00", clock));
     cursor = stop.position;
   }
@@ -86,7 +88,14 @@ function closeStopExceptions(exceptions: FleetException[], stopId: string) {
   );
 }
 
-function reducer(state: FleetState, action: Action): FleetState {
+/** A driving van with nothing left to deliver heads back to the depot. */
+function statusAfterStop(van: Van, stops: Stop[]): Van["status"] {
+  return van.status === "en-route" && !openStops(stopsForVan(stops, van.id)).length
+    ? "returning"
+    : van.status;
+}
+
+export function fleetReducer(state: FleetState, action: Action): FleetState {
   switch (action.type) {
     case "deliver": {
       const stop = state.stops.find((item) => item.id === action.stopId);
@@ -97,13 +106,12 @@ function reducer(state: FleetState, action: Action): FleetState {
           : item,
       );
       const next = { ...state, stops, exceptions: closeStopExceptions(state.exceptions, stop.id) };
-      const remaining = openStops(stopsForVan(stops, stop.vanId)).length;
       return withReturnEta(
         {
           ...next,
           vans: updateVan(next, stop.vanId, (van) =>
             log(
-              { ...van, position: stop.position, status: remaining ? van.status : "returning" },
+              { ...van, position: stop.position, status: statusAfterStop(van, stops) },
               state.now,
               `Delivered ${stop.parcels} parcel${stop.parcels === 1 ? "" : "s"} to ${stop.recipient}`,
             ),
@@ -140,7 +148,7 @@ function reducer(state: FleetState, action: Action): FleetState {
         {
           ...next,
           vans: updateVan(next, stop.vanId, (van) =>
-            log({ ...van, position: stop.position }, state.now, `Failed attempt at ${stop.recipient}`),
+            log({ ...van, position: stop.position, status: statusAfterStop(van, stops) }, state.now, `Failed attempt at ${stop.recipient}`),
           ),
         },
         stop.vanId,
@@ -184,7 +192,7 @@ function reducer(state: FleetState, action: Action): FleetState {
       next = {
         ...next,
         vans: next.vans.map((van) => {
-          if (van.id === from) return log(van, state.now, `${stop.recipient} handed to ${target?.name ?? "another van"}`);
+          if (van.id === from) return log({ ...van, status: statusAfterStop(van, next.stops) }, state.now, `${stop.recipient} handed to ${target?.name ?? "another van"}`);
           if (van.id === action.vanId) return log(van, state.now, `Picked up ${stop.recipient} from the plan`);
           return van;
         }),
@@ -309,7 +317,7 @@ function reducer(state: FleetState, action: Action): FleetState {
 }
 
 export function useFleet({ live }: { live: boolean }) {
-  const [state, dispatch] = useReducer(reducer, initialFleet);
+  const [state, dispatch] = useReducer(fleetReducer, initialFleet);
 
   useEffect(() => {
     if (!live) return;

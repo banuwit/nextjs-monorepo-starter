@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppBody } from "@/components/app-body";
 import { PageHeading } from "@/components/page-heading";
 import { cn } from "@/lib/utils";
@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 export function CrudPage({
   title,
   backHref,
-  onBack,
   actions,
   children,
   sidePanel,
@@ -16,7 +15,6 @@ export function CrudPage({
   title: string;
   /** Halaman induk; lihat `PageHeading`. */
   backHref?: string;
-  onBack?: (event: MouseEvent<HTMLElement>) => void;
   actions?: ReactNode;
   children: ReactNode;
   sidePanel?: ReactNode;
@@ -55,12 +53,7 @@ export function CrudPage({
         )}
       >
         <AppBody>
-          <PageHeading
-            title={title}
-            currentPage={title}
-            backHref={backHref}
-            onBack={onBack}
-          >
+          <PageHeading title={title} currentPage={title} backHref={backHref}>
             {actions}
           </PageHeading>
           {children}

@@ -239,6 +239,7 @@ export function LeadsPage() {
         <LeadsList
           pipeline={pipeline}
           leads={visible}
+          resetPageKey={JSON.stringify([query, owner, priority])}
           today={today}
           onOpen={openDetail}
           onMove={requestMove}

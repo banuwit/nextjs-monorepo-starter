@@ -12,6 +12,7 @@ import type {
   SpendWorkspace,
 } from "../types/ai-usage";
 import {
+  capStatus,
   formatCompact,
   formatCurrency,
   formatInteger,
@@ -56,13 +57,12 @@ export function SpendDetailCard({
 
   // Caps apply to spend across all models, even when the figures are scoped.
   const capCost = item.allModelsCost ?? item.cost;
-  const capUsed = item.monthlyCap ? capCost / item.monthlyCap : null;
-  const capProjected = item.monthlyCap
-    ? projectMonth(capCost, workspace) / item.monthlyCap
+  const cap = item.monthlyCap
+    ? capStatus(capCost, item.monthlyCap, workspace)
     : null;
-  const filled = Math.round(Math.min(capUsed ?? 0, 1) * METER_SEGMENTS);
+  const filled = Math.round(Math.min(cap?.used ?? 0, 1) * METER_SEGMENTS);
   const projectedFilled = Math.round(
-    Math.min(capProjected ?? 0, 1) * METER_SEGMENTS,
+    Math.min(cap?.projected ?? 0, 1) * METER_SEGMENTS,
   );
 
   const facts = [
@@ -212,11 +212,11 @@ export function SpendDetailCard({
                 : "Not set"}
             </span>
           </div>
-          {item.monthlyCap && capUsed !== null && capProjected !== null ? (
+          {cap ? (
             <>
               <div
                 role="img"
-                aria-label={`${formatPercent(capUsed)} of the cap used`}
+                aria-label={`${formatPercent(cap.used)} of the cap used`}
                 className="flex h-3 gap-[3px]"
               >
                 {Array.from({ length: METER_SEGMENTS }, (_, index) => (
@@ -225,7 +225,7 @@ export function SpendDetailCard({
                     className={cn(
                       "min-w-0 flex-1 rounded-[3px]",
                       index < filled
-                        ? capProjected > 1
+                        ? cap.projected > 1
                           ? "bg-destructive"
                           : "bg-primary"
                         : index < projectedFilled
@@ -236,9 +236,7 @@ export function SpendDetailCard({
                 ))}
               </div>
               <p className="text-sm text-muted-foreground">
-                {capProjected > 1
-                  ? `${formatPercent(capUsed)} used. On pace to pass the cap around day ${Math.ceil(item.monthlyCap / (capCost / workspace.day))}.`
-                  : `${formatPercent(capUsed)} used. On pace for ${formatPercent(capProjected)} by month end.`}
+                {formatPercent(cap.used)} used. {cap.outlook}
               </p>
             </>
           ) : (

@@ -18,6 +18,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { stepOwners } from "@/mocks/process.mock";
 import type { Graph, StepData, StepIcon, StepNode } from "../types/process";
 import { categoryLabels, StepStatus, stepIconLabels, stepIcons } from "./process-step";
@@ -77,6 +78,13 @@ function InspectorContent({
   onSave,
 }: Props) {
   const [draft, setDraft] = useState(node.data);
+  // `node.data` is rebuilt while a run plays, so compare the edited fields.
+  useUnsavedChanges(
+    editing &&
+      (
+        ["title", "detail", "stage", "owner", "icon", "duration", "outcome"] as const
+      ).some((key) => draft[key] !== node.data[key]),
+  );
   const Icon = stepIcons[node.data.icon];
   const incoming = graph.edges.filter((edge) => edge.target === node.id);
   const outgoing = graph.edges.filter((edge) => edge.source === node.id);

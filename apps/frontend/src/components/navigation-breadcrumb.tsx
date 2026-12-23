@@ -8,6 +8,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import {
@@ -107,7 +108,10 @@ export function NavigationBreadcrumb({
               }
             >
               {item.url.startsWith("/") ? (
-                <BreadcrumbLink href={item.url} className="truncate">
+                <BreadcrumbLink
+                  render={<Link href={item.url} />}
+                  className="truncate"
+                >
                   {item.title}
                 </BreadcrumbLink>
               ) : (

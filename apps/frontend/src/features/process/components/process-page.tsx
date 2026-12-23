@@ -85,6 +85,8 @@ import {
 } from "../utils/process";
 import type { Graph, RunResult, StepNode } from "../types/process";
 import { ProcessActions, ProcessStep } from "./process-step";
+import { DiscardChangesDialog } from "@/components/discard-changes-dialog";
+import { hasUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import { StepInspector } from "./step-inspector";
 import "@xyflow/react/dist/style.css";
 import "./process.css";
@@ -117,6 +119,9 @@ function ProcessCanvas() {
   const [inspector, setInspector] = useState<{
     id: string;
     editing: boolean;
+  } | null>(null);
+  const [pendingInspector, setPendingInspector] = useState<{
+    next: typeof inspector;
   } | null>(null);
   const [deletion, setDeletion] = useState<{
     kind: "step" | "edge";
@@ -179,8 +184,14 @@ function ProcessCanvas() {
     dispatch({ type: "commit", graph: next });
   }
 
+  // Another step, or closing the panel, would drop an unsaved edit in it.
+  function changeInspector(next: typeof inspector) {
+    if (next?.id === inspector?.id && next?.editing === inspector?.editing) return;
+    if (hasUnsavedChanges(window)) setPendingInspector({ next });
+    else setInspector(next);
+  }
   function openInspector(id: string, editing = false) {
-    setInspector({ id, editing });
+    changeInspector({ id, editing });
   }
 
   function togglePlay() {
@@ -343,7 +354,7 @@ function ProcessCanvas() {
     } else if (event.key === "ArrowRight" && !event.shiftKey) {
       event.preventDefault();
       stepForward();
-    } else if (event.key === "Escape") setInspector(null);
+    } else if (event.key === "Escape") changeInspector(null);
     else if (!modifier && event.key.toLowerCase() === "v") setTool("select");
     else if (!modifier && event.key.toLowerCase() === "h") setTool("pan");
     else if (!modifier && event.key.toLowerCase() === "f")
@@ -644,7 +655,7 @@ function ProcessCanvas() {
             maxZoom={2}
             fitView
             fitViewOptions={{ padding: 0.2 }}
-            onPaneClick={() => setInspector(null)}
+            onPaneClick={() => changeInspector(null)}
           >
             <Background gap={20} size={1} />
             {minimap && (
@@ -766,7 +777,7 @@ function ProcessCanvas() {
               editing={inspector.editing}
               locked={locked || running}
               onEdit={() => openInspector(inspectedNode.id, true)}
-              onClose={() => setInspector(null)}
+              onClose={() => changeInspector(null)}
               onSave={(data) => {
                 commit({
                   ...graph,
@@ -774,7 +785,7 @@ function ProcessCanvas() {
                     node.id === inspectedNode.id ? { ...node, data } : node,
                   ),
                 });
-                openInspector(inspectedNode.id);
+                setInspector({ id: inspectedNode.id, editing: false });
               }}
             />
           )}
@@ -858,6 +869,16 @@ function ProcessCanvas() {
           </dl>
         </DialogContent>
       </Dialog>
+      <DiscardChangesDialog
+        open={!!pendingInspector}
+        onOpenChange={(open) => {
+          if (!open) setPendingInspector(null);
+        }}
+        onDiscard={() => {
+          if (pendingInspector) setInspector(pendingInspector.next);
+          setPendingInspector(null);
+        }}
+      />
     </div>
   );
 }

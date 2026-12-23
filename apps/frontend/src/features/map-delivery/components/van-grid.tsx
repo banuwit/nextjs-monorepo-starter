@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { createContext, use, useMemo } from "react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontalIcon, PlusIcon } from "lucide-react";
 
@@ -58,6 +58,49 @@ type VanGridProps = {
   onAction: (action: VanGridAction, van: Van) => void;
 };
 
+// Via context: the page re-renders on every live tick, and rebuilt columns would close the open menu.
+const VanActionContext = createContext<VanGridProps["onAction"]>(() => {});
+
+function VanRowMenu({ van }: { van: Van }) {
+  const onAction = use(VanActionContext);
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button variant="ghost" size="icon-xs" aria-label={`Actions for ${van.name}`} />}
+      >
+        <MoreHorizontalIcon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onClick={() => onAction("view", van)}>Show on map</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onAction("sheet", van)}>Vehicle sheet</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onAction("edit", van)}>Edit</DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={van.status === "retired"}
+          onClick={() => onAction("retire", van)}
+        >
+          Retire
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function VanNameButton({ van }: { van: Van }) {
+  const onAction = use(VanActionContext);
+  return (
+    <button
+      type="button"
+      className="text-left font-medium hover:underline"
+      onClick={() => onAction("view", van)}
+    >
+      {van.name}
+      <span className="block text-xs font-normal text-muted-foreground">{van.plate}</span>
+    </button>
+  );
+}
+
 export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
   const rows = useMemo<VanRow[]>(
     () =>
@@ -92,16 +135,7 @@ export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
       {
         accessorKey: "search",
         header: ({ column }) => <DataGridHeaderSort column={column} title="Van" />,
-        cell: ({ row }) => (
-          <button
-            type="button"
-            className="text-left font-medium hover:underline"
-            onClick={() => onAction("view", row.original.van)}
-          >
-            {row.original.van.name}
-            <span className="block text-xs font-normal text-muted-foreground">{row.original.van.plate}</span>
-          </button>
-        ),
+        cell: ({ row }) => <VanNameButton van={row.original.van} />,
       },
       {
         accessorKey: "driver",
@@ -190,32 +224,11 @@ export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
       {
         id: "actions",
         header: () => <span className="sr-only">Actions</span>,
-        cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="ghost" size="icon-xs" aria-label={`Actions for ${row.original.van.name}`} />}
-            >
-              <MoreHorizontalIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => onAction("view", row.original.van)}>Show on map</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAction("sheet", row.original.van)}>Vehicle sheet</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onAction("edit", row.original.van)}>Edit</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                variant="destructive"
-                disabled={row.original.van.status === "retired"}
-                onClick={() => onAction("retire", row.original.van)}
-              >
-                Retire
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ),
+        cell: ({ row }) => <VanRowMenu van={row.original.van} />,
         enableSorting: false,
       },
     ],
-    [onAction, state.stops, state.depot],
+    [state.stops, state.depot],
   );
 
   const toolbar = useMemo<ToolbarConfig>(
@@ -272,6 +285,7 @@ export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
   );
 
   return (
+    <VanActionContext value={onAction}>
     <DataGridClient
       columns={columns}
       data={rows}
@@ -290,5 +304,6 @@ export function VanGrid({ state, onAdd, onAction }: VanGridProps) {
       emptyFilteredTitle="No vans match"
       emptyFilteredDescription="Try clearing a filter."
     />
+    </VanActionContext>
   );
 }

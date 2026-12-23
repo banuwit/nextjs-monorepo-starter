@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -30,6 +31,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import {
   failStopSchema,
   fieldErrors,
@@ -57,6 +59,10 @@ export function FailStopSheet({ stop, onClose, onSubmit }: FailStopSheetProps) {
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<FieldErrors<{ reason: string; note: string }>>({});
 
+  const dirty = note !== "";
+  useUnsavedChanges(dirty);
+  const { requestClose, confirmDialog } = useConfirmClose(onClose, dirty);
+
   function submit() {
     const parsed = failStopSchema.safeParse({ reason, note });
     if (!parsed.success) {
@@ -64,12 +70,10 @@ export function FailStopSheet({ stop, onClose, onSubmit }: FailStopSheetProps) {
       return;
     }
     onSubmit(parsed.data.reason, parsed.data.note);
-    setNote("");
-    setErrors({});
   }
 
   return (
-    <Sheet open={!!stop} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={!!stop} onOpenChange={(open) => !open && requestClose()}>
       <SheetContent className="sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Mark stop as failed</SheetTitle>
@@ -102,9 +106,10 @@ export function FailStopSheet({ stop, onClose, onSubmit }: FailStopSheetProps) {
           </Field>
         </div>
         <SheetFooter className="flex-row justify-end">
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={requestClose}>Cancel</Button>
           <Button variant="destructive" onClick={submit}>Mark failed</Button>
         </SheetFooter>
+        {confirmDialog}
       </SheetContent>
     </Sheet>
   );

@@ -29,18 +29,22 @@ const activeUserKeys = Object.keys(activeUsersConfig) as ActiveUserKey[];
 
 export function LineMultipleCard() {
   const legend = useChartLegendToggle();
-  const latest = monthlyActiveUsers[monthlyActiveUsers.length - 1];
+  const [previousTotal, latestTotal] = monthlyActiveUsers
+    .slice(-2)
+    .map((month) => sumBy(activeUserKeys, (key) => month[key]));
 
   return (
     <ChartCard
       title="Monthly active users"
       description="Multiple — one line per platform, advanced tooltip with a total"
       value={
-        latest
-          ? formatCompact(sumBy(activeUserKeys, (key) => latest[key]))
+        latestTotal === undefined ? undefined : formatCompact(latestTotal)
+      }
+      change={
+        previousTotal && latestTotal
+          ? (latestTotal / previousTotal - 1) * 100
           : undefined
       }
-      change={7.9}
       footer="The tooltip uses formatter for rows and labelFormatter for the total."
     >
       <ChartContainer config={activeUsersConfig} className="h-64 w-full">

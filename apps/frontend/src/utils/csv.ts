@@ -22,12 +22,16 @@ export function toCsv(header: readonly string[], rows: readonly CsvValue[][]) {
 /**
  * Kebalikan `toCsv`: baris berisi sel, termasuk header dan baris kosong, sehingga
  * indeks baris sama dengan nomor baris di Excel. Pemisah `;` (Excel berbahasa
- * Indonesia) dikenali dari baris pertama. Melempar error bila ada kutip yang tidak ditutup.
+ * Indonesia) dan tab (sel yang disalin dari spreadsheet) dikenali dari baris pertama. Melempar error bila ada kutip yang tidak ditutup.
  */
 export function parseCsv(text: string): string[][] {
   const input = text.replace(/^\uFEFF/, "");
   const header = input.split(/[\r\n]/, 1)[0] ?? "";
-  const separator = header.includes(";") && !header.includes(",") ? ";" : ",";
+  const separator = header.includes("\t")
+    ? "\t"
+    : header.includes(";") && !header.includes(",")
+      ? ";"
+      : ",";
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = "";

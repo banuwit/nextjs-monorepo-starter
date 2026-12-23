@@ -26,6 +26,7 @@ export function NavigationLink({
     <Link
       href={href}
       {...props}
+      data-opens-window={windowMode ? "" : undefined}
       onClick={(event) => {
         onClick?.(event);
         if (

@@ -12,7 +12,7 @@ import {
 import { formatShortDate } from "../utils/format";
 import { productivityNotes } from "@/mocks/dashboard-productivity.mock";
 
-export function ProductivityNotes() {
+export function ProductivityNotes({ today }: { today: string }) {
   return (
     <Card className="min-w-0">
       <CardHeader>
@@ -25,7 +25,7 @@ export function ProductivityNotes() {
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col gap-3">
-          {productivityNotes.map((note) => (
+          {productivityNotes(today).map((note) => (
             <li key={note.title} className="flex items-start gap-3">
               <FileTextIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <div className="min-w-0">

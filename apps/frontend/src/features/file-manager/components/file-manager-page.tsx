@@ -354,7 +354,6 @@ export function FileManagerPage({ initialItemId }: { initialItemId?: string }) {
                 </InputGroup>
                 <SelectFilter
                   placeholder="Type"
-                  className="w-32"
                   value={kind === "all" ? null : kind}
                   onValueChange={(value) => setKind(value ?? "all")}
                   options={typeOptions}

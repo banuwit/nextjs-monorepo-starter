@@ -22,7 +22,7 @@ const PAYMENT_METHODS: {
   {
     value: "card",
     label: "Card",
-    detail: "Visa, Mastercard, Amex",
+    detail: "Visa, Mastercard",
     icon: CreditCardIcon,
   },
   {

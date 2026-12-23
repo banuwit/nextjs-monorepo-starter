@@ -15,7 +15,7 @@ import {
 } from "@/mocks/dashboard-sales.mock";
 
 import { useSalesLive } from "../hooks/use-sales-live";
-import { expectedByNow, ordersCsvHeader, salesTotalsAt } from "../utils/sales";
+import { expectedByNow, liveHour, ordersCsvHeader, salesTotalsAt } from "../utils/sales";
 import { SalesAlerts } from "./sales-alerts";
 import { SalesChannels } from "./sales-channels";
 import { SalesLeaderboard } from "./sales-leaderboard";
@@ -31,7 +31,7 @@ const clockFormat = new Intl.DateTimeFormat("en-GB", {
 
 export function SalesDashboardPage({
   today,
-  hour,
+  hour: loadedHour,
   now,
 }: {
   today: string;
@@ -39,6 +39,7 @@ export function SalesDashboardPage({
   now: number;
 }) {
   const live = useSalesLive(now);
+  const hour = liveHour(loadedHour, now, live.clock);
   const base = salesTotalsAt(hour);
   const revenue = base.revenue + live.extraRevenue;
   const orders = base.orders + live.extraOrders;

@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { Department, Employee } from "../types/structure";
 import { departments } from "../utils/structure";
 import { EmployeeAvatar } from "./structure-elements";
@@ -46,6 +47,15 @@ export function EmployeeInspector({
   const [department, setDepartment] = useState(employee.department);
   const [email, setEmail] = useState(employee.email);
   const [location, setLocation] = useState(employee.location);
+
+  useUnsavedChanges(
+    editing &&
+      (name !== employee.name ||
+        title !== employee.title ||
+        department !== employee.department ||
+        email !== employee.email ||
+        location !== employee.location),
+  );
 
   function reset() {
     setName(employee.name);

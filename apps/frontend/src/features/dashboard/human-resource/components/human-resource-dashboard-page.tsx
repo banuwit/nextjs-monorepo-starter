@@ -31,7 +31,7 @@ export function HumanResourceDashboardPage({ today }: { today: string }) {
         <div className="min-w-0 xl:col-span-2">
           <HumanResourceEngagement />
         </div>
-        <HumanResourceLeaveToday />
+        <HumanResourceLeaveToday today={today} />
       </div>
       <HumanResourceEmployees />
     </AppBody>

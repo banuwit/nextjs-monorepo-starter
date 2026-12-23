@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { StatusTone } from "../types/dashboard";
+import type { KpiItem, StatusTone } from "../types/dashboard";
 import type {
   ZooAnimalStatus,
   ZooEnclosure,
@@ -17,6 +17,7 @@ import type {
   ZooFlowPoint,
   ZooScheduleItem,
 } from "../types/zoo";
+import { integer, percentDelta } from "./format";
 
 type Style = { tone: StatusTone; icon: LucideIcon; label: string };
 
@@ -58,6 +59,30 @@ export function summarizeFlow(points: readonly ZooFlowPoint[], hour: number) {
     return point;
   });
   return { visible, entries, exits, inside: Math.max(entries - exits, 0) };
+}
+
+/** Visitors so far and inside now, against the same hour yesterday. */
+export function visitorKpis(
+  today: readonly ZooFlowPoint[],
+  yesterday: readonly ZooFlowPoint[],
+  hour: number,
+): KpiItem[] {
+  const now = summarizeFlow(today, hour);
+  const before = summarizeFlow(yesterday, hour);
+  return [
+    {
+      label: "Visitors today",
+      value: integer.format(now.entries),
+      delta: percentDelta(now.entries, before.entries, "good"),
+      context: `vs ${integer.format(before.entries)} by this hour yesterday`,
+    },
+    {
+      label: "Inside the park now",
+      value: integer.format(now.inside),
+      delta: percentDelta(now.inside, before.inside, "neutral"),
+      context: "vs same hour yesterday",
+    },
+  ];
 }
 
 export function currentHourLabel(

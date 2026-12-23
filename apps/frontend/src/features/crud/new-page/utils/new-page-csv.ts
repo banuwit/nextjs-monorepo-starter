@@ -27,22 +27,31 @@ const fieldLabels: Record<string, string> = {
   isActive: "Status",
 };
 
-export type NewPageImportResult =
-  | { ok: true; records: NewPageExample[]; created: number; updated: number }
-  | { ok: false; errors: string[] };
+export type NewPageImportRow = {
+  /** Nomor baris di file, sama dengan nomor baris di spreadsheet. */
+  line: number;
+  /** Isi asli, sesuai urutan `newPageCsvHeader`. */
+  cells: string[];
+  result: "new" | "update" | "error";
+  errors: string[];
+};
 
-const MAX_ERRORS = 20;
+export type NewPageImport =
+  /** File tidak dapat dibaca sama sekali. */
+  | { ok: false; error: string }
+  /** `records` kosong bila ada baris salah: import berlaku untuk semua baris atau tidak sama sekali. */
+  | { ok: true; rows: NewPageImportRow[]; records: NewPageExample[] };
 
 /**
- * Baris dengan key yang sudah ada memperbarui data itu; sisanya menjadi data baru.
- * Satu baris salah membatalkan seluruh import.
+ * Memeriksa CSV atau sel yang ditempel dari spreadsheet. Baris dengan key yang sudah ada
+ * memperbarui data itu; sisanya menjadi data baru.
  */
 export function parseNewPageCsv(
   text: string,
   existing: readonly NewPageExample[],
   now: string,
-): NewPageImportResult {
-  const fail = (...errors: string[]) => ({ ok: false as const, errors });
+): NewPageImport {
+  const fail = (error: string) => ({ ok: false as const, error });
   // Karakter pengganti berarti file bukan UTF-8; tanpa ini huruf beraksen rusak diam-diam.
   if (text.includes("\uFFFD"))
     return fail("File bukan UTF-8. Simpan ulang sebagai “CSV UTF-8” di Excel.");
@@ -63,26 +72,27 @@ export function parseNewPageCsv(
       `Kolom tidak ditemukan: ${missing.join(", ")}. Gunakan template.`,
     );
 
-  const errors: string[] = [];
+  const rows: NewPageImportRow[] = [];
   const records: NewPageExample[] = [];
   const byKey = new Map(existing.map((row) => [row.key, row]));
   const seen = new Set<string>();
-  let updated = 0;
-  table.forEach((cells, index) => {
-    if (index === 0 || cells.every((cell) => cell.trim() === "")) return;
-    const line = `Baris ${index + 1}`;
-    if (cells.slice(columns.length).some((cell) => cell.trim() !== "")) {
-      errors.push(`${line}: jumlah kolom melebihi header.`);
-      return;
-    }
-    const [key = "", value = "", rawType = "", description = "", rawStatus = ""] =
-      indexes.map((column) => cells[column] ?? "");
-    const type = rawType.trim().toLowerCase();
+  table.forEach((source, index) => {
+    if (index === 0 || source.every((cell) => cell.trim() === "")) return;
+    const cells = indexes.map((column) => source[column] ?? "");
+    const [
+      key = "",
+      value = "",
+      rawType = "",
+      description = "",
+      rawStatus = "",
+    ] = cells;
+    const errors: string[] = [];
+    if (source.slice(columns.length).some((cell) => cell.trim() !== ""))
+      errors.push("Jumlah kolom melebihi header.");
     const status = rawStatus.trim().toLowerCase();
-    if (status !== "aktif" && status !== "nonaktif") {
-      errors.push(`${line}, Status: isi dengan Aktif atau Nonaktif.`);
-      return;
-    }
+    if (status !== "aktif" && status !== "nonaktif")
+      errors.push("Status: isi dengan Aktif atau Nonaktif.");
+    const type = rawType.trim().toLowerCase();
     const match = byKey.get(key.trim());
     const parsed = crudSchemas.parameters.safeParse({
       id: match?.id ?? createId(),
@@ -95,33 +105,39 @@ export function parseNewPageCsv(
       description,
       isActive: status === "aktif",
     });
-    if (!parsed.success) {
-      const issue = parsed.error.issues[0];
-      const field = String(issue?.path[0]);
-      errors.push(
-        `${line}, ${fieldLabels[field] ?? field}: ${
-          field === "type"
-            ? "isi dengan string, number, boolean, atau json."
-            : issue?.message
-        }`,
-      );
-      return;
-    }
-    if (seen.has(parsed.data.key)) {
-      errors.push(`${line}: key ${parsed.data.key} muncul lebih dari sekali.`);
-      return;
-    }
-    seen.add(parsed.data.key);
-    if (match) updated++;
-    records.push(parsed.data);
+    if (parsed.success) records.push(parsed.data);
+    else
+      for (const issue of parsed.error.issues) {
+        const field = String(issue.path[0]);
+        errors.push(
+          `${fieldLabels[field] ?? field}: ${
+            field === "type"
+              ? "isi dengan string, number, boolean, atau json."
+              : issue.message
+          }`,
+        );
+      }
+    if (seen.has(key.trim()))
+      errors.push(`Key ${key.trim()} muncul lebih dari sekali.`);
+    if (key.trim()) seen.add(key.trim());
+    rows.push({
+      line: index + 1,
+      cells,
+      result: errors.length ? "error" : match ? "update" : "new",
+      errors,
+    });
   });
 
-  if (errors.length > MAX_ERRORS)
-    return fail(
-      ...errors.slice(0, MAX_ERRORS),
-      `…dan ${errors.length - MAX_ERRORS} kesalahan lain.`,
-    );
-  if (errors.length) return fail(...errors);
-  if (!records.length) return fail("File tidak berisi data.");
-  return { ok: true, records, created: records.length - updated, updated };
+  if (!rows.length) return fail("Tidak ada baris data di bawah header.");
+  const failed = rows.some((row) => row.result === "error");
+  return { ok: true, rows, records: failed ? [] : records };
 }
+
+/** Semua baris beserta kesalahannya; setelah diperbaiki, file ini bisa langsung di-import. */
+export const newPageErrorReportHeader = [
+  ...newPageCsvHeader,
+  "Baris",
+  "Kesalahan",
+];
+export const newPageErrorReportRows = (rows: readonly NewPageImportRow[]) =>
+  rows.map((row) => [...row.cells, row.line, row.errors.join(" ")]);

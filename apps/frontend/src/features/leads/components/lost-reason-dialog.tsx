@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -45,6 +46,11 @@ export function LostReasonDialog({
     setDirty(false);
   }
 
+  const { requestClose, confirmDialog } = useConfirmClose(() => {
+    reset();
+    onOpenChange(false);
+  });
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -63,13 +69,7 @@ export function LostReasonDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (!next) reset();
-        onOpenChange(next);
-      }}
-    >
+    <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Pindahkan ke {stageName}?</DialogTitle>
@@ -106,10 +106,7 @@ export function LostReasonDialog({
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => {
-                reset();
-                onOpenChange(false);
-              }}>
+            <Button type="button" variant="outline" onClick={requestClose}>
               Batal
             </Button>
             <Button type="submit" variant="destructive">
@@ -117,6 +114,7 @@ export function LostReasonDialog({
             </Button>
           </DialogFooter>
         </form>
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

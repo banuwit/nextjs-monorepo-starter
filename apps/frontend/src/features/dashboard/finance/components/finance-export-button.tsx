@@ -8,7 +8,7 @@ import { financeTransactions } from "@/mocks/dashboard-finance.mock";
 
 import { transactionsCsvHeader, transactionsCsvRows } from "../utils/finance";
 
-export function FinanceExportButton() {
+export function FinanceExportButton({ today }: { today: string }) {
   return (
     <Button
       variant="outline"
@@ -17,7 +17,7 @@ export function FinanceExportButton() {
         downloadCsv(
           "transactions.csv",
           transactionsCsvHeader,
-          transactionsCsvRows(financeTransactions),
+          transactionsCsvRows(financeTransactions(today)),
         )
       }
     >

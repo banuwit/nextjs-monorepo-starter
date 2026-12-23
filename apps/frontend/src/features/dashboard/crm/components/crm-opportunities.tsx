@@ -8,6 +8,7 @@ import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
 import { DataGridHeader } from "@/components/data-grid/data-grid-header";
 import { DataGridHeaderSort } from "@/components/data-grid/data-grid-header-sort";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -101,6 +102,7 @@ export function CrmOpportunities({
   onSave: (opportunity: CrmOpportunity) => void;
 }) {
   const [editing, setEditing] = useState<CrmOpportunity | null>(null);
+  const { requestClose, confirmDialog } = useConfirmClose(() => setEditing(null));
   const rows = stage
     ? opportunities.filter((opportunity) => opportunity.stage === stage)
     : opportunities;
@@ -121,6 +123,7 @@ export function CrmOpportunities({
             getRowId={(row) => row.id}
             defaultSorting={[{ id: "value", desc: true }]}
             defaultPageSize={8}
+            resetPageKey={stage}
             pagination="simple"
             defaultColumnPinning={{ start: [], end: ["actions"] }}
             toolbar={{
@@ -149,7 +152,7 @@ export function CrmOpportunities({
       <Sheet
         open={editing !== null}
         onOpenChange={(open) => {
-          if (!open) setEditing(null);
+          if (!open) requestClose();
         }}
       >
         <SheetContent className="w-full sm:max-w-sm">
@@ -163,6 +166,7 @@ export function CrmOpportunities({
               }}
             />
           )}
+          {confirmDialog}
         </SheetContent>
       </Sheet>
     </EditContext>

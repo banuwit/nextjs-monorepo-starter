@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ChevronRightIcon } from "lucide-react";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -41,8 +42,9 @@ type PipelineFormDialogProps = {
 };
 
 export function PipelineFormDialog({ open, onOpenChange, ...props }: PipelineFormDialogProps) {
+  const { requestClose, confirmDialog } = useConfirmClose(() => onOpenChange(false));
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Pipeline baru</DialogTitle>
@@ -50,7 +52,8 @@ export function PipelineFormDialog({ open, onOpenChange, ...props }: PipelineFor
             Susun tahap dan aturan pergerakan sendiri. Tahap menang dan kalah ditambahkan di akhir.
           </DialogDescription>
         </DialogHeader>
-        {open && <PipelineForm {...props} onCancel={() => onOpenChange(false)} />}
+        {open && <PipelineForm {...props} onCancel={requestClose} />}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

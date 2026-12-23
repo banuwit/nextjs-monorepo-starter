@@ -310,6 +310,7 @@ function SortableLead({
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
@@ -319,7 +320,11 @@ function SortableLead({
 
   return (
     <div
-      ref={setNodeRef}
+      // As the activator, only the card itself starts a keyboard drag, not the buttons in it.
+      ref={(node) => {
+        setNodeRef(node);
+        setActivatorNodeRef(node);
+      }}
       style={{
         transform: transform
           ? `translate3d(${transform.x}px, ${transform.y}px, 0)`

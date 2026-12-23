@@ -31,6 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useConfirmClose } from "@/components/discard-changes-dialog";
 import { useUnsavedChanges } from "@/hooks/use-unsaved-changes";
 import type { User } from "@/mocks/user.mock";
 import { getUserEditErrors } from "../utils/user-editing";
@@ -60,7 +61,9 @@ export function SheetUserForm({
   }[];
 }) {
   const [draft, setDraft] = useState(editor.draft);
-  useUnsavedChanges(draft !== editor.draft);
+  const dirty = draft !== editor.draft;
+  useUnsavedChanges(dirty);
+  const { requestClose, confirmDialog } = useConfirmClose(onClose, dirty);
   const [submitted, setSubmitted] = useState(false);
   const candidate =
     editor.mode === "details"
@@ -125,7 +128,7 @@ export function SheetUserForm({
         </label>
       ))}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="outline" onClick={onClose}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">
@@ -138,7 +141,7 @@ export function SheetUserForm({
     <Sheet
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) requestClose();
       }}
     >
       <SheetContent className="overflow-y-auto">
@@ -147,13 +150,14 @@ export function SheetUserForm({
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-4">{form}</div>
+        {confirmDialog}
       </SheetContent>
     </Sheet>
   ) : (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) requestClose();
       }}
     >
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-md">
@@ -162,6 +166,7 @@ export function SheetUserForm({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {form}
+        {confirmDialog}
       </DialogContent>
     </Dialog>
   );

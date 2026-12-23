@@ -24,7 +24,7 @@ export interface SelectFilterProps {
   value: string | null;
   /** Fires immediately with the picked value, or `null` when cleared. */
   onValueChange: (value: string | null) => void;
-  /** Trigger text when nothing is picked, e.g. "Role". */
+  /** Filter name, e.g. "Role"; once a value is picked the trigger reads "Role: Admin". */
   placeholder?: string;
   className?: string;
   /**
@@ -50,6 +50,9 @@ export function SelectFilter({
   disabled = false,
 }: SelectFilterProps) {
   const items = options.map(({ label, value }) => ({ label, value }));
+  const picked = options.find((option) => option.value === value);
+  // "Status: Active": a filter in use never shows a bare value.
+  const pickedText = picked && `${placeholder}: ${picked.label}`;
 
   /** Options in source order, split into groups; ungrouped ones come first. */
   const groups = React.useMemo(() => {
@@ -84,7 +87,7 @@ export function SelectFilter({
         onValueChange={onValueChange}
       >
         <SelectTrigger
-          aria-label={placeholder}
+          aria-label={pickedText ?? placeholder}
           className={cn(
             // Same resting look as the outline button behind FacetedFilter.
             "min-w-32 border-border bg-background text-foreground hover:bg-muted aria-expanded:bg-muted data-placeholder:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 dark:aria-expanded:bg-input/50 [&_svg]:text-foreground",
@@ -92,7 +95,9 @@ export function SelectFilter({
             className,
           )}
         >
-          <SelectValue placeholder={placeholder} />
+          <SelectValue placeholder={placeholder}>
+            {pickedText && (() => pickedText)}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent
           alignItemWithTrigger={false}

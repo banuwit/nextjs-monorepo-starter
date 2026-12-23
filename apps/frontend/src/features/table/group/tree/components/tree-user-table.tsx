@@ -2,7 +2,13 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { ChevronRight } from "lucide-react";
-import { useId, useState, type KeyboardEvent } from "react";
+import {
+  createContext,
+  use,
+  useId,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { DataGridClient } from "@/components/data-grid/data-grid-client";
 import type { DataGridFeatures } from "@/components/data-grid/data-grid-features";
 import { DataGridHeader } from "@/components/data-grid/data-grid-header";
@@ -34,6 +40,125 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "UTC",
 });
+
+type TreeExpansion = {
+  expanded: Set<string>;
+  toggleExpanded: (id: string) => void;
+};
+
+// State via context: columns rebuilt on every change would remount the buttons and drop focus.
+const TreeExpansionContext = createContext<TreeExpansion>({
+  expanded: new Set(),
+  toggleExpanded: () => {},
+});
+
+function TreeNameCell({ node }: { node: UserTreeNode }) {
+  const { expanded, toggleExpanded } = use(TreeExpansionContext);
+  const user = node.user;
+  return (
+    <div
+      className="flex min-w-0 items-center gap-2.5"
+      style={{ paddingInlineStart: `${node.depth * 1.25}rem` }}
+    >
+      {node.children.length > 0 ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
+          aria-label={`${expanded.has(user.id) ? "Collapse" : "Expand"} ${user.name}`}
+          aria-expanded={expanded.has(user.id)}
+          onClick={() => toggleExpanded(user.id)}
+        >
+          <ChevronRight
+            className={cn(
+              "size-4 transition-transform duration-200 motion-reduce:transition-none",
+              expanded.has(user.id) && "rotate-90",
+            )}
+          />
+        </Button>
+      ) : (
+        <span aria-hidden="true" className="size-7 shrink-0" />
+      )}
+      <Avatar className="size-7 shrink-0">
+        <AvatarFallback className="text-xs">
+          {user.name
+            .split(" ")
+            .map((part) => part[0])
+            .join("")}
+        </AvatarFallback>
+      </Avatar>
+      <div className="min-w-0">
+        <span className="block truncate font-medium" title={user.name}>
+          {user.name}
+        </span>
+        {!node.matchesFilter && (
+          <span className="text-xs text-muted-foreground">
+            Ancestor context
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const columns: ColumnDef<DataGridFeatures, UserTreeNode>[] = treeColumns.map(
+  ({ id, label }): ColumnDef<DataGridFeatures, UserTreeNode> => ({
+    id,
+    header: () => <DataGridHeader title={label} />,
+    enableSorting: false,
+    cell: ({ row }) => {
+      const node = row.original;
+      const user = node.user;
+      if (id === "name")
+        return <TreeNameCell node={node} />;
+      if (id === "reports")
+        return (
+          <span
+            className="tabular-nums"
+            title={`${node.directReports} direct reports, ${node.totalReports} total reports`}
+          >
+            {node.directReports}
+            <span className="ml-1 text-xs text-muted-foreground">
+              of {node.totalReports}
+            </span>
+          </span>
+        );
+      if (id === "joinDate")
+        return (
+          <time dateTime={user.joinDate}>
+            {dateFormatter.format(new Date(user.joinDate))}
+          </time>
+        );
+      if (id === "status" || id === "role")
+        return (
+          <Badge
+            variant={
+              id === "role"
+                ? "outline"
+                : user.status === "active"
+                  ? "default"
+                  : "secondary"
+            }
+            className="capitalize"
+          >
+            {user[id]}
+          </Badge>
+        );
+      return (
+        <span
+          className={cn(
+            "block truncate",
+            id === "gender" && "capitalize",
+            (id === "id" || id === "email") && "text-muted-foreground",
+          )}
+          title={user[id]}
+        >
+          {user[id]}
+        </span>
+      );
+    },
+  }),
+);
 
 export function TreeUserTable({ users }: { users: User[] }) {
   const [filters, setFilters] = useState<TreeFilters>(emptyTreeFilters);
@@ -122,109 +247,8 @@ export function TreeUserTable({ users }: { users: User[] }) {
     if (target) focusRow(target);
   }
 
-  const columns: ColumnDef<DataGridFeatures, UserTreeNode>[] = treeColumns.map(
-    ({ id, label }): ColumnDef<DataGridFeatures, UserTreeNode> => ({
-      id,
-      header: () => <DataGridHeader title={label} />,
-      enableSorting: false,
-      cell: ({ row }) => {
-        const node = row.original;
-        const user = node.user;
-        if (id === "name")
-          return (
-            <div
-              className="flex min-w-0 items-center gap-2.5"
-              style={{ paddingInlineStart: `${node.depth * 1.25}rem` }}
-            >
-              {node.children.length > 0 ? (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-7 shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={`${expanded.has(user.id) ? "Collapse" : "Expand"} ${user.name}`}
-                  aria-expanded={expanded.has(user.id)}
-                  onClick={() => toggleExpanded(user.id)}
-                >
-                  <ChevronRight
-                    className={cn(
-                      "size-4 transition-transform duration-200 motion-reduce:transition-none",
-                      expanded.has(user.id) && "rotate-90",
-                    )}
-                  />
-                </Button>
-              ) : (
-                <span aria-hidden="true" className="size-7 shrink-0" />
-              )}
-              <Avatar className="size-7 shrink-0">
-                <AvatarFallback className="text-xs">
-                  {user.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .join("")}
-                </AvatarFallback>
-              </Avatar>
-              <div className="min-w-0">
-                <span className="block truncate font-medium" title={user.name}>
-                  {user.name}
-                </span>
-                {!node.matchesFilter && (
-                  <span className="text-xs text-muted-foreground">
-                    Ancestor context
-                  </span>
-                )}
-              </div>
-            </div>
-          );
-        if (id === "reports")
-          return (
-            <span
-              className="tabular-nums"
-              title={`${node.directReports} direct reports, ${node.totalReports} total reports`}
-            >
-              {node.directReports}
-              <span className="ml-1 text-xs text-muted-foreground">
-                of {node.totalReports}
-              </span>
-            </span>
-          );
-        if (id === "joinDate")
-          return (
-            <time dateTime={user.joinDate}>
-              {dateFormatter.format(new Date(user.joinDate))}
-            </time>
-          );
-        if (id === "status" || id === "role")
-          return (
-            <Badge
-              variant={
-                id === "role"
-                  ? "outline"
-                  : user.status === "active"
-                    ? "default"
-                    : "secondary"
-              }
-              className="capitalize"
-            >
-              {user[id]}
-            </Badge>
-          );
-        return (
-          <span
-            className={cn(
-              "block truncate",
-              id === "gender" && "capitalize",
-              (id === "id" || id === "email") && "text-muted-foreground",
-            )}
-            title={user[id]}
-          >
-            {user[id]}
-          </span>
-        );
-      },
-    }),
-  );
-
   return (
+    <TreeExpansionContext value={{ expanded, toggleExpanded }}>
     <Card>
       <CardHeader>
         <CardTitle>Reporting hierarchy</CardTitle>
@@ -273,5 +297,6 @@ export function TreeUserTable({ users }: { users: User[] }) {
         </div>
       </CardContent>
     </Card>
+    </TreeExpansionContext>
   );
 }

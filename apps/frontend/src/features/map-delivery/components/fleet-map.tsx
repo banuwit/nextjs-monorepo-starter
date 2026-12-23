@@ -12,7 +12,7 @@ import {
   type MapMouseEvent,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { WarehouseIcon } from "lucide-react";
+import { CrosshairIcon, WarehouseIcon } from "lucide-react";
 
 import {
   BASEMAP_STYLES as STYLES,
@@ -115,6 +115,7 @@ export function FleetMap({
   const depotRef = useRef<Marker | null>(null);
   const popupRef = useRef<Popup | null>(null);
   const [styleVersion, setStyleVersion] = useState(0);
+  const appliedBasemap = useRef(basemap);
   const [markerHosts, setMarkerHosts] = useState<Record<string, HTMLDivElement>>({});
   // Map event handlers are bound once, so they read the latest props through refs.
   const placingRef = useRef(placing);
@@ -164,6 +165,13 @@ export function FleetMap({
       popupRef.current?.remove();
       onSelectRef.current(null);
     });
+    // Keyboard: the arrow keys pan the focused map, Enter places at its centre.
+    map.getCanvas().addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.repeat || !placingRef.current) return;
+      event.preventDefault();
+      const centre = map.getCenter();
+      onPlaceRef.current([centre.lng, centre.lat]);
+    });
     map.on("mousemove", (event: MapMouseEvent) => {
       const hovering = map.queryRenderedFeatures(event.point, { layers: ["stops-dot"] }).length > 0;
       map.getCanvas().style.cursor = placingRef.current ? "crosshair" : hovering ? "pointer" : "";
@@ -183,15 +191,19 @@ export function FleetMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !map.isStyleLoaded()) return;
-    map.setStyle(STYLES[basemap]);
+    if (!map || appliedBasemap.current === basemap) return;
+    appliedBasemap.current = basemap;
+    // A full reload also works while the previous style is still loading.
+    map.setStyle(STYLES[basemap], { diff: false });
   }, [basemap]);
 
   const dark = DARK_BASEMAPS.has(basemap);
 
   useEffect(() => {
     const canvas = mapRef.current?.getCanvas();
-    if (canvas) canvas.style.cursor = placing ? "crosshair" : "";
+    if (!canvas) return;
+    canvas.style.cursor = placing ? "crosshair" : "";
+    if (placing) canvas.focus();
   }, [placing]);
 
   // One marker per active van; hosts are React portals so the marker UI stays declarative.
@@ -304,7 +316,7 @@ export function FleetMap({
   return (
     <div
       className={cn(
-        "relative h-full w-full overflow-hidden rounded-xl bg-muted",
+        "group/map relative h-full w-full overflow-hidden rounded-xl bg-muted",
         "maplibre-theme",
         dark && "maplibre-theme-dark",
       )}
@@ -355,9 +367,15 @@ export function FleetMap({
         </a>
       </div>
       {placing && (
+        <CrosshairIcon
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-1/2 z-10 hidden size-8 -translate-1/2 text-foreground group-has-[canvas:focus-visible]/map:block"
+        />
+      )}
+      {placing && (
         <div className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
           <span className="rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background shadow">
-            Click the map to place the delivery
+            Click the map, or move it with the arrow keys and press Enter
           </span>
         </div>
       )}

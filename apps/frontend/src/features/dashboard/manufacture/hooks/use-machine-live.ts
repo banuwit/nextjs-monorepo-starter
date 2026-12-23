@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import {
   manufactureMachines,
   manufactureReadingDeltas,
-  manufactureUnitsPerTick,
 } from "@/mocks/dashboard-manufacture.mock";
 
 import type { ManufactureMachine } from "../types/manufacture";
@@ -17,7 +16,6 @@ type LiveState = {
   clock: number;
   machines: ManufactureMachine[];
   tick: number;
-  extraUnits: number;
   latestId: string | null;
 };
 
@@ -26,7 +24,6 @@ function initialState(now: number): LiveState {
     clock: now,
     machines: manufactureMachines,
     tick: 0,
-    extraUnits: 0,
     latestId: null,
   };
 }
@@ -52,7 +49,6 @@ export function useMachineLive(now: number) {
           clock: Date.now(),
           machines: step.machines,
           tick: current.tick + 1,
-          extraUnits: current.extraUnits + manufactureUnitsPerTick,
           latestId: step.latestId,
         };
       });

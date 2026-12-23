@@ -11,7 +11,7 @@ import { formatShortDate, usd } from "../utils/format";
 import { cn } from "@/lib/utils";
 import { financeTransactions } from "@/mocks/dashboard-finance.mock";
 
-export function FinanceTransactions() {
+export function FinanceTransactions({ today }: { today: string }) {
   return (
     <Card className="h-full min-w-0">
       <CardHeader>
@@ -20,7 +20,7 @@ export function FinanceTransactions() {
       </CardHeader>
       <CardContent>
         <ul className="flex flex-col divide-y">
-          {financeTransactions.map((transaction) => {
+          {financeTransactions(today).map((transaction) => {
             const income = transaction.amount > 0;
             const Icon = income ? ArrowDownLeftIcon : ArrowUpRightIcon;
             return (

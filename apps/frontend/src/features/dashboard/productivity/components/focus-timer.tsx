@@ -82,7 +82,7 @@ export function FocusTimer({ timer }: { timer: ReturnType<typeof useFocusTimer> 
           ))}
         </ToggleGroup>
         <div className="flex w-full gap-2">
-          <Button className="flex-1" onClick={() => timer.dispatch({ type: "toggle" })}>
+          <Button className="flex-1" onClick={() => timer.dispatch({ type: "toggle", now: Date.now() })}>
             {timer.running ? <PauseIcon data-icon="inline-start" /> : <PlayIcon data-icon="inline-start" />}
             {timer.running ? "Pause" : started ? "Resume" : "Start focus"}
           </Button>

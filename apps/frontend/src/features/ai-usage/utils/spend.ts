@@ -81,15 +81,34 @@ export function projectMonth(value: number, workspace: SpendWorkspace) {
   return Math.round((value / workspace.day) * workspace.daysInMonth);
 }
 
-/** Change of a month-to-date value against the same pace last month. */
-export function paceChange(
-  value: number,
-  previousMonthTotal: number,
-  workspace: SpendWorkspace,
-) {
-  const previousAtPace =
-    (previousMonthTotal / workspace.daysInMonth) * workspace.day;
-  return previousAtPace > 0 ? value / previousAtPace - 1 : 0;
+/** Change of the items' combined cost, from each item's cost and own change. */
+export function costChange(items: readonly SpendItem[]) {
+  const cost = items.reduce((total, item) => total + item.cost, 0);
+  const previous = items.reduce(
+    (total, item) => total + item.cost / (1 + item.change),
+    0,
+  );
+  return previous > 0 ? cost / previous - 1 : 0;
+}
+
+/** Change of month-to-date tokens against the same days last month. */
+export function tokensChange(tokens: number, workspace: SpendWorkspace) {
+  const { days, tokens: total } = workspace.previous;
+  const previousAtPace = (total / days) * Math.min(workspace.day, days);
+  return previousAtPace > 0 ? tokens / previousAtPace - 1 : 0;
+}
+
+/** Where a cost stands against its monthly cap, today and at month end. */
+export function capStatus(cost: number, cap: number, workspace: SpendWorkspace) {
+  const used = cost / cap;
+  const projected = projectMonth(cost, workspace) / cap;
+  const outlook =
+    used >= 1
+      ? "The cap has been reached."
+      : projected > 1
+        ? `On pace to pass the cap around day ${Math.ceil(cap / (cost / workspace.day))}.`
+        : `On pace for ${formatPercent(projected)} by month end.`;
+  return { used, projected, outlook };
 }
 
 /**

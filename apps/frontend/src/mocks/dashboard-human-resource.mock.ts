@@ -13,16 +13,16 @@ export const humanResourceMetrics = [
   {
     label: "Headcount",
     value: "1,248",
-    delta: { value: "+3.2%", direction: "up", sentiment: "good" },
-    context: "vs 1,209 a year ago",
-    trend: [1209, 1214, 1221, 1226, 1232, 1241, 1248],
+    delta: { value: "+7.7%", direction: "up", sentiment: "good" },
+    context: "vs 1,159 a year ago",
+    trend: [1196, 1212, 1219, 1224, 1238, 1244, 1248],
   },
   {
     label: "Attrition rate (12 mo)",
-    value: "9.4%",
+    value: "10.2%",
     delta: { value: "+0.8 pts", direction: "up", sentiment: "bad" },
     context: "target under 8%",
-    trend: [7.9, 8.1, 8.4, 8.6, 9.0, 9.2, 9.4],
+    trend: [8.7, 8.9, 9.2, 9.4, 9.8, 10.0, 10.2],
   },
   {
     label: "Open positions",
@@ -72,7 +72,7 @@ const movements = [
 ] as const;
 
 function buildHeadcount(): HumanResourceHeadcountPoint[] {
-  let headcount = 1178;
+  let headcount = 1159;
   return movements.map(([hires, exits], index) => {
     headcount += hires - exits;
     return { month: months[index] ?? "", hires, exits, headcount };
@@ -99,50 +99,66 @@ export const humanResourcePipeline = [
   { key: "hired", label: "Hired", count: 24 },
 ] as const satisfies readonly HumanResourcePipelineStage[];
 
-export const humanResourceLeaveToday = [
+/** ISO day `n` days after `today` (an ISO timestamp at noon UTC). */
+function daysFrom(today: string, n: number) {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+const leaveToday = [
   {
     id: "l1",
     name: "Rina Marlina",
     department: "Engineering",
     type: "annual",
-    backOn: "2026-11-16",
+    backIn: 10,
   },
   {
     id: "l2",
     name: "Agus Prasetyo",
     department: "Sales",
     type: "sick",
-    backOn: "2026-11-09",
+    backIn: 3,
   },
   {
     id: "l3",
     name: "Dewi Lestari",
     department: "Product & design",
     type: "remote",
-    backOn: "2026-11-09",
+    backIn: 3,
   },
   {
     id: "l4",
     name: "Bambang Susilo",
     department: "Operations",
     type: "parental",
-    backOn: "2027-01-04",
+    backIn: 59,
   },
   {
     id: "l5",
     name: "Sari Wulandari",
     department: "Customer success",
     type: "annual",
-    backOn: "2026-11-11",
+    backIn: 5,
   },
   {
     id: "l6",
     name: "Hendra Gunawan",
     department: "Finance & legal",
     type: "remote",
-    backOn: "2026-11-09",
+    backIn: 3,
   },
-] as const satisfies readonly HumanResourceLeaveEntry[];
+] as const;
+
+/** People out today; return dates are offsets so they never fall in the past. */
+export const humanResourceLeaveToday = (
+  today: string,
+): HumanResourceLeaveEntry[] =>
+  leaveToday.map(({ backIn, ...entry }) => ({
+    ...entry,
+    backOn: daysFrom(today, backIn),
+  }));
 
 export const humanResourceLeaveApprovals = { pending: 7, total: 20 } as const;
 

@@ -1,4 +1,41 @@
-import { crmStages, type CrmOpportunity } from "@/mocks/dashboard-crm.mock";
+import {
+  crmLastMonth,
+  crmRateMetrics,
+  crmStages,
+  type CrmOpportunity,
+} from "@/mocks/dashboard-crm.mock";
+
+import type { Delta, KpiItem } from "../types/dashboard";
+import { usdWhole } from "./format";
+
+function growth(change: number, value: string): Delta {
+  if (change === 0) return { value, direction: "flat", sentiment: "neutral" };
+  return change > 0
+    ? { value: `+${value}`, direction: "up", sentiment: "good" }
+    : { value, direction: "down", sentiment: "bad" };
+}
+
+/** Headline numbers; value and count come from the same deals the page lists. */
+export function crmKpis(opportunities: readonly CrmOpportunity[]): KpiItem[] {
+  const value = opportunities.reduce((sum, row) => sum + row.value, 0);
+  const valueChange = Math.round((value / crmLastMonth.value - 1) * 100);
+  const countChange = opportunities.length - crmLastMonth.count;
+  return [
+    {
+      label: "Pipeline value",
+      value: usdWhole.format(value),
+      delta: growth(valueChange, `${valueChange}%`),
+      context: `vs ${usdWhole.format(crmLastMonth.value)} last month`,
+    },
+    {
+      label: "Open opportunities",
+      value: String(opportunities.length),
+      delta: growth(countChange, String(countChange)),
+      context: `vs ${crmLastMonth.count} last month`,
+    },
+    ...crmRateMetrics,
+  ];
+}
 
 export function summarizeCrmLeadFlow(
   points: readonly { qualified: number; booked: number }[],
