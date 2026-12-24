@@ -98,43 +98,66 @@ export function isOverdue(project: Project, today: string) {
   return project.status !== "completed" && project.dueDate < today;
 }
 
-export function sortProjects(
-  projects: Project[],
-  sorting: { id: string; desc: boolean }[],
-) {
-  const sort = sorting[0];
+/** Kolom tabel yang bisa diurutkan. */
+export const projectSortKeys = [
+  "name",
+  "status",
+  "owner",
+  "priority",
+  "progress",
+  "dueDate",
+] as const;
+export type ProjectSort = {
+  key: (typeof projectSortKeys)[number];
+  desc: boolean;
+};
+
+/** Status dan prioritas mengikuti urutan kerja, bukan abjad. */
+export function sortProjects(projects: Project[], sort: ProjectSort | null) {
   if (!sort) return projects;
-  return [...projects].sort((a, b) => {
-    let result = 0;
-    if (sort.id === "progress") result = a.progress - b.progress;
-    else if (sort.id === "priority") {
-      const order = { high: 0, medium: 1, low: 2 };
-      result = order[a.priority] - order[b.priority];
-    } else if (sort.id === "status") {
-      const order = { planned: 0, active: 1, "on-hold": 2, completed: 3 };
-      result = order[a.status] - order[b.status];
-    } else if (
-      sort.id === "name" ||
-      sort.id === "owner" ||
-      sort.id === "dueDate"
-    ) {
-      result = a[sort.id].localeCompare(b[sort.id], "id", { numeric: true });
-    }
-    return sort.desc ? -result : result;
-  });
+  const { key, desc } = sort;
+  const rank = (options: object, value: string) =>
+    Object.keys(options).indexOf(value);
+  const compare = (a: Project, b: Project) => {
+    if (key === "progress") return a.progress - b.progress;
+    if (key === "status")
+      return rank(projectStatuses, a.status) - rank(projectStatuses, b.status);
+    if (key === "priority")
+      return (
+        rank(projectPriorities, a.priority) -
+        rank(projectPriorities, b.priority)
+      );
+    return a[key].localeCompare(b[key], "id", { numeric: true });
+  };
+  return [...projects].sort((a, b) => (desc ? compare(b, a) : compare(a, b)));
 }
+
+/** Pilihan filter dari nilai yang dipakai project, tanpa nilai kosong. */
+export const projectValueOptions = (
+  projects: readonly Project[],
+  key: "owner" | "client",
+) =>
+  [...new Set(projects.map((project) => project[key]).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "id"))
+    .map((value) => ({ value, label: value }));
 
 export function selectProjects(
   projects: Project[],
-  query: string,
-  status: string,
-  priority: string,
+  filters: {
+    query: string;
+    status: string;
+    priority: string;
+    owner: string | null;
+    client: string | null;
+  },
 ) {
-  const search = query.trim().toLocaleLowerCase("id");
+  const search = filters.query.trim().toLocaleLowerCase("id");
   return projects.filter(
     (project) =>
-      (status === "all" || project.status === status) &&
-      (priority === "all" || project.priority === priority) &&
+      (filters.status === "all" || project.status === filters.status) &&
+      (filters.priority === "all" || project.priority === filters.priority) &&
+      (!filters.owner || project.owner === filters.owner) &&
+      (!filters.client || project.client === filters.client) &&
       [project.name, project.description, project.owner, project.client].some(
         (value) => value.toLocaleLowerCase("id").includes(search),
       ),

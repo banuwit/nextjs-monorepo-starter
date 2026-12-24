@@ -24,15 +24,14 @@ import {
 } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 
-import type { MyTask, MyTaskGroup, MyTaskStatus } from "../types/my-task";
+import type { MyTask, MyTaskGroup } from "../types/my-task";
 import {
   checklistProgress,
   formatDate,
-  groupKey,
+  groupOf,
   isOverdue,
   sortMyTasks,
   taskScopes,
-  taskStatuses,
 } from "../utils/my-task";
 import { DeleteTaskDialog } from "./delete-task-dialog";
 import { MyTaskStatusSelect, type StatusChange } from "./my-task-status-select";
@@ -146,7 +145,7 @@ export function MyTaskTable({
   filtered: boolean;
   onDelete: (task: MyTask) => void;
 }) {
-  // Finished work starts folded away. Status ids and project ids never clash.
+  // Finished work starts folded away. Keys of different groupings never clash.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
     new Set(["done", "cancel"]),
   );
@@ -199,15 +198,14 @@ export function MyTaskTable({
                 : "Tasks assigned to you show up here."
             }
             rowGrouping={{
-              getKey: (task) => groupKey(task, groupBy),
+              getKey: (task) => groupOf(task, groupBy).key,
               isCollapsed: (key) => collapsed.has(key),
               renderHeader: ({ key, rows }) => {
                 const open = !collapsed.has(key);
-                const status =
-                  groupBy === "status"
-                    ? taskStatuses[key as MyTaskStatus]
-                    : null;
-                const name = status?.label ?? rows[0]?.projectName ?? key;
+                const [first] = rows;
+                if (!first) return null;
+                const { label, tone, project } = groupOf(first, groupBy);
+                const name = project ? `${label}, ${project}` : label;
                 return (
                   <Button
                     variant="ghost"
@@ -223,10 +221,15 @@ export function MyTaskTable({
                         open && "rotate-90",
                       )}
                     />
-                    {status ? (
-                      <StatusBadge tone={status.tone}>{name}</StatusBadge>
+                    {tone ? (
+                      <StatusBadge tone={tone}>{label}</StatusBadge>
                     ) : (
-                      name
+                      label
+                    )}
+                    {project && (
+                      <span className="font-normal text-muted-foreground">
+                        {project}
+                      </span>
                     )}
                     <Badge variant="outline" className="tabular-nums">
                       {rows.length}

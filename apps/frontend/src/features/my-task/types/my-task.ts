@@ -28,4 +28,5 @@ export type MyTask = {
   checklists: MyTaskChecklist[];
 };
 
-export type MyTaskGroup = "status" | "project";
+export type MyTaskGroup =
+  "status" | "project" | "milestone" | "feature" | "scope";

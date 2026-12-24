@@ -19,6 +19,7 @@ import { oneOf } from "@/utils/url-params";
 import type { MyTask } from "../types/my-task";
 import {
   filterMyTasks,
+  groupOptions,
   noFilters,
   statusOptions,
   taskStatuses,
@@ -45,11 +46,6 @@ const MyTaskCalendar = dynamic(
     ),
   },
 );
-
-const groupOptions = [
-  { value: "status", label: "Status" },
-  { value: "project", label: "Project" },
-];
 
 /** Tasks assigned to you in every project. Changes last while the page is open. */
 export function MyTaskPage({
@@ -146,7 +142,9 @@ export function MyTaskPage({
                   onValueChange={(value) =>
                     setList({
                       ...list,
-                      groupBy: value === "project" ? "project" : "status",
+                      groupBy:
+                        groupOptions.find((option) => option.value === value)
+                          ?.value ?? groupBy,
                     })
                   }
                 />

@@ -23,7 +23,8 @@ interface DataGridHeaderSortProps<
   onSortChange?: (desc: boolean) => void
 }
 
-function SortButton({
+/** Judul kolom yang bisa diurutkan; dipakai langsung oleh tabel tanpa TanStack Table. */
+export function SortButton({
   title,
   sorted,
   className,

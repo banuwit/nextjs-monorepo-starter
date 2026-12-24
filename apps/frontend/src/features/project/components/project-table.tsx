@@ -1,5 +1,6 @@
 "use client";
 
+import { SortButton } from "@/components/data-grid/data-grid-header-sort";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,14 +17,26 @@ import {
   formatProjectDate,
   isOverdue,
   projectPriorities,
+  type ProjectSort,
 } from "../utils/project";
 import type { Project } from "../types/project";
 import { ProjectProgress, ProjectStatus } from "./project-meta";
+
+const sortableColumns: { key: ProjectSort["key"]; title: string }[] = [
+  { key: "name", title: "Project" },
+  { key: "status", title: "Status" },
+  { key: "owner", title: "Penanggung jawab" },
+  { key: "priority", title: "Prioritas" },
+  { key: "progress", title: "Progres" },
+  { key: "dueDate", title: "Tenggat" },
+];
 
 export function ProjectTable({
   projects,
   today,
   loading,
+  sort,
+  onSort,
   onView,
   onEdit,
   onDelete,
@@ -31,6 +44,8 @@ export function ProjectTable({
   projects: Project[];
   today: string;
   loading: boolean;
+  sort: ProjectSort | null;
+  onSort: (sort: ProjectSort) => void;
   onView: (project: Project) => void;
   onEdit: (project: Project) => void;
   onDelete: (project: Project) => void;
@@ -39,12 +54,27 @@ export function ProjectTable({
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Project</TableHead>
-          <TableHead>Status</TableHead>
-          <TableHead>Penanggung jawab</TableHead>
-          <TableHead>Prioritas</TableHead>
-          <TableHead>Progres</TableHead>
-          <TableHead>Tenggat</TableHead>
+          {sortableColumns.map(({ key, title }) => {
+            const sorted = sort?.key === key && (sort.desc ? "desc" : "asc");
+            return (
+              <TableHead
+                key={key}
+                aria-sort={
+                  sorted
+                    ? sorted === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
+              >
+                <SortButton
+                  title={title}
+                  sorted={sorted}
+                  onClick={() => onSort({ key, desc: sorted === "asc" })}
+                />
+              </TableHead>
+            );
+          })}
           <TableHead>
             <span className="sr-only">Aksi</span>
           </TableHead>

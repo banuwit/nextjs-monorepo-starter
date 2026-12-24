@@ -4,6 +4,8 @@ import {
   filterMyTasks,
   isOverdue,
   noFilters,
+  groupOf,
+  groupOptions,
   sortMyTasks,
   toggleChecklistItem,
 } from "@/features/my-task/utils/my-task";
@@ -43,11 +45,25 @@ describe("my tasks", () => {
         "status",
       ).map(({ id }) => id),
     ).toEqual(["c", "b", "a"]);
-    const keys = sortMyTasks(tasks, "project").map(
-      ({ projectId }) => projectId,
+    for (const { value } of groupOptions) {
+      const keys = sortMyTasks(tasks, value).map(
+        (task) => groupOf(task, value).key,
+      );
+      expect(keys.filter((key, index) => key !== keys[index - 1])).toHaveLength(
+        new Set(keys).size,
+      );
+    }
+  });
+
+  it("keeps the same milestone name apart per project, and labels an empty one", () => {
+    const [first] = tasks;
+    if (!first) throw new Error("no task");
+    const other = { ...first, projectId: "other" };
+    expect(groupOf(first, "milestone").key).not.toBe(
+      groupOf(other, "milestone").key,
     );
-    expect(keys.filter((key, index) => key !== keys[index - 1])).toHaveLength(
-      new Set(keys).size,
+    expect(groupOf({ ...first, feature: "" }, "feature").label).toBe(
+      "No feature",
     );
   });
 

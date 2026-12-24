@@ -1,7 +1,7 @@
 import { oneOf, type UrlParams } from "@/utils/url-params";
 
 import type { MyTaskGroup } from "../types/my-task";
-import { type MyTaskFilters, statusIds } from "./my-task";
+import { groupOptions, type MyTaskFilters, statusIds } from "./my-task";
 
 export const myTaskViews = ["table", "calendar"] as const;
 
@@ -21,7 +21,11 @@ export function readMyTaskList(
     projectId: oneOf(params.get("project"), projectIds),
     statuses: statusIds.filter((status) => statuses.includes(status)),
     view: oneOf(params.get("view"), myTaskViews) ?? "table",
-    groupBy: params.get("groupBy") === "project" ? "project" : "status",
+    groupBy:
+      oneOf(
+        params.get("groupBy"),
+        groupOptions.map(({ value }) => value),
+      ) ?? "status",
   };
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { ComboboxFilter } from "@/components/filter/combobox-filter";
 import { SelectFilter } from "@/components/filter/select-filter";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -53,7 +54,9 @@ import {
   isOverdue,
   projectPriorities,
   projectStatuses,
+  projectValueOptions,
   selectProjects,
+  sortProjects,
   todayDate,
 } from "../utils/project";
 import {
@@ -97,7 +100,7 @@ export function ProjectPage() {
     parse: readProjectList,
     format: projectListParams,
   });
-  const { query, status, priority, overdueOnly, page, view } = list;
+  const { query, status, priority, overdueOnly, sort, page, view } = list;
   const setPage = (next: number) => setList({ ...list, page: next });
   const pageSize = 10;
   // Kalender dan Gantt memuat semua hasil filter, tanpa halaman.
@@ -120,8 +123,21 @@ export function ProjectPage() {
   const overdueCount = today
     ? projects.filter((project) => isOverdue(project, today)).length
     : 0;
-  const filtered = selectProjects(projects, query, status, priority).filter(
-    (project) => !overdueOnly || (today && isOverdue(project, today)),
+  const ownerOptions = projectValueOptions(projects, "owner");
+  const clientOptions = projectValueOptions(projects, "client");
+  const owner = oneOf(
+    list.owner,
+    ownerOptions.map(({ value }) => value),
+  );
+  const client = oneOf(
+    list.client,
+    clientOptions.map(({ value }) => value),
+  );
+  const filtered = sortProjects(
+    selectProjects(projects, { query, status, priority, owner, client }).filter(
+      (project) => !overdueOnly || (today && isOverdue(project, today)),
+    ),
+    sort,
   );
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount - 1);
@@ -130,7 +146,12 @@ export function ProjectPage() {
     (currentPage + 1) * pageSize,
   );
   const hasFilters =
-    query !== "" || status !== "all" || priority !== "all" || overdueOnly;
+    query !== "" ||
+    status !== "all" ||
+    priority !== "all" ||
+    owner !== null ||
+    client !== null ||
+    overdueOnly;
 
   function openPanel(next: Panel) {
     returnFocus.current =
@@ -156,11 +177,12 @@ export function ProjectPage() {
     );
     setDirty(false);
     setPanel(null);
-    resetFilters();
+    // Tanpa filter dan urutan, project baru tampil paling atas.
+    setList({ ...emptyProjectList, view });
   }
 
   function resetFilters() {
-    setList({ ...emptyProjectList, view });
+    setList({ ...emptyProjectList, view, sort });
   }
 
   const stats = [
@@ -236,7 +258,7 @@ export function ProjectPage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setList({ ...emptyProjectList, view, overdueOnly: true });
+                setList({ ...emptyProjectList, view, sort, overdueOnly: true });
               }}
             >
               Lihat project terlambat
@@ -336,6 +358,28 @@ export function ProjectPage() {
               }),
             )}
           />
+          <ComboboxFilter
+            trigger="popup"
+            placeholder="Penanggung jawab"
+            searchPlaceholder="Cari penanggung jawab…"
+            emptyMessage="Tidak ditemukan."
+            options={ownerOptions}
+            value={owner}
+            onValueChange={(value) =>
+              setList({ ...list, owner: value, page: 0 })
+            }
+          />
+          <ComboboxFilter
+            trigger="popup"
+            placeholder="Klien"
+            searchPlaceholder="Cari klien…"
+            emptyMessage="Tidak ditemukan."
+            options={clientOptions}
+            value={client}
+            onValueChange={(value) =>
+              setList({ ...list, client: value, page: 0 })
+            }
+          />
           {overdueOnly && <Badge variant="destructive">Lewat tenggat</Badge>}
           {hasFilters && (
             <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -396,6 +440,8 @@ export function ProjectPage() {
             projects={pageProjects}
             today={today}
             loading={!ready}
+            sort={sort}
+            onSort={(next) => setList({ ...list, sort: next, page: 0 })}
             onView={(project) => openPanel({ mode: "view", project })}
             onEdit={(project) => openPanel({ mode: "edit", project })}
             onDelete={setPendingDelete}

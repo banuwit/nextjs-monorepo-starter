@@ -75,7 +75,10 @@ describe("list state in the address", () => {
       ...emptyProjectList,
       query: "app",
       status: "active",
+      owner: "Nora Bennett",
+      client: "Acme & Co",
       overdueOnly: true,
+      sort: { key: "dueDate" as const, desc: true },
       page: 1,
       view: "gantt" as const,
     };
@@ -85,7 +88,11 @@ describe("list state in the address", () => {
       ),
     ).toEqual(list);
     expect(
-      readProjectList(new URLSearchParams("status=toString&view=x&page=0")),
+      readProjectList(
+        new URLSearchParams(
+          "status=toString&view=x&page=0&sortBy=id&sortOrder=desc",
+        ),
+      ),
     ).toEqual(emptyProjectList);
   });
 });

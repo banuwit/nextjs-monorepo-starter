@@ -17,6 +17,8 @@ describe("my task list in the address", () => {
     const search =
       "?search=order+%26+pay&project=prj-001&status=to-do&status=done&view=calendar&groupBy=project";
     expect(replaceParams("", myTaskListParams(read(search)))).toBe(search);
+    for (const groupBy of ["milestone", "feature", "scope"])
+      expect(read(`groupBy=${groupBy}`).groupBy).toBe(groupBy);
   });
 
   it("ignores unknown values", () => {

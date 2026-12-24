@@ -62,16 +62,52 @@ export const isClosed = (task: MyTask) =>
 export const isOverdue = (task: MyTask, today: string) =>
   !isClosed(task) && !!task.dueDate && task.dueDate < today.slice(0, 10);
 
-export const groupKey = (task: MyTask, group: MyTaskGroup) =>
-  group === "status" ? task.status : task.projectId;
+export const groupOptions: { value: MyTaskGroup; label: string }[] = [
+  { value: "status", label: "Status" },
+  { value: "project", label: "Project" },
+  { value: "milestone", label: "Milestone" },
+  { value: "feature", label: "Feature" },
+  { value: "scope", label: "Scope" },
+];
 
-/** Groups in order (workflow, or project name), and the nearest due date first inside each. */
+/** A milestone or feature belongs to one project: "Sprint 1" in two projects is two groups. */
+export function groupOf(
+  task: MyTask,
+  group: MyTaskGroup,
+): { key: string; label: string; tone?: BadgeTone; project?: string } {
+  switch (group) {
+    case "status":
+      return { key: task.status, ...taskStatuses[task.status] };
+    case "scope":
+      return { key: task.scope, ...taskScopes[task.scope] };
+    case "project":
+      return { key: task.projectId, label: task.projectName };
+    default:
+      return {
+        key: `${group}:${task.projectId}:${task[group]}`,
+        label: task[group] || `No ${group}`,
+        project: task.projectName,
+      };
+  }
+}
+
+const scopeIds = Object.keys(taskScopes) as MyTaskScope[];
+
+function compareGroups(a: MyTask, b: MyTask, group: MyTaskGroup) {
+  if (group === "status")
+    return statusIds.indexOf(a.status) - statusIds.indexOf(b.status);
+  if (group === "scope")
+    return scopeIds.indexOf(a.scope) - scopeIds.indexOf(b.scope);
+  const byProject = a.projectName.localeCompare(b.projectName, "en");
+  if (group === "project") return byProject;
+  return byProject || a[group].localeCompare(b[group], "en", { numeric: true });
+}
+
+/** Groups in order (workflow, or project then name), and the nearest due date first inside each. */
 export function sortMyTasks(tasks: MyTask[], group: MyTaskGroup) {
   return [...tasks].sort(
     (a, b) =>
-      (group === "status"
-        ? statusIds.indexOf(a.status) - statusIds.indexOf(b.status)
-        : a.projectName.localeCompare(b.projectName, "en")) ||
+      compareGroups(a, b, group) ||
       (a.dueDate || "9999").localeCompare(b.dueDate || "9999"),
   );
 }
